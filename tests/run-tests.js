@@ -1,0 +1,49 @@
+// Node test runner:  node tests/run-tests.js [--only 1,2,3] [--quiet]
+// Loads kuromoji with the dictionary from node_modules and runs every rule's examples.
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { runAllTests } from './test-core.js';
+import { runStageTests } from './stages-test.js';
+
+const require = createRequire(import.meta.url);
+const kuromoji = require('kuromoji');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const rulesFile = JSON.parse(readFileSync(path.join(here, '../src/grammar-rules.json'), 'utf8'));
+
+const args = process.argv.slice(2);
+const onlyIdx = args.indexOf('--only');
+const only = onlyIdx >= 0 ? args[onlyIdx + 1].split(',').flatMap(expandRange) : null;
+const quiet = args.includes('--quiet');
+
+function expandRange(x) {
+  const m = /^(\d+)-(\d+)$/.exec(x);
+  if (!m) return [x];
+  const out = [];
+  for (let i = +m[1]; i <= +m[2]; i++) out.push(String(i));
+  return out;
+}
+
+const dicPath = path.join(path.dirname(require.resolve('kuromoji/package.json')), 'dict');
+const stageFails = runStageTests();
+console.log(stageFails.length ? 'FAIL CSV/stage tests\n     ' + stageFails.join('\n     ') : 'PASS CSV/stage tests');
+
+kuromoji.builder({ dicPath }).build((err, tokenizer) => {
+  if (err) throw err;
+  const tokenize = (s) => tokenizer.tokenize(s);
+  const { results, problems } = runAllTests(rulesFile, tokenize, { only });
+  for (const pr of problems) console.log('FAIL rules file: ' + pr);
+  let pass = 0, fail = 0, stub = 0;
+  for (const r of results) {
+    if (r.status === 'pass') { pass++; if (!quiet) console.log(`PASS #${r.id} ${r.rule.pattern}`); }
+    else if (r.status === 'stub') { stub++; if (!quiet) console.log(`STUB #${r.id} ${r.rule.pattern}`); }
+    else {
+      fail++;
+      console.log(`FAIL #${r.id} ${r.rule.pattern}`);
+      for (const f of r.failures) console.log('     ' + f);
+    }
+  }
+  console.log(`\n${pass} passed, ${fail} failed, ${stub} unsupported stubs (of ${results.length})`);
+  process.exit(fail || stageFails.length || problems.length ? 1 : 0);
+});

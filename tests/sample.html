@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grammar highlighter sample</title>
+<style>
+  :root { --bg: #fdfcf9; --fg: #222; }
+  body.sepia { --bg: #f4ecd8; --fg: #5b4636; }
+  body.dark { --bg: #1e1e1e; --fg: #d6d6d6; }
+  body.black { --bg: #000; --fg: #bbb; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid #8884; font: 13px system-ui, sans-serif; writing-mode: horizontal-tb; }
+  .bar button { font: inherit; padding: 4px 8px; }
+  #log { font: 12px ui-monospace, monospace; padding: 4px 16px; opacity: .8; min-height: 1.4em; writing-mode: horizontal-tb; }
+  /* Same classes ttsu uses for its book container */
+  .book-content { font-family: "Noto Serif JP", "Hiragino Mincho ProN", serif; font-size: 22px; line-height: 1.9; padding: 16px; box-sizing: border-box; }
+  .book-content--writing-vertical-rl { writing-mode: vertical-rl; height: 70vh; overflow-x: auto; }
+  .book-content--writing-horizontal-rl { writing-mode: horizontal-tb; max-width: 40em; margin: 0 auto; }
+  .book-content p { margin: 0 0 0 .2em; }
+  .book-content--writing-horizontal-rl p { margin: 0 0 .4em; }
+  rt { font-size: .5em; }
+  .edge { position: fixed; top: 30%; height: 40%; width: 20px; z-index: 10; background: #8882; border: 0; }
+  .edge.left { left: 0; } .edge.right { right: 0; }
+</style>
+<script>
+  // Stages the harness starts with (as if imported from grammar.csv).
+  window.JGH_HARNESS_DEFAULTS = { settings: {
+    enabled: true, caughtUnderline: true, showButton: true, manualIds: '',
+    csvInfo: { name: 'sample', importedAt: 0, count: 9 },
+    csvRows: {
+      '29': { stage: 'confirmed', pattern: '〜ている', meaning: 'ongoing action / state' },
+      '81': { stage: 'heard', pattern: '〜てしまう / 〜ちゃう', meaning: 'end up doing' },
+      '32': { stage: 'confirmed', pattern: '〜てもいい', meaning: 'may / it is okay to' },
+      '124': { stage: 'confirmed', pattern: '〜ても', meaning: 'even if' },
+      '71': { stage: 'confirmed', pattern: '〜なければならない', meaning: 'must' },
+      '108': { stage: 'heard', pattern: '〜かもしれない', meaning: 'might' },
+      '103': { stage: 'confirmed', pattern: '〜そうだ (looks like)', meaning: 'looks like' },
+      '92': { stage: 'caught', pattern: '〜たら', meaning: 'if / when' },
+      '1': { stage: 'automatic', pattern: '〜は', meaning: 'topic' }
+    } } };
+</script>
+<script src="harness.js"></script>
+</head>
+<body>
+<div class="bar">
+  <button data-theme="">Light</button><button data-theme="sepia">Sepia</button><button data-theme="dark">Dark</button><button data-theme="black">Black</button>
+  <button id="mode">Toggle 縦書き / 横書き</button>
+  <button id="swap">Load next chapter (DOM swap)</button>
+  <button onclick="jghHarnessReset()">Reset stored settings</button>
+  <span id="harness-menu"></span>
+</div>
+<div id="log">Tap a highlight to open the popup. Tap elsewhere to close it. Edge strips simulate ttsu page-turn zones.</div>
+
+<div class="book-content book-content--writing-vertical-rl" id="book">
+  <div class="book-content-container" id="ttu-chapter-1">
+    <div class="ttu-book-html-wrapper"><div class="ttu-book-body-wrapper" id="chapter">
+      <!-- data-expect: the text of every painted range in this paragraph, in order, "|"-separated -->
+      <p data-expect="ている">「<ruby>雨<rt>あめ</rt></ruby>が<ruby>降<rt>ふ</rt></ruby>っているから、<ruby>傘<rt>かさ</rt></ruby>を持って出なさい」</p>
+      <p data-expect="てしまっ">宿題を<ruby>忘<rt>わす</rt></ruby>れてしまった。</p>
+      <p data-expect="ても|良|い">ここで<ruby>食<rt>た</rt></ruby>べても<ruby>良<rt>い</rt></ruby>いですか。</p>
+      <p data-expect="なければならない">毎日<ruby>勉強<rt>べんきょう</rt></ruby>しなければならない。</p>
+      <p data-expect="かもしれない">明日は雨が降るかもしれない。</p>
+      <p data-expect="そう">この<ruby>果物<rt>くだもの</rt></ruby>はとてもおいしそうだ。</p>
+      <p data-expect="ても">雨が降っても行く。</p>
+      <p data-expect="たら">家に<ruby>帰<rt>かえ</rt></ruby>ったら電話して。</p>
+      <p data-expect="でいる">彼は本を読ん
+          でいる。</p>
+      <p data-expect="てしまっ|てい">全部食べてしまっていた。</p>
+      <p data-expect="">ここには何もない。</p>
+    </div></div>
+  </div>
+</div>
+<button class="edge left" id="edgeL" aria-label="previous page"></button>
+<button class="edge right" id="edgeR" aria-label="next page"></button>
+
+<script>
+  const log = (m) => { document.getElementById('log').textContent = m; window.__lastLog = m; };
+  document.querySelectorAll('[data-theme]').forEach((b) => b.onclick = () => { document.body.className = b.dataset.theme; });
+  document.getElementById('mode').onclick = () => {
+    const book = document.getElementById('book');
+    const v = book.classList.toggle('book-content--writing-vertical-rl');
+    book.classList.toggle('book-content--writing-horizontal-rl', !v);
+  };
+  document.getElementById('edgeL').onclick = () => log('page turn ← (edge zone)');
+  document.getElementById('edgeR').onclick = () => log('page turn → (edge zone)');
+  // ttsu attaches click listeners to <ruby> to reveal furigana; simulate that.
+  function bindRuby() {
+    document.querySelectorAll('#chapter ruby').forEach((r) => r.addEventListener('click', () => log('ruby clicked (furigana toggle)')));
+  }
+  bindRuby();
+  document.getElementById('chapter').addEventListener('click', () => { window.__textClicks = (window.__textClicks || 0) + 1; });
+  // Simulate ttsu paginated mode replacing the chapter HTML.
+  document.getElementById('swap').onclick = () => {
+    document.getElementById('chapter').innerHTML =
+      '<p data-expect="ちゃっ">ケーキを全部<ruby>食<rt>た</rt></ruby>べちゃった。</p>' +
+      '<p data-expect="てい">駅で<ruby>待<rt>ま</rt></ruby>っていた。</p>' +
+      '<p data-expect="なきゃ">もう帰らなきゃ。</p>';
+    bindRuby();
+    log('chapter swapped');
+  };
+</script>
+</body>
+</html>

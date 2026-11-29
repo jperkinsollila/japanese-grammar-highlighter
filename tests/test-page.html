@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grammar rule tests</title>
+<style>
+  :root { color-scheme: light dark; --pass: #2e7d32; --fail: #c62828; --stub: #8a8a8a; }
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 0 auto; padding: 16px; max-width: 980px; background: Canvas; color: CanvasText; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  #summary { font-size: 16px; margin: 8px 0 12px; }
+  .controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { text-align: left; padding: 4px 8px; border-bottom: 1px solid #8883; vertical-align: top; }
+  td.s-pass { color: var(--pass); font-weight: 600; } td.s-fail { color: var(--fail); font-weight: 600; } td.s-stub { color: var(--stub); }
+  .fail-detail { font: 12px ui-monospace, monospace; white-space: pre-wrap; color: var(--fail); }
+  .hide-pass tr.pass { display: none; }
+</style>
+</head>
+<body>
+<h1>Grammar rule tests</h1>
+<div>Runs every rule's examples from <code>src/grammar-rules.json</code> with kuromoji in this browser. Serve the project with <code>node tests/serve.js</code> and open <code>/tests/test-page.html</code>.</div>
+<div id="summary">Loading kuromoji dictionary…</div>
+<div class="controls">
+  <label><input type="checkbox" id="onlyFail"> Show failures only</label>
+  <label>Filter # <input id="filter" size="10" placeholder="e.g. 29 or 1-70"></label>
+</div>
+<table id="results"><thead><tr><th>#</th><th>Level</th><th>Pattern</th><th>Result</th></tr></thead><tbody></tbody></table>
+
+<!-- kuromoji browser build: local node_modules when served from the repo, else jsDelivr -->
+<script>
+  window.KUROMOJI_LOCAL = location.protocol.startsWith('http');
+  document.write('<script src="' + (KUROMOJI_LOCAL ? '../node_modules/kuromoji/build/kuromoji.js' : 'https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js') + '"><\/script>');
+</script>
+<script type="module">
+  import { runAllTests } from './test-core.js';
+
+  const dicPath = window.KUROMOJI_LOCAL ? '../node_modules/kuromoji/dict/' : 'https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/';
+  const rules = await (await fetch('../src/grammar-rules.json')).json();
+  const tokenizer = await new Promise((res, rej) => kuromoji.builder({ dicPath }).build((e, t) => (e ? rej(e) : res(t))));
+  const t0 = performance.now();
+  const { results, problems } = runAllTests(rules, (s) => tokenizer.tokenize(s));
+  if (problems.length) { const pre = document.createElement('pre'); pre.className = 'fail-detail'; pre.textContent = problems.join('\n'); document.getElementById('summary').after(pre); }
+  const ms = performance.now() - t0;
+
+  const tbody = document.querySelector('#results tbody');
+  let pass = 0, fail = 0, stub = 0;
+  for (const r of results) {
+    const tr = document.createElement('tr');
+    tr.className = r.status;
+    tr.dataset.id = r.id;
+    const cells = ['#' + r.id, r.rule.level, r.rule.pattern];
+    for (const c of cells) { const td = document.createElement('td'); td.textContent = c; tr.append(td); }
+    const td = document.createElement('td');
+    td.className = 's-' + r.status;
+    td.textContent = { pass: 'PASS', fail: 'FAIL', stub: 'unsupported (stub)' }[r.status];
+    if (r.failures.length) {
+      const d = document.createElement('div');
+      d.className = 'fail-detail';
+      d.textContent = r.failures.join('\n');
+      td.append(d);
+    }
+    tr.append(td);
+    tbody.append(tr);
+    if (r.status === 'pass') pass++; else if (r.status === 'fail') fail++; else stub++;
+  }
+  const summary = document.getElementById('summary');
+  summary.textContent = `${pass} passed, ${fail} failed, ${stub} unsupported stubs — ${results.length} rules in ${ms.toFixed(0)} ms`;
+  summary.style.color = fail || problems.length ? 'var(--fail)' : 'var(--pass)';
+  document.documentElement.dataset.done = JSON.stringify({ pass, fail: fail + problems.length, stub });
+
+  document.getElementById('onlyFail').onchange = (e) => document.getElementById('results').classList.toggle('hide-pass', e.target.checked);
+  document.getElementById('filter').oninput = (e) => {
+    const v = e.target.value.trim();
+    const m = /^(\d+)(?:-(\d+))?$/.exec(v);
+    for (const tr of tbody.rows) {
+      const id = +tr.dataset.id;
+      tr.style.display = !m ? '' : (id >= +m[1] && id <= +(m[2] || m[1]) ? '' : 'none');
+    }
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+// CSV import and stage → highlight mapping. Pure functions (unit-tested in Node).
+
+// RFC 4180-style CSV: quoted fields, "" escapes, CRLF/LF, optional BOM.
+export function parseCsv(text) {
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+  const rows = [];
+  let row = [];
+  let field = '';
+  let q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; } else q = false;
+      } else field += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); rows.push(row); row = []; field = '';
+    } else field += c;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows.filter((r) => r.some((x) => x.trim() !== ''));
+}
+
+const HEADER_ALIASES = {
+  id: ['#', 'id', 'no', 'no.', 'number'],
+  level: ['level', 'jlpt'],
+  pattern: ['pattern', 'grammar'],
+  meaning: ['meaning', 'english'],
+  stage: ['stage', 'status'],
+};
+
+export const STAGES = ['confirmed', 'heard', 'caught', 'automatic', 'cold', 'unknown', ''];
+
+// Returns { rows: {id: {stage, pattern, meaning, level}}, warnings: [] }
+export function importGrammarCsv(text) {
+  const table = parseCsv(text);
+  if (!table.length) throw new Error('The CSV file is empty.');
+  const header = table[0].map((h) => h.trim().toLowerCase());
+  const col = {};
+  for (const [key, names] of Object.entries(HEADER_ALIASES)) {
+    col[key] = header.findIndex((h) => names.includes(h));
+  }
+  if (col.id < 0) throw new Error('No "#" column found in the CSV header.');
+  if (col.stage < 0) throw new Error('No "Stage" column found in the CSV header.');
+  const rows = {};
+  const warnings = [];
+  for (let r = 1; r < table.length; r++) {
+    const cells = table[r];
+    const rawId = (cells[col.id] || '').trim();
+    if (!rawId) continue;
+    if (!/^\d+$/.test(rawId)) { warnings.push(`Row ${r + 1}: "#" is not a number ("${rawId}"), skipped.`); continue; }
+    const id = String(parseInt(rawId, 10));
+    let stage = (cells[col.stage] || '').trim().toLowerCase();
+    if (!STAGES.includes(stage)) {
+      warnings.push(`#${id}: unknown stage "${cells[col.stage]}", treated as no highlight.`);
+      stage = 'unknown';
+    }
+    if (rows[id]) warnings.push(`#${id} appears more than once; the last row wins.`);
+    rows[id] = {
+      stage,
+      pattern: col.pattern >= 0 ? (cells[col.pattern] || '').trim() : '',
+      meaning: col.meaning >= 0 ? (cells[col.meaning] || '').trim() : '',
+      level: col.level >= 0 ? (cells[col.level] || '').trim() : '',
+    };
+  }
+  return { rows, warnings };
+}
+
+export function parseIdList(text) {
+  const ids = new Set();
+  for (const part of String(text || '').split(/[\s,、，;]+/)) {
+    const m = /^#?(\d+)(?:-(\d+))?$/.exec(part.trim());
+    if (!m) continue;
+    const a = parseInt(m[1], 10);
+    const b = m[2] ? parseInt(m[2], 10) : a;
+    for (let i = Math.min(a, b); i <= Math.max(a, b) && i - a < 500; i++) ids.add(String(i));
+  }
+  return ids;
+}
+
+// Which rules to highlight and how. Returns { strong: [ids sorted], faint: Set, colorOf: Map }
+export function computeActive(settings, paletteSize) {
+  const strong = new Set();
+  const faint = new Set();
+  for (const [id, row] of Object.entries(settings.csvRows || {})) {
+    if (row.stage === 'confirmed' || row.stage === 'heard') strong.add(id);
+    else if (row.stage === 'caught') faint.add(id);
+  }
+  for (const id of parseIdList(settings.manualIds)) strong.add(id);
+  for (const id of strong) faint.delete(id);
+  if (!settings.caughtUnderline) faint.clear();
+  const sorted = [...strong].sort((a, b) => a - b);
+  const colorOf = new Map(sorted.map((id, i) => [id, i % paletteSize]));
+  return { strong: sorted, faint, colorOf };
+}
+
+export const DEFAULT_SETTINGS = {
+  enabled: true,
+  caughtUnderline: true,
+  showButton: true,
+  manualIds: '',
+  csvRows: {},
+  csvInfo: null, // { name, importedAt, count }
+};

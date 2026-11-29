@@ -1,0 +1,295 @@
+# Japanese Grammar Highlighter
+
+A userscript that highlights the Japanese grammar points you are actively studying while you
+read, so you learn to spot them in real text. It works in [ttsu reader](https://reader.ttsu.app)
+(EPUBs, vertical 縦書き and paginated mode) and on ordinary Japanese web pages.
+
+- **Reading only.** There's no audio and no LLM. The only network use is a one-time dictionary download.
+- **Morphological matching.** Rules match [kuromoji.js](https://github.com/takuyaa/kuromoji.js) tokens (surface, base form, part of speech, conjugation), not raw text. That means 〜ている also catches 食べてる / 待っていた / 読んでいます, and 〜てしまう catches 〜ちゃう / 〜じまった.
+- **Driven by your CSV.** Confirmed/Heard points get a strong colour, Caught points a faint underline, everything else nothing.
+
+| Vertical (ttsu-style), light | Dark theme | Settings |
+|---|---|---|
+| ![](docs/popup-light.png) | ![](docs/popup-dark.png) | ![](docs/panel.png) |
+
+> **About the `#` numbering:** grammar.csv was not available when this was built, so
+> `src/grammar-rules.json` currently uses a **provisional** N5→N1 numbering (#1–70 N5,
+> #71–145 N4, #146–212 N3, #213–310 N2, #311–410 N1). Before relying on the IDs, run the remap
+> tool once with your real export (see [Using your own numbering](#using-your-own-numbering)).
+> It re-keys every rule and its tests to your `#` values by matching the Pattern column.
+
+---
+
+## Install (Firefox for Android + Violentmonkey)
+
+1. Install **Firefox for Android** (version 140 or newer, for the CSS Custom Highlight API).
+2. In Firefox, open *Menu → Add-ons → Find more add-ons* and install **Violentmonkey**.
+3. Put `dist/grammar-highlighter.user.js` somewhere the tablet can open by URL: a GitHub repo
+   (use the **Raw** link), a GitHub Gist, or any web host. Open that URL in Firefox and
+   Violentmonkey shows its install page. Tap **Install**.
+   - Alternative without hosting: open *Violentmonkey → Dashboard → + → New*, paste the whole
+     file, and save.
+4. Open a book in ttsu. On the first page with Japanese text you'll see
+   *"Downloading Japanese dictionary (one time, ~18 MB)… 42%"*. After that the script works offline.
+   - The dictionary is cached in IndexedDB **per site**, so reader.ttsu.app, Syosetu and news
+     sites each download it once.
+
+### Which sites it runs on
+
+`@match` covers `https://reader.ttsu.app/*` plus a starter list in [`src/config.json`](src/config.json)
+(Syosetu, Kakuyomu, Aozora Bunko, NHK, Yahoo News, Asahi, Mainichi). To add sites, use either:
+
+- **Without rebuilding:** Violentmonkey → the script → *Settings* tab → *@match rules* → add e.g.
+  `https://example.jp/*`.
+- **In the build:** add the pattern to `matches` in `src/config.json` and run `npm run build`.
+
+---
+
+## Using it
+
+- **Settings:** tap the small **文** button (bottom-left), or use *Violentmonkey menu → Grammar
+  highlighter settings*. The button can be hidden in settings; the menu entry always stays.
+- **Tap a highlight** to open a popup with the `#`, Pattern, Meaning, your Stage and the matched span.
+  Tap anywhere else to close it. That closing tap is swallowed, so it never turns a page by accident.
+- **Taps on anything else go straight to the page.** That includes ttsu's tap-to-turn edge zones,
+  swipes, keyboard, and tap-to-reveal furigana. Only taps that land on a highlighted span are
+  captured.
+- Each active point gets its own calm colour: a translucent background plus a matching underline.
+  Two points in one sentence stay distinguishable, and text stays readable on ttsu's light,
+  sepia and dark themes. The settings panel shows the colour legend. Colours repeat after 12
+  active points.
+- If two points overlap, the longer one wins (〜てもいい hides 〜ても inside it). Genuinely
+  different points can nest, e.g. 食べてしまっていた shows both 〜てしまう and 〜ている. Generic
+  points such as particles, the て-form and ます only show where no longer active point covers them.
+
+### Stages → highlight
+
+| Stage in CSV | Highlight |
+|---|---|
+| Confirmed, Heard | strong colour (your active points; aim for ≤ ~20) |
+| Caught | faint dotted underline (can be turned off) |
+| Automatic, Cold, Unknown, blank | none |
+| IDs typed in *Extra active IDs* (e.g. `57, 63, 120-125`) | strong colour |
+
+---
+
+## Getting your stages in (CSV)
+
+The script needs one file: your tracker's CSV export, with a header row containing at least
+**`#`** and **`Stage`**. Other columns (`Level`, `Pattern`, `Meaning`, `Sort`, `Confirmed on`,
+`Catches`, `Notes`) are optional and may be in any order. Pattern and Meaning, if present, are
+shown in the popup in place of the built-in text.
+
+1. In your study tracker, use its CSV export ("Download as CSV" / "Export → CSV"). Save it to the
+   tablet (the Downloads folder is fine).
+2. In the reader, open settings (**文** button) → **Import CSV** → pick the file.
+3. The panel reports how many rows were imported and how many are strong or caught. Re-importing
+   **replaces all stages**; nothing is merged or synced.
+
+Settings are stored with `GM_setValue` inside Violentmonkey, so they're shared by every site the
+script runs on.
+
+---
+
+## Using your own numbering
+
+Run this once with your real `grammar.csv` (on a computer with Node 18+):
+
+```bash
+npm install
+```
+
+```bash
+npm run remap -- path/to/grammar.csv
+```
+
+The dry run prints every CSV row and the rule it was matched to. Matching uses the Pattern
+cell (variants split on ` / `), with Level and Meaning as tie-breakers, so the two 〜が rows
+(subject vs "but") land on the right rules. Check the lines marked with a score (≈ fuzzy
+match), then apply:
+
+```bash
+npm run remap -- path/to/grammar.csv --write
+```
+
+```bash
+npm test
+```
+
+```bash
+npm run build
+```
+
+With `--write`:
+
+- Every CSV row gets an entry.
+- Rows with no matching rule become `"supported": false` stubs.
+- Rules that matched no row are kept under `"unassigned"` in the JSON so no work is lost; move them by hand if needed.
+- `subsumes` cross-references are renumbered.
+- A backup is written next to the file.
+
+---
+
+## Adding a new grammar point later (e.g. #411)
+
+1. Add the row to your tracker as usual (new `#`, never renumber).
+2. Add an entry to `src/grammar-rules.json` under `"rules"`:
+
+   ```json
+   "411": {
+     "level": "N1", "pattern": "〜ずにはおれない", "meaning": "cannot help doing",
+     "supported": true, "subsumes": ["125"],
+     "seq": ["T:ずにはおれない|ずにはおれなかった|ずにはおれません"],
+     "tests": {
+       "match": ["笑わ【ずにはおれない】。", "泣か【ずにはおれなかった】。", "言わ【ずにはおれません】。"],
+       "miss": ["笑わずにはいられない。"]
+     }
+   }
+   ```
+
+3. Run `npm test` until #411 passes, then `npm run build`, and update the script in Violentmonkey
+   (re-open the hosted URL, or paste the new file).
+
+If you can't (or don't want to) write a matcher yet, add `"supported": false` and the ID still
+exists. It shows up as "active but not detectable yet" in the settings panel.
+
+Helpers while writing rules:
+
+- `node tools/why.mjs "文"` prints kuromoji's tokens and every rule that matched, including
+  which match was hidden by an overlap.
+- `node tools/tok.cjs "文"` prints the tokens only.
+- `npm run format-rules` re-formats the JSON after hand edits.
+
+### Rule format
+
+A rule has a `seq` (a list of token matchers) or `alts` (several alternative lists). Each
+element is a string in a small DSL:
+
+| Syntax | Meaning |
+|---|---|
+| `て\|で` | surface is て or で (bare values = surface form) |
+| `b:いる\|てる` | basic (dictionary) form |
+| `p:助詞,接続助詞` | part-of-speech prefix (`pos,detail1,detail2,detail3`) |
+| `f:連用` / `t:五段` | conjugated form / conjugation type prefix |
+| `r:タビ` | reading (katakana) |
+| `x:方$` / `X:出す$` | regular expression on surface / basic form |
+| `T:にもかかわらず` | literal text spanning one or more **whole** tokens (handles によって being one token or three) |
+| `a&b` / `!p:名詞` | AND of conditions / negated condition |
+| `A \|\| B` | one token matching spec A **or** spec B |
+| `~spec` | context token: must match but is **not highlighted** (the "attached word" 〜) |
+| `spec?` `spec*` `spec+` `spec{1,3}` | quantifiers |
+| `gap:6` | skip up to 6 tokens (never across 。！？), for split patterns like まだ〜ていない |
+| `?=spec` `?!spec` `?<=spec` `?<!spec` | lookahead / negative lookahead / lookbehind |
+| `$NAME` / `$NAME&cond` | macro from `"macros"` (`$TE`, `$PRED`, `$NEG`, `$IIYOI`, …) |
+| `{"alt": [[…], […]], "q": "?"}` | alternation group |
+| `{"look": "!", "seq": ["gap:4", "b:かかる"]}` | lookahead over a whole sequence |
+
+Rule-level fields:
+
+- `subsumes: ["124"]`: this point hides the listed shorter points it covers.
+- `weak: true`: a very common point (particles, て-form…) that steps aside for any longer active point.
+- `unlessSentence` / `ifSentence`: regular-expression guards on the whole sentence.
+- `tests.match`: ≥ 3 sentences, `【…】` marks the expected highlight.
+- `tests.miss`: ≥ 1 near-miss that must not match.
+
+---
+
+## Unsupported stub IDs
+
+These IDs exist as `"supported": false`. In the current inventory they can't be told apart from
+an identical-looking structure without understanding meaning:
+
+| # | Pattern | Why it isn't detected |
+|---|---|---|
+| 305 | 〜ものがある | same tokens as literal "there is a thing that…" (食べるものがある) |
+| 335 | 〜にあって | same tokens as literal "is located at … and" (机の上にあって) |
+| 353 | 〜とは (surprise) | same tokens as definitional 〜とは ("X means…") |
+| 355 | 〜ところを | same tokens as plain object marking (見たところを話す) |
+| 404 | 〜にして | same tokens as 〜にする in て-form (休みにして) |
+
+All other 405 rows (#1–212 N5–N3 and the remaining N2/N1 rows) have rules, each with ≥ 3
+matching examples (including a conjugated or casual form) and ≥ 1 near-miss.
+
+---
+
+## How it works
+
+- **Finding text.**
+  - A `MutationObserver` finds Japanese text blocks (`<p>`, `<div>`, …) as they appear. This covers ttsu loading or swapping chapters, and infinite-scroll pages.
+  - An `IntersectionObserver` tracks which blocks are on or near the screen, plus the next sibling blocks, so the next page in paginated mode is ready before you turn to it.
+- **Never blocking page turns.**
+  - Analysis runs in `requestIdleCallback`, one sentence per slice.
+  - Tokens are cached per sentence and matches per sentence, so re-rendered chapters are instant.
+  - Only your active rules are run.
+- **Ruby / furigana.**
+  - `<rt>` and `<rp>` are skipped when text is collected.
+  - Every analysed character keeps a pointer back to its text node and offset. A highlight is painted as one range per text node, so furigana is never painted and ruby layout is untouched.
+- **No DOM changes.**
+  - Highlights are painted with the CSS Custom Highlight API (`::highlight()`).
+  - ttsu caches text-node references for its progress counter and bookmarks, so wrapping text in `<span>`s would break them.
+  - Browsers without the API (Firefox < 140) fall back to `<span>` wrapping. That fallback works but may confuse ttsu's progress tracking.
+- **ttsu's DOM** was inspected from its source:
+  - Book HTML is injected with `{@html}` into `.book-content` / `.book-content-container` in the main document. There is no shadow DOM and no iframe.
+  - Paginated mode renders only the current section and replaces it on chapter change. Continuous mode renders the whole book at once.
+
+## Known limitations
+
+- **kuromoji (IPADIC) misparses** a few things. Examples: 来させる is read as 来す, and 誰でもいい's いい as 言う. A grammar point inside a misparse can be missed or, rarely, mis-tagged.
+- **Some distinctions are heuristic:**
+  - らしい: hearsay after verbs/adjectives, "typical" after nouns.
+  - られる: 五段 + れる is treated as passive; potential verbs come from a list.
+  - のに: "purpose" is chosen when a verb like かかる/便利/使う follows.
+  - 〜ことだ: advice, unless a は-topic in the same clause makes it a definition.
+- **Firefox and `::highlight`:** in browsers that don't paint `text-decoration` on `::highlight`, the coloured background still shows but the underline may not. Caught points carry a very light tint for the same reason.
+- **Tested in Chromium only.** The whole pipeline (ruby mapping, vertical text, taps, chapter swap, all rule tests) was run in headless Chromium against a ttsu-structured sample page. It hasn't been run on Firefox for Android or on the live reader.ttsu.app, which wasn't reachable from the build environment. Please report anything odd.
+
+---
+
+## Development
+
+```bash
+npm install
+```
+
+```bash
+npm test
+```
+
+```bash
+npm run build
+```
+
+```bash
+npm run test:browser
+```
+
+- `npm test` runs every rule's examples plus the CSV-import tests in Node.
+- `npm run build` writes `dist/grammar-highlighter.user.js`.
+- `npm run test:browser` needs Playwright + Chromium and runs the end-to-end check on `tests/sample.html`.
+
+To try things in a desktop browser, serve the project:
+
+```bash
+npm run serve
+```
+
+Then open:
+
+- `http://localhost:8080/tests/test-page.html`: runs every rule test in the browser, with a PASS/FAIL row per `#`.
+- `http://localhost:8080/tests/sample.html`: a ttsu-like page with ruby, vertical/horizontal toggle, themes, simulated edge tap zones and a chapter swap. It runs the built userscript through a small `GM_*` shim (`tests/harness.js`), so Violentmonkey isn't needed.
+
+Layout:
+
+```
+dist/grammar-highlighter.user.js   the installable script (rules + kuromoji code bundled; dictionary fetched at runtime)
+src/grammar-rules.json             the rules, keyed by #
+src/core/engine.js                 token-pattern matcher + overlap resolution (shared by script and tests)
+src/runtime/                       userscript: dictionary/IndexedDB, text mapping, renderers, UI, CSV import
+src/build.js, src/config.json      build + @match list
+src/remap-ids.js, src/rules-io.js  re-key rules to your CSV numbering / format the JSON
+tests/                             Node runner, browser test page, sample page, Playwright check, CSV fixture
+tools/                             why.mjs / tok.cjs debugging helpers
+```
+
+kuromoji.js is © Takuya Asano, Apache-2.0. Its code is bundled into the userscript and its
+dictionary is downloaded from jsDelivr (`kuromoji@0.1.2`).

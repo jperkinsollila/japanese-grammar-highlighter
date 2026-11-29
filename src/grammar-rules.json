@@ -1,0 +1,5039 @@
+{
+  "version": 1,
+  "note": "Keyed by the permanent # from grammar.csv. See README \"Rule format\".",
+  "macros": {
+    "TE": "s:て|で&p:助詞,接続助詞",
+    "PRED": "p:動詞|形容詞|助動詞",
+    "IIYOI": "b:いい|よい|良い|善い|宜しい|よろしい",
+    "NEG": {
+      "alt": [
+        ["b:ない&p:助動詞"],
+        ["s:ませ&b:ます", "s:ん"],
+        ["s:ず|ぬ|ん&p:助動詞"]
+      ]
+    },
+    "NAI": {
+      "alt": [
+        ["b:ない&p:助動詞|形容詞"],
+        ["s:ませ&b:ます", "s:ん"],
+        ["s:ず|ぬ|ん&p:助動詞"]
+      ]
+    },
+    "POLITE_END": {
+      "alt": [
+        ["s:ます|まし|ませ&b:ます"],
+        ["b:です"]
+      ]
+    },
+    "COPULA": "b:だ|です&p:助動詞",
+    "PURPOSE": "b:かかる|使う|便利|必要|役立つ|役に立つ|いい|よい|十分|大切|欠かせる|向く|適する|使える|要る|大変|困る"
+  },
+  "rules": {
+    "1": {
+      "level": "N5",
+      "pattern": "〜は",
+      "meaning": "topic marker",
+      "supported": true,
+      "weak": true,
+      "seq": ["s:は&p:助詞,係助詞"],
+      "tests": {
+        "match": ["私【は】学生です。", "今日【は】暑いね。", "これ【は】何？"],
+        "miss": ["はい、そうです。", "歯が痛い。"]
+      }
+    },
+    "2": {
+      "level": "N5",
+      "pattern": "〜が",
+      "meaning": "subject marker",
+      "supported": true,
+      "weak": true,
+      "seq": ["s:が&p:助詞,格助詞"],
+      "tests": {
+        "match": ["雨【が】降っている。", "猫【が】寝ている。", "誰【が】来たの？"],
+        "miss": ["高いですが、おいしい。"]
+      }
+    },
+    "3": {
+      "level": "N5",
+      "pattern": "〜を",
+      "meaning": "direct object marker",
+      "supported": true,
+      "weak": true,
+      "seq": ["s:を&p:助詞,格助詞"],
+      "tests": {
+        "match": ["水【を】飲む。", "パン【を】食べました。", "本【を】読んでる。"],
+        "miss": ["水が飲みたい。"]
+      }
+    },
+    "4": {
+      "level": "N5",
+      "pattern": "〜に",
+      "meaning": "time / destination / target",
+      "supported": true,
+      "weak": true,
+      "seq": ["s:に&p:助詞,格助詞"],
+      "tests": {
+        "match": ["七時【に】起きる。", "学校【に】行った。", "友達【に】会いました。"],
+        "miss": ["静かに話す。"]
+      }
+    },
+    "5": {
+      "level": "N5",
+      "pattern": "〜へ",
+      "meaning": "direction (towards)",
+      "supported": true,
+      "weak": true,
+      "seq": ["s:へ&p:助詞,格助詞"],
+      "tests": {
+        "match": ["日本【へ】行きます。", "家【へ】帰った。", "どこ【へ】行くの？"],
+        "miss": ["へえ、そうなんだ。"]
+      }
+    },
+    "6": {
+      "level": "N5",
+      "pattern": "〜で",
+      "meaning": "place of action / means",
+      "supported": true,
+      "weak": true,
+      "seq": ["~p:名詞", "s:で&p:助詞,格助詞"],
+      "tests": {
+        "match": ["図書館【で】勉強する。", "バス【で】来ました。", "ペン【で】書いて。"],
+        "miss": ["本を読んで寝た。"]
+      }
+    },
+    "7": {
+      "level": "N5",
+      "pattern": "〜と",
+      "meaning": "and / with (people)",
+      "supported": true,
+      "weak": true,
+      "seq": ["~p:名詞", "s:と&p:助詞,並立助詞|助詞,格助詞", "?!b:言う|いう|思う|おもう|考える|聞く|呼ぶ|申す|申し上げる|感じる|書く|答える"],
+      "tests": {
+        "match": ["犬【と】猫が好きだ。", "友達【と】映画を見た。", "母【と】話しました。"],
+        "miss": ["春になると暖かくなる。", "来ると言った。"]
+      }
+    },
+    "8": {
+      "level": "N5",
+      "pattern": "〜も",
+      "meaning": "also / too",
+      "supported": true,
+      "weak": true,
+      "seq": ["s:も&p:助詞,係助詞"],
+      "tests": {
+        "match": ["私【も】行く。", "猫【も】犬も好き。", "弟【も】学生です。"],
+        "miss": ["もう帰りました。"]
+      }
+    },
+    "9": {
+      "level": "N5",
+      "pattern": "〜の",
+      "meaning": "possessive / noun modifier",
+      "supported": true,
+      "weak": true,
+      "seq": ["s:の&p:助詞,連体化"],
+      "tests": {
+        "match": ["私【の】本です。", "日本【の】車は高い。", "友達【の】かばんを借りた。"],
+        "miss": ["歌うのが好きだ。"]
+      }
+    },
+    "10": {
+      "level": "N5",
+      "pattern": "〜や",
+      "meaning": "and (non-exhaustive list)",
+      "supported": true,
+      "weak": true,
+      "seq": ["~p:名詞", "s:や&p:助詞,並立助詞"],
+      "tests": {
+        "match": ["本【や】ペンを買った。", "りんご【や】みかんがある。", "犬【や】猫を飼っている。"],
+        "miss": ["八百屋に行く。"]
+      }
+    },
+    "11": {
+      "level": "N5",
+      "pattern": "〜から",
+      "meaning": "from (time / place / source)",
+      "supported": true,
+      "weak": true,
+      "seq": ["~p:名詞", "s:から&p:助詞,格助詞"],
+      "tests": {
+        "match": ["駅【から】歩いた。", "九時【から】始まる。", "友達【から】聞きました。"],
+        "miss": ["暑いから窓を開けた。"]
+      }
+    },
+    "12": {
+      "level": "N5",
+      "pattern": "〜まで",
+      "meaning": "until / as far as",
+      "supported": true,
+      "weak": true,
+      "seq": ["s:まで&p:助詞,副助詞"],
+      "tests": {
+        "match": ["駅【まで】歩く。", "五時【まで】働いた。", "東京から大阪【まで】行きます。"],
+        "miss": ["まだ来ない。"]
+      }
+    },
+    "13": {
+      "level": "N5",
+      "pattern": "〜か",
+      "meaning": "question marker",
+      "supported": true,
+      "weak": true,
+      "seq": ["~$PRED", "s:か&p:助詞,副助詞／並立助詞／終助詞", "?!p:名詞"],
+      "tests": {
+        "match": ["学生です【か】。", "明日行きます【か】？", "何を食べた【か】覚えていない。"],
+        "miss": ["かばんを買った。"]
+      }
+    },
+    "14": {
+      "level": "N5",
+      "pattern": "〜ね",
+      "meaning": "sentence-final: seeking agreement",
+      "supported": true,
+      "weak": true,
+      "seq": ["s:ね|ねえ|ねー&p:助詞,終助詞"],
+      "tests": {
+        "match": ["いい天気です【ね】。", "暑い【ね】。", "おいしかった【ねえ】。"],
+        "miss": ["ねこが寝ている。"]
+      }
+    },
+    "15": {
+      "level": "N5",
+      "pattern": "〜よ",
+      "meaning": "sentence-final: assertion / new info",
+      "supported": true,
+      "weak": true,
+      "seq": ["s:よ|よー|よお&p:助詞,終助詞"],
+      "tests": {
+        "match": ["明日行く【よ】。", "雨です【よ】。", "もう遅い【よ】。"],
+        "miss": ["よく寝た。"]
+      }
+    },
+    "16": {
+      "level": "N5",
+      "pattern": "〜です",
+      "meaning": "polite copula (is / am / are)",
+      "supported": true,
+      "weak": true,
+      "seq": ["b:です&p:助動詞"],
+      "tests": {
+        "match": ["学生【です】。", "元気【でし】た。", "高い【です】ね。"],
+        "miss": ["学生だ。"]
+      }
+    },
+    "17": {
+      "level": "N5",
+      "pattern": "〜ます",
+      "meaning": "polite verb ending",
+      "supported": true,
+      "weak": true,
+      "seq": ["~p:動詞", "b:ます&p:助動詞"],
+      "tests": {
+        "match": ["毎日走り【ます】。", "すぐ行き【ます】よ。", "ここに座り【ます】。"],
+        "miss": ["ますます寒くなる。"]
+      }
+    },
+    "18": {
+      "level": "N5",
+      "pattern": "〜ません",
+      "meaning": "polite negative",
+      "supported": true,
+      "seq": ["~p:動詞", "s:ませ&b:ます", "s:ん&p:助動詞"],
+      "tests": {
+        "match": ["肉は食べ【ません】。", "今日は行き【ません】よ。", "よく分かり【ません】。"],
+        "miss": ["肉を食べます。"]
+      }
+    },
+    "19": {
+      "level": "N5",
+      "pattern": "〜ました",
+      "meaning": "polite past",
+      "supported": true,
+      "seq": ["~p:動詞", "s:まし&b:ます", "s:た&p:助動詞"],
+      "tests": {
+        "match": ["昨日行き【ました】。", "全部食べ【ました】。", "よくでき【ました】ね。"],
+        "miss": ["明日行きます。", "行きましょう。"]
+      }
+    },
+    "20": {
+      "level": "N5",
+      "pattern": "〜ませんでした",
+      "meaning": "polite negative past",
+      "supported": true,
+      "subsumes": ["18"],
+      "seq": ["~p:動詞", "s:ませ&b:ます", "s:ん", "s:でし&b:です", "s:た"],
+      "tests": {
+        "match": ["昨日は行き【ませんでした】。", "何も食べ【ませんでした】。", "雨は降り【ませんでした】よ。"],
+        "miss": ["行きませんか。"]
+      }
+    },
+    "21": {
+      "level": "N5",
+      "pattern": "〜ましょう",
+      "meaning": "let's (polite volitional)",
+      "supported": true,
+      "seq": ["~p:動詞", "s:ましょ&b:ます", "s:う&p:助動詞"],
+      "tests": {
+        "match": ["行き【ましょう】。", "一緒に食べ【ましょう】。", "さあ、始め【ましょう】！"],
+        "miss": ["行きました。"]
+      }
+    },
+    "22": {
+      "level": "N5",
+      "pattern": "〜ましょうか",
+      "meaning": "shall I / shall we (offer)",
+      "supported": true,
+      "subsumes": ["21", "13"],
+      "seq": ["~p:動詞", "s:ましょ&b:ます", "s:う&p:助動詞", "s:か"],
+      "tests": {
+        "match": ["手伝い【ましょうか】。", "窓を開け【ましょうか】？", "少し休み【ましょうか】。"],
+        "miss": ["少し休みましょう。"]
+      }
+    },
+    "23": {
+      "level": "N5",
+      "pattern": "〜ませんか",
+      "meaning": "won't you…? (invitation)",
+      "supported": true,
+      "subsumes": ["18", "13"],
+      "seq": ["~p:動詞", "s:ませ&b:ます", "s:ん", "s:か"],
+      "tests": {
+        "match": ["一緒に行き【ませんか】。", "お茶を飲み【ませんか】？", "映画を見【ませんか】。"],
+        "miss": ["私は行きません。"]
+      }
+    },
+    "24": {
+      "level": "N5",
+      "pattern": "〜たい",
+      "meaning": "want to (do)",
+      "supported": true,
+      "seq": ["~p:動詞", "b:たい&p:助動詞"],
+      "tests": {
+        "match": ["日本へ行き【たい】。", "水が飲み【たかっ】た。", "寿司を食べ【たい】です。"],
+        "miss": ["冷たい水を飲む。"]
+      }
+    },
+    "25": {
+      "level": "N5",
+      "pattern": "〜ない",
+      "meaning": "plain negative",
+      "supported": true,
+      "weak": true,
+      "seq": ["~p:動詞|助動詞", "b:ない&p:助動詞"],
+      "tests": {
+        "match": ["肉を食べ【ない】。", "全然分から【ない】よ。", "今日は行か【ない】。"],
+        "miss": ["お金がない。"]
+      }
+    },
+    "26": {
+      "level": "N5",
+      "pattern": "〜た",
+      "meaning": "plain past",
+      "supported": true,
+      "weak": true,
+      "seq": ["~$PRED", "s:た|だ&p:助動詞&t:特殊・タ"],
+      "tests": {
+        "match": ["昨日映画を見【た】。", "本を読ん【だ】。", "昨日は雨が降っ【た】。"],
+        "miss": ["また会おう。"]
+      }
+    },
+    "27": {
+      "level": "N5",
+      "pattern": "〜なかった",
+      "meaning": "plain negative past",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "s:なかっ&b:ない&p:助動詞", "s:た"],
+      "tests": {
+        "match": ["昨日は行か【なかった】。", "何も食べ【なかった】よ。", "全然分から【なかった】。"],
+        "miss": ["今日は行かない。"]
+      }
+    },
+    "28": {
+      "level": "N5",
+      "pattern": "〜て",
+      "meaning": "te-form: and then / linking actions",
+      "supported": true,
+      "weak": true,
+      "seq": ["~p:動詞|助動詞", "$TE"],
+      "tests": {
+        "match": ["朝起き【て】、顔を洗う。", "本を読ん【で】寝た。", "駅まで歩い【て】、電車に乗った。"],
+        "miss": ["手で書く。"]
+      }
+    },
+    "29": {
+      "level": "N5",
+      "pattern": "〜ている",
+      "meaning": "ongoing action / resulting state",
+      "supported": true,
+      "alts": [
+        ["~p:動詞|助動詞", "$TE", "b:いる&p:動詞,非自立"],
+        ["~p:動詞|助動詞", "b:てる|でる&p:動詞,非自立"]
+      ],
+      "tests": {
+        "match": ["雨が降っ【ている】。", "今ご飯を食べ【てる】。", "駅で待っ【てい】た。", "毎日本を読ん【でい】ます。"],
+        "miss": ["部屋に猫がいる。"]
+      }
+    },
+    "30": {
+      "level": "N5",
+      "pattern": "〜てください",
+      "meaning": "please do",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "$TE", "s:ください|下さい"],
+      "tests": {
+        "match": ["ここに座っ【てください】。", "ちょっと待っ【てください】。", "名前を書い【て下さい】。"],
+        "miss": ["これをください。"]
+      }
+    },
+    "31": {
+      "level": "N5",
+      "pattern": "〜ないでください",
+      "meaning": "please don't",
+      "supported": true,
+      "subsumes": ["30", "57"],
+      "seq": ["~p:動詞|助動詞", "s:ない&p:助動詞", "s:で&p:助詞,接続助詞", "s:ください|下さい"],
+      "tests": {
+        "match": ["触ら【ないでください】。", "忘れ【ないで下さい】。", "ここで寝【ないでください】ね。"],
+        "miss": ["ここに座ってください。"]
+      }
+    },
+    "32": {
+      "level": "N5",
+      "pattern": "〜てもいい",
+      "meaning": "may / it's okay to",
+      "supported": true,
+      "subsumes": ["124"],
+      "alts": [
+        ["~p:動詞|形容詞|助動詞", "$TE", "s:も", "$IIYOI"],
+        ["~p:動詞", "$TE", "$IIYOI&p:形容詞"]
+      ],
+      "tests": {
+        "match": ["ここで写真を撮っ【てもいい】ですか。", "もう帰っ【てもいい】よ。", "窓を開け【ていい】？"],
+        "miss": ["雨が降っても行く。"]
+      }
+    },
+    "33": {
+      "level": "N5",
+      "pattern": "〜てはいけない",
+      "meaning": "must not",
+      "supported": true,
+      "alts": [
+        [
+          "~p:動詞|助動詞",
+          "$TE",
+          "s:は",
+          "b:いける|いけない|なる|だめ|ダメ|駄目",
+          {
+            "alt": [
+              ["$NEG"],
+              ["s:です|だ"]
+            ],
+            "q": "?"
+          }
+        ],
+        [
+          "~p:動詞|助動詞",
+          "s:ちゃ|じゃ&p:助詞",
+          "b:いける|いけない|だめ|ダメ|駄目",
+          {
+            "alt": [
+              ["$NEG"],
+              ["s:です|だ"]
+            ],
+            "q": "?"
+          }
+        ],
+        ["~p:動詞|助動詞", "$TE", "s:は", "s:だめ|ダメ|駄目"],
+        ["~p:動詞|助動詞", "s:ちゃ|じゃ&p:助詞", "s:だめ|ダメ|駄目"]
+      ],
+      "tests": {
+        "match": ["ここでタバコを吸っ【てはいけません】。", "そんなことを言っ【ちゃいけない】よ。", "まだ食べ【ちゃだめ】。", "ここで泳い【ではいけない】。"],
+        "miss": ["ここで泳いでもいい。"]
+      }
+    },
+    "34": {
+      "level": "N5",
+      "pattern": "〜てから",
+      "meaning": "after doing",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "$TE", "s:から&p:助詞"],
+      "tests": {
+        "match": ["ご飯を食べ【てから】出かける。", "宿題をし【てから】遊んだ。", "日本に来【てから】三年になります。"],
+        "miss": ["ご飯を食べたから眠い。"]
+      }
+    },
+    "35": {
+      "level": "N5",
+      "pattern": "〜から",
+      "meaning": "because / so",
+      "supported": true,
+      "seq": ["~$PRED", "s:から&p:助詞,接続助詞"],
+      "tests": {
+        "match": ["暑い【から】窓を開けた。", "雨だ【から】行かない。", "時間がありません【から】、急ぎましょう。"],
+        "miss": ["駅から歩いた。"]
+      }
+    },
+    "36": {
+      "level": "N5",
+      "pattern": "〜が",
+      "meaning": "but (clause connector)",
+      "supported": true,
+      "alts": [
+        ["s:が&p:助詞,接続助詞"],
+        ["~p:感動詞|助動詞", "s:が&p:接続詞"]
+      ],
+      "tests": {
+        "match": ["高いです【が】、おいしい。", "行きたい【が】、時間がない。", "すみません【が】、駅はどこですか。"],
+        "miss": ["雨が降る。"]
+      }
+    },
+    "37": {
+      "level": "N5",
+      "pattern": "〜けど / 〜けれども",
+      "meaning": "but / although (casual)",
+      "supported": true,
+      "alts": [
+        ["s:けど|けれど|けれども|けども&p:助詞,接続助詞"],
+        ["s:だけど|けど|けれど|けれども|だけれども&p:接続詞"]
+      ],
+      "tests": {
+        "match": ["高い【けど】買う。", "行きたい【けれども】、行けない。", "好きだ【けど】、言えない。"],
+        "miss": ["怪我をした。"]
+      }
+    },
+    "38": {
+      "level": "N5",
+      "pattern": "〜たり〜たりする",
+      "meaning": "doing things like A and B",
+      "supported": true,
+      "alts": [
+        ["~$PRED", "s:たり|だり&p:助詞,並立助詞", "gap:8", "~$PRED", "s:たり|だり&p:助詞,並立助詞", "b:する?"],
+        ["~$PRED", "s:たり|だり&p:助詞,並立助詞", "b:する"]
+      ],
+      "tests": {
+        "match": ["本を読ん【だり】、音楽を聞い【たりする】。", "掃除し【たり】洗濯し【たりし】た。", "週末は映画を見【たりし】ます。"],
+        "miss": ["サイズがぴったりだ。"]
+      }
+    },
+    "39": {
+      "level": "N5",
+      "pattern": "〜ながら",
+      "meaning": "while doing",
+      "supported": true,
+      "seq": ["~p:動詞&f:連用", "s:ながら&p:助詞,接続助詞"],
+      "tests": {
+        "match": ["音楽を聞き【ながら】勉強する。", "歩き【ながら】話した。", "テレビを見【ながら】ご飯を食べる。"],
+        "miss": ["残念ながら行けない。"]
+      }
+    },
+    "40": {
+      "level": "N5",
+      "pattern": "〜前に",
+      "meaning": "before doing",
+      "supported": true,
+      "alts": [
+        ["~p:動詞&f:基本形", "s:前&p:名詞", "s:に"],
+        ["~p:名詞,サ変接続", "~s:の", "s:前&p:名詞", "s:に"]
+      ],
+      "tests": {
+        "match": ["寝る【前に】歯を磨く。", "食事の【前に】手を洗う。", "日本に来る【前に】少し勉強した。"],
+        "miss": ["前に会ったことがある。"]
+      }
+    },
+    "41": {
+      "level": "N5",
+      "pattern": "〜後で",
+      "meaning": "after",
+      "supported": true,
+      "alts": [
+        ["~s:た|だ&p:助動詞", "s:後|あと", "s:で|に&p:助詞"],
+        ["~p:名詞,サ変接続", "~s:の", "s:後|あと", "s:で|に&p:助詞"]
+      ],
+      "tests": {
+        "match": ["ご飯を食べた【後で】、散歩する。", "仕事が終わった【あとで】飲みに行こう。", "食事の【後で】薬を飲む。"],
+        "miss": ["後で電話する。"]
+      }
+    },
+    "42": {
+      "level": "N5",
+      "pattern": "〜とき",
+      "meaning": "when / at the time",
+      "supported": true,
+      "alts": [
+        ["~$PRED", "s:とき|時&p:名詞"],
+        ["~p:名詞", "~s:の", "s:とき|時&p:名詞"]
+      ],
+      "tests": {
+        "match": ["子供の【とき】、よく泳いだ。", "暇な【時】、本を読む。", "日本に行った【とき】、写真を撮った。"],
+        "miss": ["時々会う。"]
+      }
+    },
+    "43": {
+      "level": "N5",
+      "pattern": "〜でしょう / 〜だろう",
+      "meaning": "probably / right?",
+      "supported": true,
+      "seq": ["s:でしょ|だろ&b:です|だ", "s:う&p:助動詞"],
+      "tests": {
+        "match": ["明日は雨【でしょう】。", "彼は来る【だろう】。", "寒い【でしょう】？"],
+        "miss": ["昨日は雨でした。"]
+      }
+    },
+    "44": {
+      "level": "N5",
+      "pattern": "〜つもり",
+      "meaning": "intend to",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "s:つもり|積もり&p:名詞"],
+      "tests": {
+        "match": ["来年日本に行く【つもり】です。", "何も言わない【つもり】だ。", "買う【つもり】だった。"],
+        "miss": ["雪が積もりました。"]
+      }
+    },
+    "45": {
+      "level": "N5",
+      "pattern": "〜ほうがいい",
+      "meaning": "had better / should",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "s:ほう|方", "s:が", "$IIYOI"],
+      "tests": {
+        "match": ["早く寝た【ほうがいい】。", "行かない【方がいい】ですよ。", "薬を飲んだ【ほうがよかっ】た。"],
+        "miss": ["こっちのほうが大きい。"]
+      }
+    },
+    "46": {
+      "level": "N5",
+      "pattern": "〜より",
+      "meaning": "than (comparison)",
+      "supported": true,
+      "seq": ["~p:名詞|動詞|助動詞", "s:より&p:助詞,格助詞"],
+      "tests": {
+        "match": ["今日は昨日【より】暑い。", "電車はバス【より】速い。", "思った【より】簡単だった。"],
+        "miss": ["より良い生活をしたい。"]
+      }
+    },
+    "47": {
+      "level": "N5",
+      "pattern": "〜のほうが",
+      "meaning": "(A) is more… (comparison)",
+      "supported": true,
+      "seq": ["~p:名詞|動詞|助動詞", "s:の?", "s:ほう|方", "s:が", "?!$IIYOI"],
+      "tests": {
+        "match": ["犬【のほうが】好きだ。", "電車【の方が】速い。", "歩く【ほうが】楽です。"],
+        "miss": ["早く寝たほうがいい。"]
+      }
+    },
+    "48": {
+      "level": "N5",
+      "pattern": "いちばん〜",
+      "meaning": "the most / number one",
+      "supported": true,
+      "seq": ["s:いちばん|一番&p:名詞,副詞可能|副詞"],
+      "tests": {
+        "match": ["【一番】好きな食べ物はすしです。", "【いちばん】高い山はどこ？", "クラスで【一番】速い。"],
+        "miss": ["一番目の問題。"]
+      }
+    },
+    "49": {
+      "level": "N5",
+      "pattern": "〜がほしい",
+      "meaning": "want (something)",
+      "supported": true,
+      "seq": ["~p:名詞", "s:が|は|も", "b:ほしい|欲しい&p:形容詞,自立"],
+      "tests": {
+        "match": ["新しい車【がほしい】。", "時間【が欲しかっ】た。", "何【がほしい】ですか。"],
+        "miss": ["手伝ってほしい。"]
+      }
+    },
+    "50": {
+      "level": "N5",
+      "pattern": "〜に行く / 〜に来る",
+      "meaning": "go / come to do (purpose)",
+      "supported": true,
+      "alts": [
+        ["~p:動詞&f:連用", "s:に&p:助詞", "b:行く|来る|いく|くる|帰る|戻る|出かける"],
+        ["~p:名詞,サ変接続", "s:に&p:助詞", "b:行く|来る|いく|くる|出かける"]
+      ],
+      "tests": {
+        "match": ["映画を見【に行く】。", "買い物【に行き】ました。", "友達が会い【に来】た。"],
+        "miss": ["学校に行く。"]
+      }
+    },
+    "51": {
+      "level": "N5",
+      "pattern": "〜くなる / 〜になる",
+      "meaning": "become",
+      "supported": true,
+      "alts": [
+        ["~p:形容詞&f:連用テ接続", "b:なる"],
+        ["~p:名詞", "s:に&p:助詞", "b:なる"]
+      ],
+      "tests": {
+        "match": ["急に寒く【なっ】た。", "町が静か【になる】。", "医者【になり】たい。"],
+        "miss": ["なるほど、分かった。"]
+      }
+    },
+    "52": {
+      "level": "N5",
+      "pattern": "〜くする / 〜にする",
+      "meaning": "make (something) adj",
+      "supported": true,
+      "alts": [
+        ["~p:形容詞&f:連用テ接続", "b:する"],
+        ["~p:名詞,形容動詞語幹", "s:に&p:助詞", "b:する"]
+      ],
+      "tests": {
+        "match": ["部屋をきれい【にする】。", "音を小さく【し】てください。", "静か【にし】なさい。"],
+        "miss": ["私はコーヒーにします。"]
+      }
+    },
+    "53": {
+      "level": "N5",
+      "pattern": "〜がある / 〜がいる",
+      "meaning": "there is / have (existence)",
+      "supported": true,
+      "seq": ["~p:名詞", "s:が|は|も&p:助詞", "b:ある|いる|居る|有る|在る&p:動詞,自立"],
+      "tests": {
+        "match": ["机の上に本【があり】ます。", "公園に子供【がいる】。", "今日は時間【がある】。"],
+        "miss": ["子供が遊んでいる。"]
+      }
+    },
+    "54": {
+      "level": "N5",
+      "pattern": "まだ〜ていない",
+      "meaning": "not yet (done)",
+      "supported": true,
+      "alts": [
+        ["s:まだ&p:副詞", "gap:6", "~p:動詞", "$TE", "b:いる&p:動詞,非自立", "$NEG"],
+        ["s:まだ&p:副詞", "gap:6", "~p:動詞", "b:てる|でる&p:動詞,非自立", "$NEG"]
+      ],
+      "tests": {
+        "match": ["【まだ】食べ【ていない】。", "【まだ】宿題をし【てない】。", "【まだ】読ん【でいません】。"],
+        "miss": ["まだ食べている。"]
+      }
+    },
+    "55": {
+      "level": "N5",
+      "pattern": "もう〜た",
+      "meaning": "already (done)",
+      "supported": true,
+      "seq": ["s:もう&p:副詞", "gap:6", "~p:動詞|助動詞", "b:た&p:助動詞"],
+      "tests": {
+        "match": ["【もう】食べ【た】。", "【もう】宿題をしまし【た】か。", "【もう】終わっ【た】よ。"],
+        "miss": ["もう一度言ってください。"]
+      }
+    },
+    "56": {
+      "level": "N5",
+      "pattern": "〜なくてもいい",
+      "meaning": "don't have to",
+      "supported": true,
+      "subsumes": ["32", "124"],
+      "seq": [
+        "~p:動詞|助動詞",
+        "s:なく&b:ない&p:助動詞",
+        "s:て&p:助詞",
+        "s:も?",
+        {
+          "alt": [
+            ["$IIYOI"],
+            ["b:かまう|構う", "$NEG"],
+            ["b:大丈夫"]
+          ]
+        }
+      ],
+      "tests": {
+        "match": ["明日は来【なくてもいい】。", "心配し【なくていい】よ。", "全部食べ【なくてもかまいません】。"],
+        "miss": ["行かなくてはいけない。"]
+      }
+    },
+    "57": {
+      "level": "N5",
+      "pattern": "〜ないで",
+      "meaning": "without doing / instead of",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "s:ない&p:助動詞", "s:で&p:助詞,接続助詞", "?!s:ください|下さい|くれ|ほしい|欲しい|くれる"],
+      "tests": {
+        "match": ["朝ご飯を食べ【ないで】学校へ行った。", "傘を持た【ないで】出かけた。", "何も言わ【ないで】帰った。"],
+        "miss": ["食べないでください。"]
+      }
+    },
+    "58": {
+      "level": "N5",
+      "pattern": "〜くて / 〜で",
+      "meaning": "and (linking adjectives / nouns)",
+      "supported": true,
+      "alts": [
+        ["~p:形容詞&f:連用テ接続", "s:て&p:助詞,接続助詞"],
+        ["~p:名詞", "s:で&p:助動詞"]
+      ],
+      "tests": {
+        "match": ["このカレーは安く【て】おいしい。", "彼は親切【で】優しい。", "部屋は広く【て】明るかった。"],
+        "miss": ["公園で遊ぶ。"]
+      }
+    },
+    "59": {
+      "level": "N5",
+      "pattern": "〜な (na-adjective + noun)",
+      "meaning": "na-adjective modifying a noun",
+      "supported": true,
+      "seq": ["~p:名詞,形容動詞語幹", "s:な&p:助動詞", "?=p:名詞"],
+      "tests": {
+        "match": ["静か【な】部屋だ。", "きれい【な】花が咲いた。", "有名【な】人です。"],
+        "miss": ["この部屋は静かだ。"]
+      }
+    },
+    "60": {
+      "level": "N5",
+      "pattern": "〜だ / 〜だった",
+      "meaning": "plain copula",
+      "supported": true,
+      "weak": true,
+      "seq": ["s:だ|だっ&p:助動詞&t:特殊・ダ"],
+      "tests": {
+        "match": ["今日は休み【だ】。", "昨日は雨【だっ】た。", "彼は学生【だ】よ。"],
+        "miss": ["本を読んだ。"]
+      }
+    },
+    "61": {
+      "level": "N5",
+      "pattern": "〜じゃない / 〜ではない",
+      "meaning": "is not (noun / na-adj negative)",
+      "supported": true,
+      "alts": [
+        ["~p:名詞", "s:じゃ|では", "$NAI"],
+        ["~p:名詞", "s:で&p:助詞|助動詞", "s:は", "b:ない|ある", "$NEG?"],
+        ["~p:名詞", "s:じゃ|では", "b:ある", "$NEG"]
+      ],
+      "tests": {
+        "match": ["私は学生【じゃない】。", "ここは駅【ではありません】。", "それは嘘【じゃなかっ】た。"],
+        "miss": ["学校では走らない。"]
+      }
+    },
+    "62": {
+      "level": "N5",
+      "pattern": "〜が好き / 嫌い / 上手 / 下手",
+      "meaning": "like / dislike / good at / bad at",
+      "supported": true,
+      "seq": ["~p:名詞", "s:が&p:助詞", "s:好き|すき|嫌い|きらい|上手|じょうず|下手|へた|大好き|大嫌い|苦手|得意"],
+      "tests": {
+        "match": ["私は猫【が好き】だ。", "姉は料理【が上手】です。", "野菜【が嫌い】な子供。"],
+        "miss": ["好きな食べ物は何？"]
+      }
+    },
+    "63": {
+      "level": "N5",
+      "pattern": "〜が分かる / 〜ができる",
+      "meaning": "understand / can do (with が)",
+      "supported": true,
+      "seq": ["~p:名詞", "s:が&p:助詞", "b:わかる|分かる|できる|出来る"],
+      "tests": {
+        "match": ["日本語【が分かる】。", "姉は英語【ができ】ます。", "漢字【がわから】ない。"],
+        "miss": ["それは分かる。"]
+      }
+    },
+    "64": {
+      "level": "N5",
+      "pattern": "〜か〜",
+      "meaning": "or (A or B)",
+      "supported": true,
+      "seq": ["~p:名詞", "s:か&p:助詞", "?=p:名詞"],
+      "tests": {
+        "match": ["コーヒー【か】紅茶を飲む。", "月曜日【か】火曜日に行く。", "電車【か】バスで来てください。"],
+        "miss": ["学生ですか。"]
+      }
+    },
+    "65": {
+      "level": "N5",
+      "pattern": "〜ごろ",
+      "meaning": "around (time)",
+      "supported": true,
+      "seq": ["~p:名詞", "s:ごろ|頃&p:名詞,接尾"],
+      "tests": {
+        "match": ["三時【ごろ】行きます。", "七時【頃】起きた。", "夏休み【ごろ】に帰る。"],
+        "miss": ["近頃は忙しい。"]
+      }
+    },
+    "66": {
+      "level": "N5",
+      "pattern": "〜ぐらい / 〜くらい",
+      "meaning": "about (amount)",
+      "supported": true,
+      "seq": ["~p:名詞", "s:ぐらい|くらい&p:助詞,副助詞"],
+      "tests": {
+        "match": ["一時間【ぐらい】かかる。", "百円【くらい】です。", "十人【ぐらい】来た。"],
+        "miss": ["部屋が暗い。"]
+      }
+    },
+    "67": {
+      "level": "N5",
+      "pattern": "〜だけ",
+      "meaning": "only / just",
+      "supported": true,
+      "seq": ["s:だけ&p:助詞,副助詞"],
+      "tests": {
+        "match": ["一つ【だけ】買った。", "少し【だけ】待って。", "あなた【だけ】です。"],
+        "miss": ["だけど、行かない。"]
+      }
+    },
+    "68": {
+      "level": "N5",
+      "pattern": "〜くない / 〜くなかった",
+      "meaning": "i-adjective negative",
+      "supported": true,
+      "seq": ["~p:形容詞&f:連用テ接続", "s:ない|なかっ|なく&b:ない"],
+      "tests": {
+        "match": ["この本は高く【ない】。", "全然おいしく【なかっ】た。", "今日は寒く【ない】です。"],
+        "miss": ["だんだん高くなる。"]
+      }
+    },
+    "69": {
+      "level": "N5",
+      "pattern": "〜かった",
+      "meaning": "i-adjective past",
+      "supported": true,
+      "seq": ["p:形容詞&f:連用タ接続", "s:た&p:助動詞"],
+      "tests": {
+        "match": ["旅行は【楽しかった】。", "昨日は【寒かった】ね。", "あの映画は【面白かった】です。"],
+        "miss": ["旅行は楽しい。"]
+      }
+    },
+    "70": {
+      "level": "N5",
+      "pattern": "〜をください",
+      "meaning": "please give me",
+      "supported": true,
+      "seq": ["~p:名詞", "s:を&p:助詞", "s:ください|下さい"],
+      "tests": {
+        "match": ["水【をください】。", "これ【を下さい】。", "コーヒー【をください】ね。"],
+        "miss": ["待ってください。"]
+      }
+    },
+    "71": {
+      "level": "N4",
+      "pattern": "〜なければならない / 〜なきゃ / 〜なくちゃ",
+      "meaning": "must / have to",
+      "supported": true,
+      "subsumes": ["93", "33"],
+      "alts": [
+        ["~p:動詞|助動詞|形容詞", "s:なけれ|なくちゃ|なきゃ|けれ&b:ない", "s:ば?", "b:なる|いける|いけない|だめ|ダメ|駄目", "$NAI?"],
+        ["~p:動詞|助動詞", "s:なけれ&b:ない", "s:ば", "s:だめ|ダメ|駄目"],
+        [
+          "~p:動詞|助動詞|形容詞",
+          "s:なく&b:ない",
+          {
+            "alt": [
+              ["s:ちゃ|じゃ&p:助詞"],
+              ["s:て&p:助詞", "s:は"]
+            ]
+          },
+          {
+            "alt": [
+              ["b:なる|いける|いけない", "$NAI"],
+              ["s:だめ|ダメ|駄目"]
+            ],
+            "q": "?"
+          }
+        ],
+        ["~p:動詞|助動詞", "s:なきゃ&b:ない"]
+      ],
+      "tests": {
+        "match": ["毎日勉強し【なければならない】。", "もう帰ら【なきゃ】。", "宿題をし【なくちゃ】。", "薬を飲ま【なければいけません】。"],
+        "miss": ["行かなければ分からない。"]
+      }
+    },
+    "72": {
+      "level": "N4",
+      "pattern": "〜ないといけない",
+      "meaning": "have to (lit. if not, it won't do)",
+      "supported": true,
+      "subsumes": ["94"],
+      "seq": [
+        "~p:動詞|助動詞",
+        "s:ない&p:助動詞",
+        "s:と&p:助詞,接続助詞",
+        {
+          "alt": [
+            ["b:いける|いけない", "$NAI"],
+            ["s:だめ|ダメ|駄目"]
+          ]
+        }
+      ],
+      "tests": {
+        "match": ["もう寝【ないといけない】。", "明日早く起き【ないといけません】。", "ちゃんと謝ら【ないとだめ】だよ。"],
+        "miss": ["行かないと言った。"]
+      }
+    },
+    "73": {
+      "level": "N4",
+      "pattern": "〜ことができる",
+      "meaning": "can / be able to",
+      "supported": true,
+      "subsumes": ["143", "63"],
+      "seq": ["~p:動詞&f:基本形", "s:こと|事&p:名詞", "s:が|は|も&p:助詞", "b:できる|出来る"],
+      "tests": {
+        "match": ["ピアノを弾く【ことができる】。", "漢字を読む【ことができ】ません。", "ここで泳ぐ【ことはでき】ない。"],
+        "miss": ["ピアノが弾ける。"]
+      }
+    },
+    "74": {
+      "level": "N4",
+      "pattern": "〜たことがある",
+      "meaning": "have done before (experience)",
+      "supported": true,
+      "subsumes": ["143", "53"],
+      "seq": ["~p:動詞", "s:た|だ&p:助動詞&t:特殊・タ", "s:こと|事&p:名詞", "s:が|は|も&p:助詞", "b:ある|ない"],
+      "tests": {
+        "match": ["京都に行っ【たことがある】。", "寿司を食べ【たことがあり】ますか。", "一度も見【たことがない】。"],
+        "miss": ["遅れることがある。"]
+      }
+    },
+    "75": {
+      "level": "N4",
+      "pattern": "〜ことがある",
+      "meaning": "sometimes (does)",
+      "supported": true,
+      "subsumes": ["143", "53"],
+      "seq": ["~p:動詞|助動詞&f:基本形", "?<!s:た|だ&t:特殊・タ", "s:こと|事&p:名詞", "s:が|も&p:助詞", "b:ある"],
+      "tests": {
+        "match": ["電車が遅れる【ことがある】。", "たまに朝ご飯を食べない【ことがあり】ます。", "彼は怒る【こともある】。"],
+        "miss": ["京都に行ったことがある。"]
+      }
+    },
+    "76": {
+      "level": "N4",
+      "pattern": "〜ことにする",
+      "meaning": "decide to",
+      "supported": true,
+      "subsumes": ["143"],
+      "seq": ["~p:動詞|助動詞&f:基本形", "s:こと|事&p:名詞", "s:に", "b:する"],
+      "tests": {
+        "match": ["毎日走る【ことにし】た。", "タバコをやめる【ことにする】。", "もう会わない【ことにし】ました。"],
+        "miss": ["毎日走ることになった。"]
+      }
+    },
+    "77": {
+      "level": "N4",
+      "pattern": "〜ことになる",
+      "meaning": "it has been decided that / it turns out",
+      "supported": true,
+      "subsumes": ["143", "51"],
+      "seq": ["~p:動詞|助動詞&f:基本形", "s:こと|事&p:名詞", "s:に", "b:なる"],
+      "tests": {
+        "match": ["来月引っ越す【ことになっ】た。", "大阪へ転勤する【ことになり】ました。", "会議は中止する【ことになる】だろう。"],
+        "miss": ["来月引っ越すことにした。"]
+      }
+    },
+    "78": {
+      "level": "N4",
+      "pattern": "〜(よ)うと思う",
+      "meaning": "I'm thinking of doing",
+      "supported": true,
+      "subsumes": ["79", "117"],
+      "seq": ["p:動詞&f:未然ウ接続|未然形", "s:う|よう&p:助動詞", "s:と&p:助詞", "b:思う|おもう|考える"],
+      "tests": {
+        "match": ["今日は早く【寝ようと思う】。", "来年日本へ【行こうと思い】ます。", "新しい車を【買おうと思っ】ている。"],
+        "miss": ["彼は来ると思う。"]
+      }
+    },
+    "79": {
+      "level": "N4",
+      "pattern": "〜(よ)う (volitional)",
+      "meaning": "let's / I'll (plain volitional)",
+      "supported": true,
+      "seq": ["p:動詞&f:未然ウ接続|未然形", "s:う|よう&p:助動詞&t:不変化型"],
+      "tests": {
+        "match": ["一緒に【帰ろう】。", "そろそろ【食べよう】か。", "少し【休もう】よ。"],
+        "miss": ["明日は雨でしょう。"]
+      }
+    },
+    "80": {
+      "level": "N4",
+      "pattern": "〜てみる",
+      "meaning": "try doing",
+      "supported": true,
+      "subsumes": ["28"],
+      "seq": ["~p:動詞|助動詞", "$TE", "b:みる&p:動詞,非自立"],
+      "tests": {
+        "match": ["この服を着【てみる】。", "一度食べ【てみ】たい。", "この本を読ん【でみ】てください。"],
+        "miss": ["テレビを見て笑った。"]
+      }
+    },
+    "81": {
+      "level": "N4",
+      "pattern": "〜てしまう / 〜ちゃう",
+      "meaning": "end up doing / do completely (regret)",
+      "supported": true,
+      "alts": [
+        ["~p:動詞|助動詞", "$TE", "b:しまう|仕舞う&p:動詞,非自立"],
+        ["~p:動詞|助動詞", "b:ちゃう|じゃう|ちまう|じまう&p:動詞"]
+      ],
+      "tests": {
+        "match": ["宿題を忘れ【てしまっ】た。", "ケーキを全部食べ【ちゃっ】た。", "財布をなくし【てしまい】ました。", "酒を飲ん【じまっ】た。"],
+        "miss": ["服をたんすにしまう。"]
+      }
+    },
+    "82": {
+      "level": "N4",
+      "pattern": "〜ておく / 〜とく",
+      "meaning": "do in advance / leave as is",
+      "supported": true,
+      "alts": [
+        ["~p:動詞|助動詞", "$TE", "b:おく|置く&p:動詞,非自立"],
+        ["~p:動詞|助動詞", "b:とく|どく&p:動詞,非自立"]
+      ],
+      "tests": {
+        "match": ["ホテルを予約し【ておく】。", "窓を開け【ておい】てください。", "ちゃんと書い【とく】よ。"],
+        "miss": ["机の上に本を置く。"]
+      }
+    },
+    "83": {
+      "level": "N4",
+      "pattern": "〜てある",
+      "meaning": "has been done (resulting state)",
+      "supported": true,
+      "seq": ["~p:動詞", "$TE", "b:ある&p:動詞"],
+      "tests": {
+        "match": ["窓が開け【てある】。", "名前が書い【てあり】ます。", "もう準備し【てあっ】た。"],
+        "miss": ["机の上にお金がある。"]
+      }
+    },
+    "84": {
+      "level": "N4",
+      "pattern": "〜ていく",
+      "meaning": "go on doing / do and go",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "$TE", "b:いく|行く&p:動詞,非自立"],
+      "tests": {
+        "match": ["これから寒くなっ【ていく】。", "傘を持っ【ていき】なさい。", "人口が減っ【ていき】ます。"],
+        "miss": ["明日学校へ行く。"]
+      }
+    },
+    "85": {
+      "level": "N4",
+      "pattern": "〜てくる",
+      "meaning": "come to / start to / do and come back",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "$TE", "b:くる|来る&p:動詞,非自立"],
+      "tests": {
+        "match": ["雨が降っ【てき】た。", "飲み物を買っ【てくる】ね。", "だんだん分かっ【てき】ました。"],
+        "miss": ["友達が家に来る。"]
+      }
+    },
+    "86": {
+      "level": "N4",
+      "pattern": "〜てあげる",
+      "meaning": "do for someone",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "$TE", "b:あげる|上げる|やる|差し上げる&p:動詞,非自立"],
+      "tests": {
+        "match": ["弟に本を読ん【であげ】た。", "駅まで送っ【てあげる】よ。", "母を手伝っ【てあげ】ました。"],
+        "miss": ["友達にプレゼントをあげた。"]
+      }
+    },
+    "87": {
+      "level": "N4",
+      "pattern": "〜てくれる",
+      "meaning": "(someone) does for me",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "$TE", "b:くれる|呉れる&p:動詞,非自立"],
+      "tests": {
+        "match": ["友達が手伝っ【てくれ】た。", "母が料理を作っ【てくれる】。", "ちょっと待っ【てくれ】ない？"],
+        "miss": ["姉がお菓子をくれた。"]
+      }
+    },
+    "88": {
+      "level": "N4",
+      "pattern": "〜てもらう",
+      "meaning": "have someone do (for me)",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "$TE", "b:もらう|貰う|もらえる&p:動詞,非自立"],
+      "tests": {
+        "match": ["先生に作文を見【てもらっ】た。", "友達に写真を撮っ【てもらい】ました。", "医者に診【てもらう】。"],
+        "miss": ["先生から本をもらった。"]
+      }
+    },
+    "89": {
+      "level": "N4",
+      "pattern": "〜てほしい",
+      "meaning": "want someone to do",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "$TE", "b:ほしい|欲しい"],
+      "tests": {
+        "match": ["もっと早く来【てほしい】。", "部屋を片付け【て欲しい】んだけど。", "ずっとここにい【てほしかっ】た。"],
+        "miss": ["新しい車がほしい。"]
+      }
+    },
+    "90": {
+      "level": "N4",
+      "pattern": "〜てくださいませんか / 〜てもらえませんか",
+      "meaning": "could you please…? (polite request)",
+      "supported": true,
+      "subsumes": ["87", "88", "138", "23", "18"],
+      "seq": ["~p:動詞|助動詞", "$TE", "b:くださる|下さる|もらえる|いただける|頂ける|くれる", "s:ませ", "s:ん", "s:か"],
+      "tests": {
+        "match": ["ちょっと手伝っ【てくださいませんか】。", "もう一度言っ【てもらえませんか】。", "道を教え【てくれませんか】？"],
+        "miss": ["ちょっと手伝ってください。"]
+      }
+    },
+    "91": {
+      "level": "N4",
+      "pattern": "あげる / くれる / もらう",
+      "meaning": "give / give me / receive (things)",
+      "supported": true,
+      "seq": ["b:あげる|上げる|くれる|呉れる|もらう|貰う|やる|差し上げる|いただく|頂く|くださる|下さる&p:動詞,自立", "?<!s:て|で"],
+      "tests": {
+        "match": ["友達に本を【あげ】た。", "母が時計を【くれ】た。", "先生にペンを【もらい】ました。"],
+        "miss": ["弟を手伝ってあげた。"]
+      }
+    },
+    "92": {
+      "level": "N4",
+      "pattern": "〜たら",
+      "meaning": "if / when (conditional)",
+      "supported": true,
+      "seq": ["~$PRED", "s:たら|だら&p:助動詞"],
+      "tests": {
+        "match": ["雨が降っ【たら】行かない。", "家に帰っ【たら】電話して。", "安かっ【たら】買う。"],
+        "miss": ["たらこが好きだ。"]
+      }
+    },
+    "93": {
+      "level": "N4",
+      "pattern": "〜ば",
+      "meaning": "if (conditional)",
+      "supported": true,
+      "seq": ["~p:動詞|形容詞|助動詞&f:仮定", "s:ば&p:助詞,接続助詞"],
+      "tests": {
+        "match": ["安けれ【ば】買う。", "行け【ば】分かる。", "雨が降れ【ば】中止です。"],
+        "miss": ["そばを食べた。"]
+      }
+    },
+    "94": {
+      "level": "N4",
+      "pattern": "〜と (conditional)",
+      "meaning": "when / whenever (natural result)",
+      "supported": true,
+      "seq": ["~p:動詞|形容詞|助動詞&f:基本形", "s:と&p:助詞,接続助詞"],
+      "tests": {
+        "match": ["春になる【と】桜が咲く。", "このボタンを押す【と】水が出る。", "安い【と】たくさん売れる。"],
+        "miss": ["友達と映画を見た。"]
+      }
+    },
+    "95": {
+      "level": "N4",
+      "pattern": "〜なら",
+      "meaning": "if (it's the case that) / as for",
+      "supported": true,
+      "alts": [
+        ["s:なら&b:だ&p:助動詞"],
+        ["s:なら&p:接続詞"]
+      ],
+      "tests": {
+        "match": ["東京【なら】新幹線が便利だ。", "行く【なら】早く行こう。", "君【なら】大丈夫だよ。"],
+        "miss": ["勉強しなければならない。"]
+      }
+    },
+    "96": {
+      "level": "N4",
+      "pattern": "〜のに (although)",
+      "meaning": "even though / despite",
+      "supported": true,
+      "alts": [
+        [
+          "~$PRED",
+          "s:の&p:名詞,非自立",
+          "s:に&p:助詞,格助詞",
+          {
+            "look": "!",
+            "seq": ["gap:4", "$PURPOSE"]
+          }
+        ],
+        ["~$PRED", "s:のに&p:助詞,接続助詞"]
+      ],
+      "tests": {
+        "match": ["勉強した【のに】、試験に落ちた。", "約束した【のに】来なかった。", "日曜日な【のに】仕事だ。"],
+        "miss": ["駅まで行くのに一時間かかる。"]
+      }
+    },
+    "97": {
+      "level": "N4",
+      "pattern": "〜のに (purpose)",
+      "meaning": "in order to / for (doing)",
+      "supported": true,
+      "subsumes": ["96"],
+      "seq": ["~p:動詞&f:基本形", "s:の&p:名詞,非自立", "s:に&p:助詞,格助詞", "gap:4", "~$PURPOSE"],
+      "tests": {
+        "match": ["駅まで行く【のに】一時間かかる。", "この箱は荷物を送る【のに】便利です。", "料理を作る【のに】使います。"],
+        "miss": ["勉強したのに、落ちた。"]
+      }
+    },
+    "98": {
+      "level": "N4",
+      "pattern": "〜ために",
+      "meaning": "in order to / because of",
+      "supported": true,
+      "alts": [
+        ["~$PRED", "s:ため|為&p:名詞", "s:に|の?"],
+        ["~p:名詞", "~s:の", "s:ため|為&p:名詞", "s:に|の?"]
+      ],
+      "tests": {
+        "match": ["日本で働く【ために】日本語を勉強する。", "健康の【ために】毎日歩く。", "雨の【ため】、試合は中止になった。"],
+        "miss": ["ためになる話を聞いた。"]
+      }
+    },
+    "99": {
+      "level": "N4",
+      "pattern": "〜ように (so that)",
+      "meaning": "so that / in order that",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞&f:基本形", "s:よう&p:名詞,非自立", "s:に", "?!b:する|なる|言う|いう|頼む|伝える|お願い|注意"],
+      "tests": {
+        "match": ["忘れない【ように】メモする。", "よく聞こえる【ように】大きい声で話した。", "遅れない【ように】早く出た。"],
+        "miss": ["毎日走るようにしている。"]
+      }
+    },
+    "100": {
+      "level": "N4",
+      "pattern": "〜ようにする",
+      "meaning": "try to / make sure to",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞&f:基本形", "s:よう&p:名詞,非自立", "s:に", "b:する"],
+      "tests": {
+        "match": ["毎日野菜を食べる【ようにし】ている。", "遅刻しない【ようにし】てください。", "早く寝る【ようにする】。"],
+        "miss": ["日本語が話せるようになった。"]
+      }
+    },
+    "101": {
+      "level": "N4",
+      "pattern": "〜ようになる",
+      "meaning": "come to (be able to) / start to",
+      "supported": true,
+      "subsumes": ["51"],
+      "seq": ["~p:動詞|助動詞&f:基本形", "s:よう&p:名詞,非自立", "s:に", "b:なる"],
+      "tests": {
+        "match": ["日本語が話せる【ようになっ】た。", "子供が一人で寝る【ようになり】ました。", "彼はタバコを吸わない【ようになっ】た。"],
+        "miss": ["毎日走るようにしている。"]
+      }
+    },
+    "102": {
+      "level": "N4",
+      "pattern": "〜ように言う",
+      "meaning": "tell someone to (indirect command)",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞&f:基本形", "s:よう&p:名詞,非自立", "s:に", "b:言う|いう|頼む|伝える|注意|お願い|命じる"],
+      "tests": {
+        "match": ["先生は静かにする【ように言っ】た。", "母に早く帰る【ように頼ま】れた。", "遅れない【ように伝え】てください。"],
+        "miss": ["忘れないようにメモした。"]
+      }
+    },
+    "103": {
+      "level": "N4",
+      "pattern": "〜そうだ (looks like)",
+      "meaning": "looks / seems like (appearance)",
+      "supported": true,
+      "seq": ["~p:動詞&f:連用 || p:形容詞&f:ガル接続 || p:名詞,形容動詞語幹 || p:助動詞&f:ガル接続|連用", "s:そう&p:名詞,接尾,助動詞語幹"],
+      "tests": {
+        "match": ["このケーキはおいし【そう】だ。", "雨が降り【そう】です。", "彼は元気【そう】に見えた。"],
+        "miss": ["雨が降るそうだ。"]
+      }
+    },
+    "104": {
+      "level": "N4",
+      "pattern": "〜そうだ (hearsay)",
+      "meaning": "I heard that",
+      "supported": true,
+      "alts": [
+        ["~$PRED", "s:そう&p:名詞,特殊,助動詞語幹", "b:だ|です"],
+        ["~$PRED&f:基本形", "s:そう&p:名詞", "b:だ|です"]
+      ],
+      "tests": {
+        "match": ["明日は雨が降る【そうだ】。", "彼は来ない【そうです】。", "あの店はおいしい【そうだ】よ。"],
+        "miss": ["雨が降りそうだ。"]
+      }
+    },
+    "105": {
+      "level": "N4",
+      "pattern": "〜ようだ",
+      "meaning": "it seems / appears",
+      "supported": true,
+      "alts": [
+        ["~$PRED", "s:よう&p:名詞,非自立", "s:だ|です|でし|だっ|な|で&p:助動詞"],
+        ["~p:名詞", "~s:の", "s:よう&p:名詞,非自立", "s:だ|です|でし|だっ|な|で&p:助動詞"]
+      ],
+      "tests": {
+        "match": ["誰か来た【ようだ】。", "雨が降っている【ようです】。", "彼は病気の【ようだ】。"],
+        "miss": ["忘れないようにする。"]
+      }
+    },
+    "106": {
+      "level": "N4",
+      "pattern": "〜みたいだ",
+      "meaning": "seems / like (casual)",
+      "supported": true,
+      "seq": ["s:みたい&p:名詞,非自立|助動詞"],
+      "tests": {
+        "match": ["子供【みたい】だ。", "雨が降っている【みたい】。", "夢【みたい】な話だ。"],
+        "miss": ["その映画を見たい。"]
+      }
+    },
+    "107": {
+      "level": "N4",
+      "pattern": "〜らしい (apparently)",
+      "meaning": "apparently / I hear",
+      "supported": true,
+      "seq": ["~$PRED", "b:らしい&p:助動詞"],
+      "tests": {
+        "match": ["彼は来ない【らしい】。", "明日は雨が降る【らしい】よ。", "あの店は高い【らしい】。"],
+        "miss": ["とても素晴らしい。"]
+      }
+    },
+    "108": {
+      "level": "N4",
+      "pattern": "〜かもしれない",
+      "meaning": "might / maybe",
+      "supported": true,
+      "alts": [
+        ["s:かも&p:助詞", "b:しれる|知れる", "$NEG"],
+        ["s:かも&p:助詞", "?!b:しれる|知れる"]
+      ],
+      "tests": {
+        "match": ["雨が降る【かもしれない】。", "彼は来ない【かもしれません】。", "それ、いい【かも】。"],
+        "miss": ["しかも安い。"]
+      }
+    },
+    "109": {
+      "level": "N4",
+      "pattern": "〜はずだ",
+      "meaning": "should be / expected to",
+      "supported": true,
+      "alts": [
+        ["~$PRED", "s:はず|筈&p:名詞", "?!s:が"],
+        ["~p:名詞", "~s:の", "s:はず|筈&p:名詞", "?!s:が"]
+      ],
+      "tests": {
+        "match": ["彼はもうすぐ来る【はず】だ。", "鍵はここにある【はず】です。", "明日は休みの【はず】だ。"],
+        "miss": ["そんなはずがない。"]
+      }
+    },
+    "110": {
+      "level": "N4",
+      "pattern": "〜はずがない",
+      "meaning": "there's no way that",
+      "supported": true,
+      "subsumes": ["109"],
+      "seq": ["s:はず|筈&p:名詞", "s:が|は", "b:ない"],
+      "tests": {
+        "match": ["彼が来る【はずがない】。", "そんな【はずはない】よ。", "あの人が嘘をつく【はずがない】。"],
+        "miss": ["彼はもうすぐ来るはずだ。"]
+      }
+    },
+    "111": {
+      "level": "N4",
+      "pattern": "〜し",
+      "meaning": "and also / what's more (listing reasons)",
+      "supported": true,
+      "seq": ["~$PRED", "s:し&p:助詞,接続助詞"],
+      "tests": {
+        "match": ["この店は安い【し】おいしい。", "雨だ【し】、今日は行かない。", "時間もない【し】、お金もない。"],
+        "miss": ["毎日勉強した。"]
+      }
+    },
+    "112": {
+      "level": "N4",
+      "pattern": "〜すぎる",
+      "meaning": "too much / overly",
+      "supported": true,
+      "alts": [
+        ["~p:動詞&f:連用 || p:形容詞&f:ガル接続 || p:名詞,形容動詞語幹 || p:助動詞", "b:すぎる|過ぎる&p:動詞,非自立"],
+        ["X:.+(すぎる|過ぎる)$&p:動詞"]
+      ],
+      "tests": {
+        "match": ["昨日は食べ【すぎ】た。", "この問題は難し【すぎる】。", "この部屋は静か【すぎ】ます。"],
+        "miss": ["もう五時を過ぎた。"]
+      }
+    },
+    "113": {
+      "level": "N4",
+      "pattern": "〜やすい / 〜にくい",
+      "meaning": "easy to / hard to",
+      "supported": true,
+      "seq": ["~p:動詞&f:連用", "b:やすい|にくい|づらい|易い|難い&p:形容詞"],
+      "tests": {
+        "match": ["この本は読み【やすい】。", "この字は読み【にくい】。", "この靴は歩き【にくかっ】た。"],
+        "miss": ["この服は安い。"]
+      }
+    },
+    "114": {
+      "level": "N4",
+      "pattern": "〜方 (how to)",
+      "meaning": "way of doing",
+      "supported": true,
+      "alts": [
+        ["~p:動詞&f:連用", "s:方|かた&p:名詞,接尾"],
+        [
+          "x:^.+[きぎしちにびみりいえけげせてねべめれ]方$&p:名詞"
+        ]
+      ],
+      "tests": {
+        "match": ["ケーキの【作り方】を教えて。", "漢字の【書き方】が分からない。", "この機械の【使い方】は簡単だ。"],
+        "miss": ["あの方は先生です。"]
+      }
+    },
+    "115": {
+      "level": "N4",
+      "pattern": "〜しか〜ない",
+      "meaning": "only / nothing but",
+      "supported": true,
+      "seq": ["s:しか&p:助詞,係助詞", "gap:6", "s:ない|なかっ|なく|ませ|ず|ん&b:ない|ます|ん|ぬ"],
+      "tests": {
+        "match": ["百円【しか】持ってい【ない】。", "一人【しか】来【なかっ】た。", "少し【しか】食べ【ませ】ん。"],
+        "miss": ["しかし、行かない。"]
+      }
+    },
+    "116": {
+      "level": "N4",
+      "pattern": "〜という + N",
+      "meaning": "called / named",
+      "supported": true,
+      "subsumes": ["118"],
+      "alts": [
+        ["~p:名詞|記号,括弧閉", "s:と&p:助詞,格助詞", "b:いう|言う", "?=p:名詞"],
+        ["~p:名詞|記号,括弧閉", "s:という&p:助詞", "?=p:名詞"]
+      ],
+      "tests": {
+        "match": ["田中【という】人が来た。", "「さくら」【という】店に行った。", "これは何【という】花ですか。"],
+        "miss": ["彼は来ると言った。"]
+      }
+    },
+    "117": {
+      "level": "N4",
+      "pattern": "〜と思う",
+      "meaning": "I think that",
+      "supported": true,
+      "seq": ["~p:動詞|形容詞|助動詞|名詞|記号", "s:と&p:助詞,格助詞,引用", "b:思う|おもう"],
+      "tests": {
+        "match": ["明日は雨だ【と思う】。", "彼は来ない【と思い】ます。", "いい考えだ【と思っ】た。"],
+        "miss": ["友達と話した。"]
+      }
+    },
+    "118": {
+      "level": "N4",
+      "pattern": "〜と言う",
+      "meaning": "say that (quotation)",
+      "supported": true,
+      "seq": ["~p:動詞|形容詞|助動詞|名詞|記号", "s:と&p:助詞,格助詞,引用", "b:言う|いう|申す"],
+      "tests": {
+        "match": ["彼は来る【と言っ】た。", "「ありがとう」【と言い】ました。", "母は行かない【と言う】。"],
+        "miss": ["明日は雨だと思う。"]
+      }
+    },
+    "119": {
+      "level": "N4",
+      "pattern": "〜って",
+      "meaning": "casual quote / topic (= と / は)",
+      "supported": true,
+      "seq": ["s:って|てば|ったら&p:助詞"],
+      "tests": {
+        "match": ["明日来る【って】。", "田中さん【って】誰？", "行かない【って】言った。"],
+        "miss": ["ちょっと待って。"]
+      }
+    },
+    "120": {
+      "level": "N4",
+      "pattern": "〜でも",
+      "meaning": "even / …or something",
+      "supported": true,
+      "alts": [
+        ["~p:名詞", "s:でも&p:助詞,副助詞"],
+        ["~p:名詞", "s:で&p:助詞,格助詞", "s:も&p:助詞,係助詞", "?=p:動詞|名詞"]
+      ],
+      "tests": {
+        "match": ["お茶【でも】飲みませんか。", "子供【でも】分かる。", "日曜日【でも】働く。"],
+        "miss": ["でも、行きたい。"]
+      }
+    },
+    "121": {
+      "level": "N4",
+      "pattern": "疑問詞 + でも",
+      "meaning": "any- / every- (誰でも, 何でも, いつでも)",
+      "supported": true,
+      "subsumes": ["120"],
+      "seq": ["s:誰|だれ|何|なん|なに|いつ|どこ|どれ|どちら|どっち|どんな", "s:でも&p:助詞"],
+      "tests": {
+        "match": ["【何でも】食べる。", "【いつでも】来てください。", "【どこでも】行ける。"],
+        "miss": ["お茶でも飲もう。"]
+      }
+    },
+    "122": {
+      "level": "N4",
+      "pattern": "疑問詞 + か",
+      "meaning": "some- (誰か, 何か, どこか)",
+      "supported": true,
+      "subsumes": ["13"],
+      "seq": ["s:誰|だれ|何|なに|なん|いつ|どこ|どれ|どちら", "s:か&p:助詞", "?!s:。|？|?"],
+      "tests": {
+        "match": ["【誰か】来た。", "【何か】食べたい。", "【どこか】へ行こう。"],
+        "miss": ["誰が来たの？"]
+      }
+    },
+    "123": {
+      "level": "N4",
+      "pattern": "疑問詞 + も〜ない",
+      "meaning": "no- / not any (誰も〜ない, 何も〜ない)",
+      "supported": true,
+      "subsumes": ["8"],
+      "seq": ["s:誰|だれ|何|なに|どこ|どれ|どちら", "s:も&p:助詞", "gap:6", "s:ない|なかっ|なく|ませ|ず&b:ない|ます|ぬ"],
+      "tests": {
+        "match": ["【誰も】来【なかっ】た。", "【何も】食べてい【ない】。", "今日は【どこも】行き【ませ】ん。"],
+        "miss": ["誰が来たの？"]
+      }
+    },
+    "124": {
+      "level": "N4",
+      "pattern": "〜ても",
+      "meaning": "even if / even though",
+      "supported": true,
+      "seq": ["~p:動詞|形容詞|助動詞", "$TE", "s:も&p:助詞,係助詞"],
+      "tests": {
+        "match": ["雨が降っ【ても】行く。", "いくら食べ【ても】太らない。", "高く【ても】買います。"],
+        "miss": ["ここに座ってもいいですか。"]
+      }
+    },
+    "125": {
+      "level": "N4",
+      "pattern": "〜ずに",
+      "meaning": "without doing",
+      "supported": true,
+      "seq": ["~p:動詞&f:未然", "s:ず&p:助動詞", "s:に&p:助詞"],
+      "tests": {
+        "match": ["朝ご飯を食べ【ずに】出かけた。", "辞書を使わ【ずに】読んだ。", "誰にも言わ【ずに】帰った。"],
+        "miss": ["何も言わず、帰った。"]
+      }
+    },
+    "126": {
+      "level": "N4",
+      "pattern": "〜まま",
+      "meaning": "as is / while still (unchanged state)",
+      "supported": true,
+      "alts": [
+        ["~$PRED", "s:まま|儘&p:名詞"],
+        ["~p:名詞|連体詞", "~s:の?", "s:まま|儘&p:名詞"]
+      ],
+      "tests": {
+        "match": ["靴を履いた【まま】入った。", "窓を開けた【まま】寝てしまった。", "町は昔の【まま】だ。"],
+        "miss": ["あの子はわがままだ。"]
+      }
+    },
+    "127": {
+      "level": "N4",
+      "pattern": "〜ところだ",
+      "meaning": "about to / in the middle of / just did",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "s:ところ|所&p:名詞", "b:だ|です"],
+      "tests": {
+        "match": ["今から出かける【ところだ】。", "今ご飯を食べている【ところです】。", "ちょうど駅に着いた【ところだ】。"],
+        "miss": ["静かなところに住みたい。"]
+      }
+    },
+    "128": {
+      "level": "N4",
+      "pattern": "〜たばかり",
+      "meaning": "just did",
+      "supported": true,
+      "seq": ["~p:動詞", "s:た|だ&p:助動詞&t:特殊・タ", "s:ばかり|ばっかり"],
+      "tests": {
+        "match": ["今起き【たばかり】です。", "日本に来【たばかり】で、何も分からない。", "さっき食べ【たばっかり】だよ。"],
+        "miss": ["ゲームばかりしている。"]
+      }
+    },
+    "129": {
+      "level": "N4",
+      "pattern": "〜ばかり",
+      "meaning": "nothing but / only",
+      "supported": true,
+      "seq": ["?<!s:た|だ&t:特殊・タ", "s:ばかり|ばっかり&p:助詞"],
+      "tests": {
+        "match": ["弟はゲーム【ばかり】している。", "肉【ばっかり】食べないで。", "毎日お菓子【ばかり】食べている。"],
+        "miss": ["今起きたばかりです。"]
+      }
+    },
+    "130": {
+      "level": "N4",
+      "pattern": "〜がる",
+      "meaning": "(someone else) shows signs of feeling",
+      "supported": true,
+      "seq": ["~p:形容詞|助動詞|名詞,形容動詞語幹", "b:がる&p:動詞,接尾"],
+      "tests": {
+        "match": ["子供が行きた【がる】。", "弟がおもちゃを欲し【がっ】ている。", "犬が寒【がっ】ている。"],
+        "miss": ["値段が上がる。"]
+      }
+    },
+    "131": {
+      "level": "N4",
+      "pattern": "〜させる (causative)",
+      "meaning": "make / let someone do",
+      "supported": true,
+      "seq": ["~p:動詞&f:未然", "b:させる|せる&p:動詞,接尾|助動詞", "?!b:られる|れる"],
+      "tests": {
+        "match": ["子供に野菜を食べ【させる】。", "弟を買い物に行か【せ】た。", "待た【せ】てすみません。"],
+        "miss": ["先生に知らせる。"]
+      }
+    },
+    "132": {
+      "level": "N4",
+      "pattern": "〜(ら)れる (passive)",
+      "meaning": "passive: be done to",
+      "supported": true,
+      "seq": ["~p:動詞&f:未然", "?<!b:させる|せる", "b:れる|られる&p:動詞,接尾|助動詞"],
+      "tests": {
+        "match": ["先生に褒め【られ】た。", "雨に降ら【れ】た。", "この本は多くの人に読ま【れ】ている。"],
+        "miss": ["本を読める。"]
+      }
+    },
+    "133": {
+      "level": "N4",
+      "pattern": "可能形 (potential form)",
+      "meaning": "can do (potential verbs)",
+      "supported": true,
+      "alts": [
+        ["X:^(書け|読め|話せ|行け|飲め|泳げ|待て|買え|会え|使え|歩け|帰れ|作れ|乗れ|撮れ|持て|遊べ|呼べ|選べ|休め|住め|払え|言え|歌え|走れ|洗え|習え|直せ|返せ|押せ|探せ|貸せ|出せ|頼め|楽しめ|弾け|聞け|働け|脱げ|急げ|眠れ|入れ|分けれ|見れ|来れ|着れ|寝れ|やれ|もらえ|思え)る$&p:動詞,自立"],
+        ["~p:動詞&t:一段&f:未然", "b:れる&p:動詞,接尾"]
+      ],
+      "tests": {
+        "match": ["私は【泳げる】。", "漢字が【書け】ない。", "この水は【飲め】ます。", "朝早く起き【れる】？"],
+        "miss": ["ドアを開ける。"]
+      }
+    },
+    "134": {
+      "level": "N4",
+      "pattern": "〜させられる (causative-passive)",
+      "meaning": "be made to do",
+      "supported": true,
+      "subsumes": ["131", "132"],
+      "alts": [
+        ["~p:動詞&f:未然", "b:させる|せる&p:動詞,接尾", "b:られる|れる&p:動詞,接尾"],
+        [
+          "X:^.+[さたかまらわがばなや]す$&p:動詞&f:未然",
+          "b:れる&p:動詞,接尾"
+        ]
+      ],
+      "tests": {
+        "match": ["母に野菜を食べ【させられ】た。", "一時間も【待たされ】た。", "先生に作文を書か【せられる】。"],
+        "miss": ["子供に野菜を食べさせる。"]
+      }
+    },
+    "135": {
+      "level": "N4",
+      "pattern": "〜させてください / 〜させてもらう",
+      "meaning": "please let me / be allowed to",
+      "supported": true,
+      "subsumes": ["131", "30", "88", "138"],
+      "seq": ["~p:動詞&f:未然", "b:させる|せる&s:させ|せ", "$TE", "b:くださる|下さる|もらう|貰う|いただく|頂く|もらえる|いただける"],
+      "tests": {
+        "match": ["少し考え【させてください】。", "ここで休ま【せてもらい】ます。", "一言言わ【せていただき】ます。"],
+        "miss": ["子供に考えさせる。"]
+      }
+    },
+    "136": {
+      "level": "N4",
+      "pattern": "お〜になる",
+      "meaning": "honorific: (superior) does",
+      "supported": true,
+      "subsumes": ["51"],
+      "alts": [
+        ["s:お|ご|御&p:接頭詞", "~p:名詞|動詞", "s:に&p:助詞", "b:なる"],
+        [
+          "x:^[おご御].&p:名詞,サ変接続",
+          "s:に&p:助詞",
+          "b:なる"
+        ]
+      ],
+      "tests": {
+        "match": ["先生が【お】帰り【になり】ました。", "社長は【お待ちになっ】ています。", "どちらで【お】求め【になり】ましたか。"],
+        "miss": ["お茶にします。"]
+      }
+    },
+    "137": {
+      "level": "N4",
+      "pattern": "お〜する",
+      "meaning": "humble: I (do for you)",
+      "supported": true,
+      "seq": ["s:お|ご|御&p:接頭詞", "~p:動詞&f:連用 || p:名詞", "b:する|いたす|致す|申し上げる"],
+      "tests": {
+        "match": ["荷物を【お】持ち【し】ます。", "駅まで【ご】案内【し】ます。", "また【お】電話【いたし】ます。"],
+        "miss": ["お茶を飲む。"]
+      }
+    },
+    "138": {
+      "level": "N4",
+      "pattern": "〜ていただく / 〜てくださる",
+      "meaning": "humble/honorific benefactive",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "$TE", "b:いただく|頂く|くださる|下さる&p:動詞,非自立&!s:ください|下さい"],
+      "tests": {
+        "match": ["先生に教え【ていただい】た。", "部長が手伝っ【てくださっ】た。", "少々待っ【ていただき】たい。"],
+        "miss": ["ちょっと待ってください。"]
+      }
+    },
+    "139": {
+      "level": "N4",
+      "pattern": "〜なさい",
+      "meaning": "do (gentle command)",
+      "supported": true,
+      "seq": ["~p:動詞&f:連用", "s:なさい|なさいよ&b:なさる"],
+      "tests": {
+        "match": ["早く寝【なさい】。", "静かにし【なさい】。", "ちゃんと野菜も食べ【なさい】よ。"],
+        "miss": ["何をなさいますか。"]
+      }
+    },
+    "140": {
+      "level": "N4",
+      "pattern": "命令形 (imperative)",
+      "meaning": "do it! (blunt command)",
+      "supported": true,
+      "seq": ["p:動詞&f:命令&!b:なさる|くださる|下さる|いらっしゃる|おっしゃる"],
+      "tests": {
+        "match": ["早く【来い】！", "【頑張れ】！", "そこで【止まれ】。"],
+        "miss": ["早く来る。"]
+      }
+    },
+    "141": {
+      "level": "N4",
+      "pattern": "〜な (prohibition)",
+      "meaning": "don't! (blunt prohibition)",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞&f:基本形", "s:な&p:助詞,終助詞"],
+      "tests": {
+        "match": ["触る【な】。", "そこに入る【な】！", "絶対に忘れる【な】よ。"],
+        "miss": ["きれいな花だ。"]
+      }
+    },
+    "142": {
+      "level": "N4",
+      "pattern": "〜の (nominalizer)",
+      "meaning": "the act of (turns a clause into a noun)",
+      "supported": true,
+      "weak": true,
+      "seq": ["~$PRED", "s:の&p:名詞,非自立", "s:が|を|は|も&p:助詞"],
+      "tests": {
+        "match": ["歌う【のが】好きだ。", "走る【のは】楽しい。", "彼が来る【のを】待つ。"],
+        "miss": ["私の本です。"]
+      }
+    },
+    "143": {
+      "level": "N4",
+      "pattern": "〜こと (nominalizer)",
+      "meaning": "the fact / act of",
+      "supported": true,
+      "weak": true,
+      "seq": ["~$PRED", "s:こと|事&p:名詞,非自立"],
+      "tests": {
+        "match": ["趣味は本を読む【こと】です。", "日本語を話す【こと】は難しい。", "大切な【こと】を忘れた。"],
+        "miss": ["事故があった。"]
+      }
+    },
+    "144": {
+      "level": "N4",
+      "pattern": "〜んです / 〜のだ",
+      "meaning": "explanatory (it's that…)",
+      "supported": true,
+      "seq": ["~$PRED", "s:ん|の&p:名詞,非自立", "b:だ|です"],
+      "tests": {
+        "match": ["頭が痛い【んです】。", "どうした【んです】か。", "彼は行く【のだ】。"],
+        "miss": ["今日は行きません。"]
+      }
+    },
+    "145": {
+      "level": "N4",
+      "pattern": "〜場合は",
+      "meaning": "in the case of / if",
+      "supported": true,
+      "alts": [
+        ["~$PRED", "s:場合&p:名詞", "s:は|に|も?"],
+        ["~p:名詞", "~s:の", "s:場合&p:名詞", "s:は|に|も?"]
+      ],
+      "tests": {
+        "match": ["雨が降った【場合は】中止です。", "火事の【場合は】ここから逃げてください。", "遅れる【場合は】連絡してください。"],
+        "miss": ["その場合はどうする？"]
+      }
+    },
+    "146": {
+      "level": "N3",
+      "pattern": "〜かどうか",
+      "meaning": "whether or not",
+      "supported": true,
+      "subsumes": ["13"],
+      "seq": ["T:かどうか"],
+      "tests": {
+        "match": ["行く【かどうか】分からない。", "おいしい【かどうか】食べてみて。", "正しい【かどうか】確認してください。"],
+        "miss": ["どうか助けてください。"]
+      }
+    },
+    "147": {
+      "level": "N3",
+      "pattern": "〜(よ)うとする",
+      "meaning": "try to / be about to",
+      "supported": true,
+      "subsumes": ["79"],
+      "seq": ["p:動詞&f:未然ウ接続|未然形", "s:う|よう&p:助動詞", "s:と&p:助詞", "b:する"],
+      "tests": {
+        "match": ["ドアを【開けようとし】た。", "ちょうど【寝ようとし】ていた。", "彼は【話そうとし】ない。"],
+        "miss": ["今日は早く寝ようと思う。"]
+      }
+    },
+    "148": {
+      "level": "N3",
+      "pattern": "〜わけだ",
+      "meaning": "that's why / no wonder",
+      "supported": true,
+      "seq": ["~$PRED", "s:わけ|訳&p:名詞", "b:だ|です"],
+      "tests": {
+        "match": ["窓が開いている。寒い【わけだ】。", "それなら彼が怒る【わけです】。", "だから安かった【わけだ】ね。"],
+        "miss": ["そんなわけがない。"]
+      }
+    },
+    "149": {
+      "level": "N3",
+      "pattern": "〜わけではない",
+      "meaning": "it doesn't mean that / not necessarily",
+      "supported": true,
+      "subsumes": ["61"],
+      "alts": [
+        ["s:わけ|訳&p:名詞", "s:で|じゃ", "s:は?", "b:ない|ある", "$NEG?"],
+        ["s:わけ|訳&p:名詞", "s:じゃ|では", "$NAI"]
+      ],
+      "tests": {
+        "match": ["肉が嫌いな【わけではない】。", "全部分かった【わけじゃない】よ。", "行きたくない【わけではありません】。"],
+        "miss": ["だから寒いわけだ。"]
+      }
+    },
+    "150": {
+      "level": "N3",
+      "pattern": "〜わけがない",
+      "meaning": "there's no way",
+      "supported": true,
+      "seq": ["s:わけ|訳&p:名詞", "s:が|は", "b:ない"],
+      "tests": {
+        "match": ["彼が来る【わけがない】。", "そんなこと、できる【わけがない】。", "あの店が安い【わけはない】。"],
+        "miss": ["肉が嫌いなわけではない。"]
+      }
+    },
+    "151": {
+      "level": "N3",
+      "pattern": "〜わけにはいかない",
+      "meaning": "can't (for social/moral reasons)",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["s:わけ|訳&p:名詞", "s:に", "s:は|も", "b:いく|行く", "$NEG"],
+      "tests": {
+        "match": ["約束したから、行かない【わけにはいかない】。", "仕事を休む【わけにはいかない】。", "ここでやめる【わけにもいかない】よ。"],
+        "miss": ["行くわけがない。"]
+      }
+    },
+    "152": {
+      "level": "N3",
+      "pattern": "〜ことはない",
+      "meaning": "there's no need to",
+      "supported": true,
+      "subsumes": ["143"],
+      "seq": ["~p:動詞&f:基本形", "s:こと|事&p:名詞", "s:は", "b:ない"],
+      "tests": {
+        "match": ["心配する【ことはない】。", "そんなに急ぐ【ことはない】よ。", "わざわざ来る【ことはない】。"],
+        "miss": ["京都に行ったことはない。"]
+      }
+    },
+    "153": {
+      "level": "N3",
+      "pattern": "〜ことにしている",
+      "meaning": "make it a rule to",
+      "supported": true,
+      "subsumes": ["76", "29", "143"],
+      "alts": [
+        ["~p:動詞|助動詞&f:基本形", "s:こと|事", "s:に", "b:する", "$TE", "b:いる&p:動詞,非自立"],
+        ["~p:動詞|助動詞&f:基本形", "s:こと|事", "s:に", "b:する", "b:てる&p:動詞,非自立"]
+      ],
+      "tests": {
+        "match": ["毎朝走る【ことにしている】。", "夜は食べない【ことにしてい】ます。", "日曜は休む【ことにしてる】。"],
+        "miss": ["毎朝走ることにした。"]
+      }
+    },
+    "154": {
+      "level": "N3",
+      "pattern": "〜ことになっている",
+      "meaning": "it's arranged / the rule is",
+      "supported": true,
+      "subsumes": ["77", "29", "143"],
+      "alts": [
+        ["~p:動詞|助動詞&f:基本形", "s:こと|事", "s:に", "b:なる", "$TE", "b:いる&p:動詞,非自立"],
+        ["~p:動詞|助動詞&f:基本形", "s:こと|事", "s:に", "b:なる", "b:てる&p:動詞,非自立"]
+      ],
+      "tests": {
+        "match": ["明日会う【ことになっている】。", "ここでは靴を脱ぐ【ことになってい】ます。", "来週出張する【ことになってる】。"],
+        "miss": ["来週出張することになった。"]
+      }
+    },
+    "155": {
+      "level": "N3",
+      "pattern": "〜によって / 〜による",
+      "meaning": "by / depending on / due to",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:によって|によっては|による|により|によります"],
+      "tests": {
+        "match": ["人【によって】考え方が違う。", "地震【による】被害が大きい。", "この絵はピカソ【によって】描かれた。"],
+        "miss": ["コンビニに寄って帰る。"]
+      }
+    },
+    "156": {
+      "level": "N3",
+      "pattern": "〜について",
+      "meaning": "about / concerning",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:について|につき|につきまして"],
+      "tests": {
+        "match": ["日本の歴史【について】調べる。", "この問題【について】話しましょう。", "将来【について】考えた。"],
+        "miss": ["駅に着いて電話した。"]
+      }
+    },
+    "157": {
+      "level": "N3",
+      "pattern": "〜に対して",
+      "meaning": "towards / against / in contrast to",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に対して|に対する|に対し|にたいして"],
+      "tests": {
+        "match": ["先生【に対して】失礼だ。", "質問【に対する】答え。", "兄は背が高いの【に対して】、弟は低い。"],
+        "miss": ["その案に反対した。"]
+      }
+    },
+    "158": {
+      "level": "N3",
+      "pattern": "〜にとって",
+      "meaning": "for / to (from the viewpoint of)",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:にとって"],
+      "tests": {
+        "match": ["私【にとって】家族が一番大切だ。", "子供【にとって】難しい問題だ。", "学生【にとって】は高い。"],
+        "miss": ["本を手に取って読んだ。"]
+      }
+    },
+    "159": {
+      "level": "N3",
+      "pattern": "〜として",
+      "meaning": "as (in the role of)",
+      "supported": true,
+      "seq": ["~p:名詞", "T:として|としては|としても"],
+      "tests": {
+        "match": ["留学生【として】日本に来た。", "趣味【として】絵を描く。", "親【としては】心配だ。"],
+        "miss": ["寝ようとしていた。"]
+      }
+    },
+    "160": {
+      "level": "N3",
+      "pattern": "〜によると / 〜によれば",
+      "meaning": "according to",
+      "supported": true,
+      "subsumes": ["155", "4", "94", "93"],
+      "seq": ["T:によると|によれば|によりますと"],
+      "tests": {
+        "match": ["天気予報【によると】明日は雨だ。", "ニュース【によれば】、事故があったらしい。", "先生の話【によると】試験は難しいそうだ。"],
+        "miss": ["人によって違う。"]
+      }
+    },
+    "161": {
+      "level": "N3",
+      "pattern": "〜に比べて",
+      "meaning": "compared to",
+      "supported": true,
+      "subsumes": ["4", "7", "28", "94"],
+      "seq": ["T:に比べて|に比べ|に比べると|に比べれば|にくらべて|と比べて|と比べると|と比べたら"],
+      "tests": {
+        "match": ["去年【に比べて】今年は暑い。", "東京【と比べると】大阪は小さい。", "兄【に比べ】、弟は静かだ。"],
+        "miss": ["二つの答えを比べてみる。"]
+      }
+    },
+    "162": {
+      "level": "N3",
+      "pattern": "〜に関して",
+      "meaning": "regarding / in relation to",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に関して|に関する|に関し|に関しては|にかんして"],
+      "tests": {
+        "match": ["この件【に関して】質問がある。", "環境【に関する】本を読んだ。", "その問題【に関しては】後で話す。"],
+        "miss": ["この件に関係している。"]
+      }
+    },
+    "163": {
+      "level": "N3",
+      "pattern": "〜とおり / 〜どおり",
+      "meaning": "as / in accordance with",
+      "supported": true,
+      "alts": [
+        ["~$PRED || p:名詞", "~s:の?", "s:とおり|通り&p:名詞,非自立"],
+        ["~p:名詞", "s:どおり|通り&p:名詞,接尾"]
+      ],
+      "tests": {
+        "match": ["先生が言った【とおり】にした。", "予定【どおり】に終わった。", "説明書の【とおり】に作る。"],
+        "miss": ["この通りを渡る。"]
+      }
+    },
+    "164": {
+      "level": "N3",
+      "pattern": "〜うちに",
+      "meaning": "while (before it changes)",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["~$PRED || p:名詞", "~s:の?", "s:うち|内&p:名詞,非自立", "s:に"],
+      "tests": {
+        "match": ["若い【うちに】旅行したい。", "温かい【うちに】食べてください。", "日本にいる【うちに】富士山に登りたい。"],
+        "miss": ["うちに遊びに来て。"]
+      }
+    },
+    "165": {
+      "level": "N3",
+      "pattern": "〜ないうちに",
+      "meaning": "before (something happens)",
+      "supported": true,
+      "subsumes": ["164", "25", "4"],
+      "seq": ["~p:動詞|助動詞", "s:ない&p:助動詞", "s:うち|内", "s:に"],
+      "tests": {
+        "match": ["暗くなら【ないうちに】帰ろう。", "雨が降ら【ないうちに】洗濯物を入れて。", "忘れ【ないうちに】メモする。"],
+        "miss": ["若いうちに旅行したい。"]
+      }
+    },
+    "166": {
+      "level": "N3",
+      "pattern": "〜最中に",
+      "meaning": "in the middle of",
+      "supported": true,
+      "seq": ["~$PRED || p:名詞", "~s:の?", "s:最中&p:名詞", "s:に|だ|です?"],
+      "tests": {
+        "match": ["食事の【最中に】電話が鳴った。", "会議の【最中に】寝てしまった。", "今考えている【最中だ】。"],
+        "miss": ["最中というお菓子を食べた。"]
+      }
+    },
+    "167": {
+      "level": "N3",
+      "pattern": "〜たびに",
+      "meaning": "every time",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["~$PRED || p:名詞", "~s:の?", "s:たび|度&r:タビ", "s:に"],
+      "tests": {
+        "match": ["会う【たびに】話が長くなる。", "旅行の【たびに】写真を撮る。", "この歌を聞く【度に】泣いてしまう。"],
+        "miss": ["来年は旅に出たい。"]
+      }
+    },
+    "168": {
+      "level": "N3",
+      "pattern": "〜ついでに",
+      "meaning": "while (doing A), also do B",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["~$PRED || p:名詞", "~s:の?", "s:ついで&p:名詞", "s:に"],
+      "tests": {
+        "match": ["買い物の【ついでに】郵便局に寄った。", "駅に行く【ついでに】手紙を出して。", "散歩の【ついでに】パンを買った。"],
+        "miss": ["お茶を注いでください。"]
+      }
+    },
+    "169": {
+      "level": "N3",
+      "pattern": "〜おかげで",
+      "meaning": "thanks to",
+      "supported": true,
+      "seq": ["~$PRED || p:名詞", "~s:の?", "s:おかげ|お陰|お蔭", "s:で|だ|です"],
+      "tests": {
+        "match": ["先生の【おかげで】合格した。", "薬を飲んだ【おかげで】よくなった。", "みんなが手伝ってくれた【お陰で】早く終わった。"],
+        "miss": ["木の陰で休む。"]
+      }
+    },
+    "170": {
+      "level": "N3",
+      "pattern": "〜せいで",
+      "meaning": "because of (blame)",
+      "supported": true,
+      "seq": ["~$PRED || p:名詞", "~s:の?", "s:せい|所為&p:名詞", "s:で|だ|か|です"],
+      "tests": {
+        "match": ["雨の【せいで】試合が中止になった。", "寝坊した【せいで】遅刻した。", "君の【せいだ】よ。"],
+        "miss": ["先生に会った。"]
+      }
+    },
+    "171": {
+      "level": "N3",
+      "pattern": "〜くせに",
+      "meaning": "even though (critical)",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["~$PRED || p:名詞", "~s:の?", "s:くせ|癖&p:名詞,非自立", "s:に"],
+      "tests": {
+        "match": ["知っている【くせに】教えてくれない。", "子供の【くせに】生意気だ。", "下手な【くせに】歌いたがる。"],
+        "miss": ["爪をかむ癖がある。"]
+      }
+    },
+    "172": {
+      "level": "N3",
+      "pattern": "〜っぽい",
+      "meaning": "-ish / tends to",
+      "supported": true,
+      "alts": [
+        ["b:っぽい&p:形容詞"],
+        ["X:^.+っぽい$&p:形容詞"]
+      ],
+      "tests": {
+        "match": ["彼は子供【っぽい】。", "この服は【安っぽい】。", "最近【忘れっぽく】なった。"],
+        "miss": ["箱は空っぽだ。"]
+      }
+    },
+    "173": {
+      "level": "N3",
+      "pattern": "〜らしい (typical)",
+      "meaning": "typical of / befitting",
+      "supported": true,
+      "alts": [
+        ["~p:名詞", "b:らしい&p:形容詞,接尾"],
+        ["X:^(?!素晴|すば|新|あたら|珍|めずら|汚|きたな|いや|嫌|可愛|かわい|馬鹿|ばか|阿呆|あほ|わざと|憎|にく|もっとも|尤も).+らしい$&p:形容詞"],
+        ["~p:名詞", "b:らしい&p:助動詞", "?=p:名詞"]
+      ],
+      "tests": {
+        "match": ["彼は【男らしい】。", "今日は春【らしい】天気だ。", "子供【らしい】服を着ている。"],
+        "miss": ["とても素晴らしい。"]
+      }
+    },
+    "174": {
+      "level": "N3",
+      "pattern": "〜ふりをする",
+      "meaning": "pretend to",
+      "supported": true,
+      "seq": ["~$PRED || p:名詞", "~s:の?", "s:ふり|振り&p:名詞", "s:を", "b:する"],
+      "tests": {
+        "match": ["知らない【ふりをする】。", "寝た【ふりをし】た。", "病気の【ふりをし】て休んだ。"],
+        "miss": ["雨が降り出した。"]
+      }
+    },
+    "175": {
+      "level": "N3",
+      "pattern": "〜ばいい / 〜たらいい / 〜といい",
+      "meaning": "should / it would be good to",
+      "supported": true,
+      "subsumes": ["93", "92", "94"],
+      "alts": [
+        ["~$PRED", "s:ば&p:助詞", "$IIYOI"],
+        ["~$PRED", "s:たら|だら", "$IIYOI"],
+        ["~p:動詞&f:基本形", "s:と&p:助詞", "s:いい|よい|良い"]
+      ],
+      "tests": {
+        "match": ["どうすれ【ばいい】ですか。", "先生に聞い【たらいい】よ。", "早く治る【といい】ですね。"],
+        "miss": ["行けば分かる。"]
+      }
+    },
+    "176": {
+      "level": "N3",
+      "pattern": "〜たらどう",
+      "meaning": "why don't you…? (suggestion)",
+      "supported": true,
+      "subsumes": ["92"],
+      "seq": ["~$PRED", "s:たら|だら", "s:どう|いかが", "b:だ|です?"],
+      "tests": {
+        "match": ["先生に聞い【たらどう】？", "少し休ん【だらどうです】か。", "もう寝【たらいかがです】か。"],
+        "miss": ["雨が降ったら行かない。"]
+      }
+    },
+    "177": {
+      "level": "N3",
+      "pattern": "〜ばよかった",
+      "meaning": "I wish I had / should have",
+      "supported": true,
+      "subsumes": ["93", "92", "175", "69"],
+      "seq": ["~$PRED", "s:ば|たら|だら", "s:よかっ&b:よい|いい|良い", "s:た"],
+      "tests": {
+        "match": ["もっと勉強すれ【ばよかった】。", "早く来れ【ばよかった】のに。", "傘を持ってくれ【ばよかった】。"],
+        "miss": ["行けばいいよ。"]
+      }
+    },
+    "178": {
+      "level": "N3",
+      "pattern": "〜ば〜ほど",
+      "meaning": "the more…, the more",
+      "supported": true,
+      "subsumes": ["93", "179"],
+      "seq": ["~$PRED", "s:ば&p:助詞", "gap:4", "~$PRED", "s:ほど|程"],
+      "tests": {
+        "match": ["読め【ば】読む【ほど】面白い。", "考えれ【ば】考える【ほど】分からなくなる。", "練習すれ【ば】する【ほど】上手になる。"],
+        "miss": ["死ぬほど疲れた。"]
+      }
+    },
+    "179": {
+      "level": "N3",
+      "pattern": "〜ほど",
+      "meaning": "to the extent that / about",
+      "supported": true,
+      "seq": ["~$PRED || p:名詞", "s:ほど|程&p:助詞"],
+      "tests": {
+        "match": ["死ぬ【ほど】疲れた。", "泣きたい【ほど】嬉しい。", "今年は去年【ほど】寒くない。"],
+        "miss": ["ほどほどにしよう。"]
+      }
+    },
+    "180": {
+      "level": "N3",
+      "pattern": "〜さえ",
+      "meaning": "even",
+      "supported": true,
+      "seq": ["s:さえ|でさえ&p:助詞"],
+      "tests": {
+        "match": ["子供で【さえ】分かる。", "名前【さえ】書けない。", "水【さえ】飲めなかった。"],
+        "miss": ["今日は頭がさえている。"]
+      }
+    },
+    "181": {
+      "level": "N3",
+      "pattern": "〜さえ〜ば",
+      "meaning": "if only / as long as",
+      "supported": true,
+      "subsumes": ["180", "93"],
+      "seq": ["s:さえ&p:助詞", "gap:4", "~$PRED", "s:ば|たら|なら"],
+      "tests": {
+        "match": ["お金【さえ】あれ【ば】買える。", "薬を飲み【さえ】すれ【ば】治る。", "時間【さえ】あれ【ば】行きたい。"],
+        "miss": ["名前さえ書けない。"]
+      }
+    },
+    "182": {
+      "level": "N3",
+      "pattern": "〜こそ",
+      "meaning": "precisely / it is … that (emphasis)",
+      "supported": true,
+      "seq": ["s:こそ&p:助詞"],
+      "tests": {
+        "match": ["今度【こそ】勝つ。", "こちら【こそ】よろしく。", "これ【こそ】本物だ。"],
+        "miss": ["こっそり出かけた。"]
+      }
+    },
+    "183": {
+      "level": "N3",
+      "pattern": "〜なんか / 〜なんて",
+      "meaning": "things like (dismissive)",
+      "supported": true,
+      "seq": ["~p:名詞|動詞|助動詞|形容詞", "s:なんか|なんて|なんぞ&p:助詞|フィラー"],
+      "tests": {
+        "match": ["勉強【なんか】したくない。", "幽霊【なんて】いない。", "彼が来る【なんて】思わなかった。"],
+        "miss": ["なんか、眠い。"]
+      }
+    },
+    "184": {
+      "level": "N3",
+      "pattern": "〜とか",
+      "meaning": "things like / or (casual listing)",
+      "supported": true,
+      "seq": ["s:とか&p:助詞"],
+      "tests": {
+        "match": ["犬【とか】猫とかが好き。", "本を読む【とか】、映画を見るとか。", "田中さん【とか】、来るの？"],
+        "miss": ["とかげがいる。"]
+      }
+    },
+    "185": {
+      "level": "N3",
+      "pattern": "〜たとたん(に)",
+      "meaning": "just as / the moment",
+      "supported": true,
+      "seq": ["~p:動詞", "s:た|だ&p:助動詞&t:特殊・タ", "s:とたん|途端", "s:に?"],
+      "tests": {
+        "match": ["家を出【たとたんに】雨が降り出した。", "立ち上がっ【た途端】、めまいがした。", "ドアを開け【たとたん】、猫が逃げた。"],
+        "miss": ["その途端、電気が消えた。"]
+      }
+    },
+    "186": {
+      "level": "N3",
+      "pattern": "〜っけ",
+      "meaning": "was it…? (trying to recall)",
+      "supported": true,
+      "seq": ["s:っけ|け&p:助詞,終助詞"],
+      "tests": {
+        "match": ["あの人の名前は何だ【っけ】。", "明日は休みだった【っけ】？", "どこに置いた【っけ】。"],
+        "miss": ["けっこうです。"]
+      }
+    },
+    "187": {
+      "level": "N3",
+      "pattern": "〜じゃないか / 〜じゃん",
+      "meaning": "isn't it? / you see (assertion)",
+      "supported": true,
+      "subsumes": ["61", "13"],
+      "alts": [
+        ["s:じゃ|では", "s:ない&p:助動詞|形容詞", "s:か"],
+        ["s:じゃ|では", "s:ない&p:助動詞|形容詞", "s:です", "s:か"],
+        ["s:じゃん&p:助詞|助動詞"]
+      ],
+      "tests": {
+        "match": ["いい【じゃないか】。", "一緒に行こう【じゃないか】。", "言った【じゃん】！"],
+        "miss": ["私は学生じゃない。"]
+      }
+    },
+    "188": {
+      "level": "N3",
+      "pattern": "〜だけでなく",
+      "meaning": "not only … but also",
+      "supported": true,
+      "subsumes": ["67", "58"],
+      "alts": [
+        ["s:だけ&p:助詞", "s:で", "s:なく|は"],
+        ["s:だけ&p:助詞", "s:じゃ", "s:なく"]
+      ],
+      "tests": {
+        "match": ["英語【だけでなく】中国語も話せる。", "安い【だけでなく】おいしい。", "子供【だけじゃなく】大人も楽しめる。"],
+        "miss": ["一つだけです。"]
+      }
+    },
+    "189": {
+      "level": "N3",
+      "pattern": "〜てたまらない",
+      "meaning": "unbearably / dying to",
+      "supported": true,
+      "subsumes": ["28"],
+      "alts": [
+        ["~$PRED", "$TE", "b:たまらない|堪らない"],
+        ["~$PRED", "$TE", "b:たまる|堪る", "$NEG"]
+      ],
+      "tests": {
+        "match": ["寒く【てたまらない】。", "会いたく【てたまらない】。", "嬉しく【てたまりません】。"],
+        "miss": ["お金が貯まらない。"]
+      }
+    },
+    "190": {
+      "level": "N3",
+      "pattern": "〜てしょうがない / 〜て仕方がない",
+      "meaning": "extremely / can't help it",
+      "supported": true,
+      "subsumes": ["28"],
+      "seq": ["~$PRED", "$TE", "s:しょうが|仕方|しかた|しよう&p:名詞", "s:が?", "$NAI"],
+      "tests": {
+        "match": ["眠く【てしょうがない】。", "暑く【て仕方がない】。", "彼のことが気になっ【てしかたない】。"],
+        "miss": ["仕方がない。"]
+      }
+    },
+    "191": {
+      "level": "N3",
+      "pattern": "〜に違いない",
+      "meaning": "must be / no doubt",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": [
+        "s:に&p:助詞",
+        "s:違い|ちがい",
+        {
+          "alt": [
+            ["$NAI"],
+            ["b:ある", "$NEG"]
+          ]
+        }
+      ],
+      "tests": {
+        "match": ["彼は来る【に違いない】。", "犯人はあの男【に違いない】。", "きっと疲れている【に違いありません】。"],
+        "miss": ["二つの違いが分からない。"]
+      }
+    },
+    "192": {
+      "level": "N3",
+      "pattern": "〜に決まっている",
+      "meaning": "certainly / bound to",
+      "supported": true,
+      "subsumes": ["4", "29"],
+      "alts": [
+        ["~$PRED || p:名詞", "s:に&p:助詞", "b:決まる|きまる", "$TE", "b:いる&p:動詞,非自立"],
+        ["~$PRED || p:名詞", "s:に&p:助詞", "b:決まる|きまる", "b:てる&p:動詞,非自立"]
+      ],
+      "tests": {
+        "match": ["そんなことをしたら怒られる【に決まっている】。", "高い【に決まってる】よ。", "うそ【に決まってい】ます。"],
+        "miss": ["会議の日が決まった。"]
+      }
+    },
+    "193": {
+      "level": "N3",
+      "pattern": "〜べきだ",
+      "meaning": "should / ought to",
+      "supported": true,
+      "seq": ["b:べし|べき&p:助動詞"],
+      "tests": {
+        "match": ["もっと勉強する【べき】だ。", "約束は守る【べき】です。", "行く【べき】ではない。"],
+        "miss": ["すべて終わった。"]
+      }
+    },
+    "194": {
+      "level": "N3",
+      "pattern": "〜につれて",
+      "meaning": "as (one thing changes, another does)",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:につれて|につれ"],
+      "tests": {
+        "match": ["年をとる【につれて】体が弱くなる。", "時間がたつ【につれて】寒くなった。", "経済の発展【につれ】、生活が豊かになった。"],
+        "miss": ["子供を連れて行く。"]
+      }
+    },
+    "195": {
+      "level": "N3",
+      "pattern": "〜わりに",
+      "meaning": "considering / for (unexpectedly)",
+      "supported": true,
+      "seq": ["~$PRED || p:名詞", "~s:の?", "s:わり|割&p:名詞", "s:に|には"],
+      "tests": {
+        "match": ["値段の【わりに】おいしい。", "よく食べる【わりに】太らない。", "年の【割に】若く見える。"],
+        "miss": ["割り勘にしよう。"]
+      }
+    },
+    "196": {
+      "level": "N3",
+      "pattern": "〜始める / 〜出す",
+      "meaning": "start to / burst into",
+      "supported": true,
+      "alts": [
+        ["~p:動詞&f:連用", "b:始める|はじめる|出す|だす&p:動詞,非自立"],
+        ["X:^.+(出す|だす|始める)$&p:動詞&!X:^(取り出す|思い出す|引き出す|追い出す|呼び出す|差し出す|持ち出す|飛び出す|抜け出す|生み出す|作り出す|見出す|見いだす|乗り出す|貸し出す|打ち出す|送り出す|売り出す|案出す|提出す|輸出す)$"]
+      ],
+      "tests": {
+        "match": ["雨が【降り出し】た。", "急に泣き【出し】た。", "本を読み【始め】た。"],
+        "miss": ["昔のことを思い出した。"]
+      }
+    },
+    "197": {
+      "level": "N3",
+      "pattern": "〜終わる / 〜続ける",
+      "meaning": "finish doing / keep doing",
+      "supported": true,
+      "alts": [
+        ["~p:動詞&f:連用", "b:終わる|おわる|終える|続ける|つづける|続く&p:動詞"],
+        ["X:^.+(終わる|続ける)$&p:動詞"]
+      ],
+      "tests": {
+        "match": ["本を読み【終わっ】た。", "雨が降り【続け】ている。", "三時間も歩き【続け】た。"],
+        "miss": ["授業が終わった。"]
+      }
+    },
+    "198": {
+      "level": "N3",
+      "pattern": "〜までに",
+      "meaning": "by (deadline)",
+      "supported": true,
+      "subsumes": ["12", "4"],
+      "seq": ["s:まで&p:助詞", "s:に&p:助詞"],
+      "tests": {
+        "match": ["五時【までに】帰る。", "明日【までに】レポートを出してください。", "夏【までに】やせたい。"],
+        "miss": ["駅まで歩く。"]
+      }
+    },
+    "199": {
+      "level": "N3",
+      "pattern": "〜間 / 〜間に",
+      "meaning": "during / while",
+      "supported": true,
+      "seq": ["~$PRED || p:名詞", "~s:の?", "s:間|あいだ&p:名詞", "s:に|は|中|じゅう?", "?!s:で|では|にて", "?!b:合う|あう|合わせる|合わす"],
+      "tests": {
+        "match": ["夏休みの【間に】旅行した。", "母が寝ている【間に】家を出た。", "長い【間】待っていた。"],
+        "miss": ["時間がない。", "電車に間に合った。", "専門家の間では意見が分かれている。"]
+      }
+    },
+    "200": {
+      "level": "N3",
+      "pattern": "〜中 / 〜中に",
+      "meaning": "during / throughout / currently",
+      "supported": true,
+      "alts": [
+        ["~p:名詞", "s:中|じゅう|ちゅう&p:名詞,接尾", "s:に?"],
+        ["x:^(一日|一年|一晩|世界|日本|町|体|家|午前|今日|今週|今月|今年|仕事|授業|会議|勉強|食事|電話|工事|準備|営業|休暇|旅行)中$&p:名詞", "s:に?"]
+      ],
+      "tests": {
+        "match": ["今は仕事【中】です。", "【一日中】雨だった。", "今週【中に】終わらせる。"],
+        "miss": ["部屋の中に入る。"]
+      }
+    },
+    "201": {
+      "level": "N3",
+      "pattern": "〜ずつ",
+      "meaning": "each / at a time",
+      "supported": true,
+      "seq": ["s:ずつ|づつ&p:助詞"],
+      "tests": {
+        "match": ["一つ【ずつ】取ってください。", "少し【ずつ】上手になる。", "一人二枚【ずつ】配る。"],
+        "miss": ["ずっと待っていた。"]
+      }
+    },
+    "202": {
+      "level": "N3",
+      "pattern": "尊敬語 (special honorific verbs)",
+      "meaning": "いらっしゃる・おっしゃる・召し上がる・なさる・ご覧になる",
+      "supported": true,
+      "alts": [
+        ["b:いらっしゃる|おっしゃる|召し上がる|めしあがる|なさる|お越し|ご存じ|ご存知|ご覧&!p:動詞,非自立"],
+        ["s:ご|御&p:接頭詞", "s:覧|存じ|存知"]
+      ],
+      "tests": {
+        "match": ["先生が【いらっしゃい】ました。", "社長は何と【おっしゃっ】たの？", "どうぞ【召し上がっ】てください。"],
+        "miss": ["先生が来ました。"]
+      }
+    },
+    "203": {
+      "level": "N3",
+      "pattern": "謙譲語 (special humble verbs)",
+      "meaning": "参る・申す・伺う・いたす・拝見する・おる",
+      "supported": true,
+      "alts": [
+        ["b:参る|まいる|申す|申し上げる|伺う|うかがう|いたす|致す|存じる|存ずる|拝見|拝借|拝読|頂戴|お目にかかる"],
+        ["~s:て|で&p:助詞", "s:おり|おる|おっ|おれ|居り|居る"],
+        ["b:いただく|頂く&p:動詞,自立"]
+      ],
+      "tests": {
+        "match": ["田中と【申し】ます。", "明日そちらに【伺い】ます。", "父は今出かけて【おり】ます。"],
+        "miss": ["明日そちらに行きます。"]
+      }
+    },
+    "204": {
+      "level": "N3",
+      "pattern": "お〜ください",
+      "meaning": "please (honorific request)",
+      "supported": true,
+      "alts": [
+        [
+          "x:^[おご御].&p:名詞",
+          "s:ください|下さい"
+        ],
+        ["s:お|ご|御&p:接頭詞", "~p:名詞|動詞", "s:ください|下さい"]
+      ],
+      "tests": {
+        "match": ["少々【お待ちください】。", "こちらに【お】座り【ください】。", "お名前を【ご】記入【ください】。"],
+        "miss": ["これをください。"]
+      }
+    },
+    "205": {
+      "level": "N3",
+      "pattern": "〜てよかった",
+      "meaning": "I'm glad that",
+      "supported": true,
+      "subsumes": ["32", "69", "28"],
+      "seq": ["~$PRED", "$TE", "s:よかっ&b:よい|いい|良い", "s:た"],
+      "tests": {
+        "match": ["日本に来【てよかった】。", "会え【てよかった】です。", "間に合っ【てよかった】ね。"],
+        "miss": ["これでよかった。"]
+      }
+    },
+    "206": {
+      "level": "N3",
+      "pattern": "〜てばかりいる",
+      "meaning": "do nothing but",
+      "supported": true,
+      "subsumes": ["129", "28"],
+      "seq": ["~$PRED", "$TE", "s:ばかり|ばっかり", "b:いる|おる"],
+      "tests": {
+        "match": ["弟は遊ん【でばかりいる】。", "毎日寝【てばかりい】ます。", "泣い【てばっかりいる】。"],
+        "miss": ["肉ばかり食べる。"]
+      }
+    },
+    "207": {
+      "level": "N3",
+      "pattern": "〜ないことはない",
+      "meaning": "it's not that … not (double negative)",
+      "supported": true,
+      "subsumes": ["152", "143", "25"],
+      "seq": ["~p:動詞|助動詞|形容詞", "s:ない&p:助動詞|形容詞", "s:こと|事", "s:は|も", "b:ない"],
+      "tests": {
+        "match": ["行け【ないことはない】。", "食べられ【ないことはない】けど。", "でき【ないこともない】。"],
+        "miss": ["心配することはない。"]
+      }
+    },
+    "208": {
+      "level": "N3",
+      "pattern": "〜しかない",
+      "meaning": "have no choice but to",
+      "supported": true,
+      "subsumes": ["115"],
+      "seq": ["~p:動詞&f:基本形", "s:しか&p:助詞", "b:ない"],
+      "tests": {
+        "match": ["もうやる【しかない】。", "歩いて帰る【しかない】。", "謝る【しかなかっ】た。"],
+        "miss": ["百円しかない。"]
+      }
+    },
+    "209": {
+      "level": "N3",
+      "pattern": "〜にしたがって",
+      "meaning": "in accordance with / as",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:にしたがって|に従って|に従い|にしたがい"],
+      "tests": {
+        "match": ["規則【に従って】行動する。", "年をとる【にしたがって】体が弱る。", "先生の指示【に従い】、避難した。"],
+        "miss": ["ルールに従う。"]
+      }
+    },
+    "210": {
+      "level": "N3",
+      "pattern": "〜がち / 〜気味",
+      "meaning": "tend to / a touch of",
+      "supported": true,
+      "seq": ["s:がち|気味|ぎみ&p:名詞,接尾"],
+      "tests": {
+        "match": ["最近忘れ【がち】だ。", "風邪【気味】です。", "冬は病気になり【がち】です。"],
+        "miss": ["試合に勝ちたい。"]
+      }
+    },
+    "211": {
+      "level": "N3",
+      "pattern": "〜だらけ",
+      "meaning": "full of / covered in (negative)",
+      "supported": true,
+      "seq": ["s:だらけ"],
+      "tests": {
+        "match": ["間違い【だらけ】の作文。", "部屋がごみ【だらけ】だ。", "子供は泥【だらけ】になった。"],
+        "miss": ["だらしない格好だ。"]
+      }
+    },
+    "212": {
+      "level": "N3",
+      "pattern": "〜向け / 〜向き",
+      "meaning": "for / suited to",
+      "supported": true,
+      "seq": ["~p:名詞", "s:向け|向き|むけ|むき&p:名詞,接尾"],
+      "tests": {
+        "match": ["これは子供【向け】の本だ。", "初心者【向き】のコースです。", "海外【向け】の商品。"],
+        "miss": ["後ろを向きなさい。"]
+      }
+    },
+    "213": {
+      "level": "N2",
+      "pattern": "〜にもかかわらず",
+      "meaning": "despite / in spite of",
+      "supported": true,
+      "subsumes": ["4", "8"],
+      "seq": ["T:にもかかわらず|にも関わらず|にも拘わらず|にもかかわらない"],
+      "tests": {
+        "match": ["雨【にもかかわらず】、試合は行われた。", "努力した【にもかかわらず】、失敗した。", "忙しい【にも関わらず】来てくれた。"],
+        "miss": ["その事件に関わらない方がいい。"]
+      }
+    },
+    "214": {
+      "level": "N2",
+      "pattern": "〜ものの",
+      "meaning": "although / but",
+      "supported": true,
+      "alts": [
+        ["~$PRED", "s:ものの&p:助詞"],
+        ["~$PRED", "s:もの&p:名詞", "s:の&p:助詞", "?!p:名詞"]
+      ],
+      "tests": {
+        "match": ["買った【ものの】、まだ使っていない。", "行くと言った【ものの】、行きたくない。", "安い【ものの】、品質が悪い。"],
+        "miss": ["これは私のものの一つだ。"]
+      }
+    },
+    "215": {
+      "level": "N2",
+      "pattern": "〜ものだ",
+      "meaning": "should / used to / it's natural that",
+      "supported": true,
+      "seq": ["~$PRED", "s:もの|もん&p:名詞,非自立", "s:だ|です|でし|だっ&b:だ|です", "?!s:か|から"],
+      "tests": {
+        "match": ["人の話はよく聞く【ものだ】。", "子供の頃はよく遊んだ【ものだ】。", "時間がたつのは早い【ものです】ね。"],
+        "miss": ["これは兄の物だ。", "戻れるものなら戻りたい。"]
+      }
+    },
+    "216": {
+      "level": "N2",
+      "pattern": "〜ものか / 〜もんか",
+      "meaning": "no way! (strong denial)",
+      "supported": true,
+      "seq": ["~$PRED", "s:もの|もん&p:名詞,非自立", "s:か&p:助詞", "?!p:名詞|動詞"],
+      "tests": {
+        "match": ["あんな店、二度と行く【ものか】。", "負ける【もんか】！", "そんなこと、知る【ものか】。"],
+        "miss": ["何か食べるものがある？"]
+      }
+    },
+    "217": {
+      "level": "N2",
+      "pattern": "〜ものなら",
+      "meaning": "if (it were possible) / if you dare",
+      "supported": true,
+      "seq": ["~$PRED", "s:もの|もん&p:名詞,非自立", "s:なら"],
+      "tests": {
+        "match": ["できる【ものなら】やってみたい。", "帰れる【ものなら】今すぐ帰りたい。", "あの頃に戻れる【ものなら】戻りたい。"],
+        "miss": ["欲しいものなどない。"]
+      },
+      "subsumes": ["95"]
+    },
+    "218": {
+      "level": "N2",
+      "pattern": "〜もの / 〜もん (reason)",
+      "meaning": "because (casual excuse)",
+      "supported": true,
+      "seq": ["~$PRED", "s:もの|もん&p:名詞|助詞", "?=s:。|！|!|…|ね|。"],
+      "tests": {
+        "match": ["だって、知らなかったんだ【もん】。", "行きたくない【もの】。", "仕方ないじゃない、子供なんだ【もん】。"],
+        "miss": ["好きなものを食べる。"]
+      }
+    },
+    "219": {
+      "level": "N2",
+      "pattern": "〜ことか",
+      "meaning": "how (very)…! (exclamation)",
+      "supported": true,
+      "subsumes": ["143", "13"],
+      "seq": ["~$PRED", "s:こと&p:名詞,非自立", "s:か&p:助詞", "?=s:。|！|!|、"],
+      "tests": {
+        "match": ["どんなに心配した【ことか】。", "何度電話した【ことか】！", "彼に会えてどれほど嬉しかった【ことか】。"],
+        "miss": ["何をしたことがあるか。"]
+      }
+    },
+    "220": {
+      "level": "N2",
+      "pattern": "〜ことだ (advice)",
+      "meaning": "you should",
+      "supported": true,
+      "subsumes": ["143"],
+      "seq": ["~p:動詞|助動詞&f:基本形", "s:こと&p:名詞,非自立", "s:だ|です", "?!s:から|けど|が|し"],
+      "tests": {
+        "match": ["上手になりたければ、毎日練習する【ことだ】。", "風邪のときは、よく寝る【ことです】。", "無理をしない【ことだ】。"],
+        "miss": ["大切なことだから覚えて。", "趣味は本を読むことです。"]
+      },
+      "unlessSentence": "は[^、。！？!?]*ことだ|は[^、。！？!?]*ことです"
+    },
+    "221": {
+      "level": "N2",
+      "pattern": "〜ことに",
+      "meaning": "(emotion) …ly, to my …",
+      "supported": true,
+      "subsumes": ["143", "4"],
+      "seq": ["~b:残念|驚く|嬉しい|うれしい|悲しい|困る|面白い|おもしろい|幸い|不思議|意外|ありがたい|有難い|情けない|恥ずかしい|ラッキー", "~s:な|た?", "s:こと&p:名詞,非自立", "s:に&p:助詞"],
+      "tests": {
+        "match": ["残念な【ことに】、試合に負けた。", "驚いた【ことに】、彼は社長だった。", "嬉しい【ことに】、合格した。"],
+        "miss": ["毎朝走ることにした。"]
+      }
+    },
+    "222": {
+      "level": "N2",
+      "pattern": "〜ことから",
+      "meaning": "from the fact that / because",
+      "supported": true,
+      "subsumes": ["143", "11"],
+      "seq": ["~$PRED", "s:こと&p:名詞,非自立", "s:から&p:助詞"],
+      "tests": {
+        "match": ["富士山が見える【ことから】、この名前がついた。", "顔が似ている【ことから】、兄弟だと分かった。", "形が星に似ている【ことから】、星形と呼ばれる。"],
+        "miss": ["このことから話そう。"]
+      }
+    },
+    "223": {
+      "level": "N2",
+      "pattern": "〜ことなく",
+      "meaning": "without (ever) doing",
+      "supported": true,
+      "subsumes": ["143"],
+      "seq": ["~p:動詞&f:基本形", "s:こと&p:名詞,非自立", "s:なく|も&b:ない|も", "?<!s:も", "b:ない?"],
+      "tests": {
+        "match": ["彼は休む【ことなく】働いた。", "諦める【ことなく】最後まで頑張った。", "誰にも知られる【ことなく】家を出た。"],
+        "miss": ["心配することはない。"]
+      }
+    },
+    "224": {
+      "level": "N2",
+      "pattern": "〜ないことには",
+      "meaning": "unless / if … not",
+      "supported": true,
+      "subsumes": ["143", "25", "4", "1"],
+      "seq": ["~p:動詞|助動詞|形容詞", "s:ない&p:助動詞|形容詞", "s:こと", "s:に", "s:は"],
+      "tests": {
+        "match": ["食べてみ【ないことには】、味は分からない。", "行ってみ【ないことには】分からない。", "やってみ【ないことには】、何も始まらない。"],
+        "miss": ["何も食べないことにした。"]
+      }
+    },
+    "225": {
+      "level": "N2",
+      "pattern": "〜ばかりか",
+      "meaning": "not only … but also",
+      "supported": true,
+      "subsumes": ["129", "13"],
+      "seq": ["s:ばかり&p:助詞", "s:か&p:助詞"],
+      "tests": {
+        "match": ["彼は英語【ばかりか】、中国語も話せる。", "雨が降った【ばかりか】、風も強くなった。", "財布をなくした【ばかりか】、携帯まで盗まれた。"],
+        "miss": ["彼はゲームばかりしている。"]
+      }
+    },
+    "226": {
+      "level": "N2",
+      "pattern": "〜ばかりに",
+      "meaning": "just because (bad result)",
+      "supported": true,
+      "subsumes": ["129", "4"],
+      "seq": ["~$PRED", "s:ばかり&p:助詞", "s:に&p:助詞"],
+      "tests": {
+        "match": ["お金がない【ばかりに】、大学に行けなかった。", "一言言った【ばかりに】、けんかになった。", "うそをついた【ばかりに】、信用を失った。"],
+        "miss": ["来たばかりで分からない。"]
+      }
+    },
+    "227": {
+      "level": "N2",
+      "pattern": "〜ばかりでなく",
+      "meaning": "not only … but also",
+      "supported": true,
+      "subsumes": ["129", "58"],
+      "seq": ["s:ばかり&p:助詞", "s:で|じゃ", "s:なく|は", "s:なく?"],
+      "tests": {
+        "match": ["子供【ばかりでなく】大人も楽しめる。", "勉強【ばかりでなく】スポーツも得意だ。", "肉【ばかりでなく】野菜も食べなさい。"],
+        "miss": ["肉ばかり食べないで。"]
+      }
+    },
+    "228": {
+      "level": "N2",
+      "pattern": "〜一方だ",
+      "meaning": "keeps on (increasing / decreasing)",
+      "supported": true,
+      "seq": ["~p:動詞&f:基本形", "s:一方&p:名詞", "b:だ|です"],
+      "tests": {
+        "match": ["物価は上がる【一方だ】。", "人口は減る【一方です】。", "状況は悪くなる【一方だ】。"],
+        "miss": ["一方、弟は静かだった。"]
+      }
+    },
+    "229": {
+      "level": "N2",
+      "pattern": "〜一方で",
+      "meaning": "while / on the other hand",
+      "supported": true,
+      "seq": ["~$PRED", "s:一方&p:名詞", "s:で|では"],
+      "tests": {
+        "match": ["彼は厳しい【一方で】、優しいところもある。", "都会は便利な【一方で】、物価が高い。", "賛成する人がいる【一方で】、反対する人もいる。"],
+        "miss": ["物価は上がる一方だ。"]
+      }
+    },
+    "230": {
+      "level": "N2",
+      "pattern": "〜上に",
+      "meaning": "on top of / besides",
+      "supported": true,
+      "seq": ["~$PRED", "s:上|うえ&p:名詞", "s:に&p:助詞"],
+      "tests": {
+        "match": ["この店は安い【上に】、おいしい。", "道に迷った【うえに】、雨まで降ってきた。", "彼は親切な【上に】、頭もいい。"],
+        "miss": ["机の上に本がある。"]
+      }
+    },
+    "231": {
+      "level": "N2",
+      "pattern": "〜上で",
+      "meaning": "after / upon / in (doing)",
+      "supported": true,
+      "alts": [
+        ["~p:動詞|助動詞", "s:上|うえ&p:名詞", "s:で|では|でも&p:助詞"],
+        ["~p:名詞,サ変接続", "~s:の", "s:上|うえ&p:名詞", "s:で|では&p:助詞"]
+      ],
+      "tests": {
+        "match": ["よく考えた【上で】決めます。", "相談の【上で】返事します。", "日本で生活する【上で】、敬語は大切だ。"],
+        "miss": ["テーブルの上で寝ている。"]
+      }
+    },
+    "232": {
+      "level": "N2",
+      "pattern": "〜上は",
+      "meaning": "now that / since",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "s:上|うえ&p:名詞", "s:は&p:助詞"],
+      "tests": {
+        "match": ["約束した【上は】、守らなければならない。", "引き受けた【うえは】、最後までやる。", "こうなった【上は】、やるしかない。"],
+        "miss": ["机の上は汚い。"]
+      }
+    },
+    "233": {
+      "level": "N2",
+      "pattern": "〜以上(は)",
+      "meaning": "since / now that",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞|形容詞", "s:以上&p:名詞", "s:は?"],
+      "tests": {
+        "match": ["約束した【以上は】守る。", "学生である【以上】、勉強するべきだ。", "やると決めた【以上】、最後までやる。"],
+        "miss": ["百人以上が集まった。"]
+      }
+    },
+    "234": {
+      "level": "N2",
+      "pattern": "〜からには",
+      "meaning": "since / now that (determination)",
+      "supported": true,
+      "subsumes": ["35", "4", "1"],
+      "seq": ["~$PRED", "T:からには|からは"],
+      "tests": {
+        "match": ["日本に来た【からには】、日本語を上手になりたい。", "やる【からには】、一番を目指す。", "約束した【からには】守るべきだ。"],
+        "miss": ["駅からは遠い。"]
+      }
+    },
+    "235": {
+      "level": "N2",
+      "pattern": "〜かぎり (限り)",
+      "meaning": "as long as / as far as",
+      "supported": true,
+      "seq": ["~$PRED", "s:限り|かぎり&p:名詞|動詞", "s:は|では|で?"],
+      "tests": {
+        "match": ["私が知っている【限り】、彼は正直だ。", "雨が降らない【かぎり】、試合は行われる。", "生きている【限りは】、夢を追う。"],
+        "miss": ["期限は今日限りです。"]
+      }
+    },
+    "236": {
+      "level": "N2",
+      "pattern": "〜に限って",
+      "meaning": "only when / of all (times / people)",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に限って|に限り|にかぎって"],
+      "tests": {
+        "match": ["急いでいる時【に限って】、電車が遅れる。", "うちの子【に限って】、そんなことはしない。", "今日【に限り】、半額です。"],
+        "miss": ["人数を限っている。"]
+      }
+    },
+    "237": {
+      "level": "N2",
+      "pattern": "〜に限らず",
+      "meaning": "not only / not limited to",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に限らず|にかぎらず"],
+      "tests": {
+        "match": ["子供【に限らず】、大人も楽しめる。", "日本【に限らず】、世界中で人気だ。", "週末【に限らず】、毎日混んでいる。"],
+        "miss": ["急いでいる時に限って電車が遅れる。"]
+      }
+    },
+    "238": {
+      "level": "N2",
+      "pattern": "〜とは限らない",
+      "meaning": "not necessarily",
+      "supported": true,
+      "subsumes": ["1"],
+      "seq": ["T:とは限らない|とはかぎらない|とは限りません|とも限らない"],
+      "tests": {
+        "match": ["高い物がいい【とは限らない】。", "日本人が敬語を上手に使える【とは限らない】。", "お金持ちが幸せだ【とは限りません】。"],
+        "miss": ["今日に限り半額です。"]
+      }
+    },
+    "239": {
+      "level": "N2",
+      "pattern": "〜おそれがある",
+      "meaning": "there is a risk that",
+      "supported": true,
+      "subsumes": ["53"],
+      "seq": ["~$PRED || p:名詞", "~s:の?", "T:おそれ|恐れ|虞", "s:が|も", "b:ある"],
+      "tests": {
+        "match": ["台風が来る【おそれがある】。", "大雨の【恐れがあり】ます。", "病気が広がる【おそれがある】。"],
+        "miss": ["犬を恐れている。"]
+      }
+    },
+    "240": {
+      "level": "N2",
+      "pattern": "〜かねない",
+      "meaning": "might well (bad outcome)",
+      "supported": true,
+      "seq": ["~p:動詞&f:連用", "b:かねる|兼ねる", "$NEG"],
+      "tests": {
+        "match": ["このままでは事故になり【かねない】。", "彼ならやり【かねない】。", "無理をすると病気になり【かねません】。"],
+        "miss": ["その質問にはお答えしかねます。"]
+      }
+    },
+    "241": {
+      "level": "N2",
+      "pattern": "〜かねる",
+      "meaning": "cannot (politely refuse)",
+      "supported": true,
+      "seq": ["~p:動詞&f:連用", "b:かねる|兼ねる", "?!b:ない&p:助動詞", "?!s:ませ"],
+      "tests": {
+        "match": ["その質問にはお答えし【かねる】。", "私には決め【かね】ます。", "その意見には賛成し【かねる】。"],
+        "miss": ["事故になりかねない。"]
+      }
+    },
+    "242": {
+      "level": "N2",
+      "pattern": "〜がたい",
+      "meaning": "hard to (emotionally)",
+      "supported": true,
+      "alts": [
+        ["~p:動詞&f:連用", "b:がたい|難い&p:形容詞"],
+        ["X:^.+(がたい|難い)$&p:形容詞&!X:^(ありがたい|有難い|有り難い)$"]
+      ],
+      "tests": {
+        "match": ["その話は信じ【がたい】。", "彼の行動は理解し【がたい】。", "忘れ【がたい】思い出だ。"],
+        "miss": ["本当にありがたい。"]
+      }
+    },
+    "243": {
+      "level": "N2",
+      "pattern": "〜ざるを得ない",
+      "meaning": "have no choice but to",
+      "supported": true,
+      "seq": ["T:ざるを得ない|ざるをえない|ざるを得なかった|ざるを得ません|ざるをえなかった"],
+      "tests": {
+        "match": ["中止にせ【ざるを得ない】。", "行か【ざるをえない】。", "認め【ざるを得なかった】。"],
+        "miss": ["行かずにはいられない。"]
+      }
+    },
+    "244": {
+      "level": "N2",
+      "pattern": "〜ずにはいられない",
+      "meaning": "can't help doing",
+      "supported": true,
+      "subsumes": ["125", "1"],
+      "seq": ["T:ずにはいられない|ずにはいられなかった|ずにはいられません"],
+      "tests": {
+        "match": ["笑わ【ずにはいられない】。", "その話を聞いて、泣か【ずにはいられなかった】。", "言わ【ずにはいられない】。"],
+        "miss": ["何も言わずに帰った。"]
+      }
+    },
+    "245": {
+      "level": "N2",
+      "pattern": "〜ないではいられない",
+      "meaning": "can't help doing",
+      "supported": true,
+      "subsumes": ["57", "1"],
+      "seq": ["T:ないではいられない|ないではいられなかった|ないではいられません"],
+      "tests": {
+        "match": ["笑わ【ないではいられない】。", "心配し【ないではいられなかった】。", "言わ【ないではいられない】。"],
+        "miss": ["笑わないで聞いて。"]
+      }
+    },
+    "246": {
+      "level": "N2",
+      "pattern": "〜てならない",
+      "meaning": "extremely / can't help feeling",
+      "supported": true,
+      "subsumes": ["28"],
+      "tests": {
+        "match": ["将来が心配【でならない】。", "彼のことが気になっ【てならない】。", "残念に思え【てなりません】。"],
+        "miss": ["ここで泳いではならない。"]
+      },
+      "alts": [
+        ["~$PRED", "$TE", "b:なる&s:なら|なり", "$NEG"],
+        ["~p:名詞,形容動詞語幹|名詞,サ変接続", "s:で", "b:なる&s:なら|なり", "$NEG"]
+      ]
+    },
+    "247": {
+      "level": "N2",
+      "pattern": "〜ようがない",
+      "meaning": "there's no way to",
+      "supported": true,
+      "tests": {
+        "match": ["連絡先が分からないので、連絡【しようがない】。", "こんなに壊れていては直し【ようがない】。", "説明し【ようもない】。"],
+        "miss": ["雨が降るようだ。"]
+      },
+      "alts": [
+        ["~p:動詞&f:連用 || p:名詞,サ変接続", "s:よう|様&p:名詞", "s:が|も", "b:ない"],
+        ["~p:名詞,サ変接続", "s:しよ&b:する", "s:う", "s:が|も", "b:ない"]
+      ]
+    },
+    "248": {
+      "level": "N2",
+      "pattern": "〜っこない",
+      "meaning": "no way (casual)",
+      "supported": true,
+      "tests": {
+        "match": ["そんなこと、できっこない。", "彼が来る？ 来っこないよ。", "一日で全部なんて読めっこない。"],
+        "miss": ["そっちへ行こう。"]
+      },
+      "alts": [
+        ["~p:動詞&f:連用", "T:っこない|っこありません"],
+        ["x:っ$&p:動詞", "s:こ&b:くる", "s:ない|なかっ"]
+      ]
+    },
+    "249": {
+      "level": "N2",
+      "pattern": "〜にすぎない",
+      "meaning": "merely / no more than",
+      "supported": true,
+      "subsumes": ["4", "112"],
+      "seq": ["T:にすぎない|に過ぎない|にすぎません|に過ぎません|にすぎなかった|に過ぎなかった"],
+      "tests": {
+        "match": ["それは噂【にすぎない】。", "私は普通の学生【に過ぎない】。", "彼の話は言い訳【にすぎなかった】。"],
+        "miss": ["五時を過ぎた。"]
+      }
+    },
+    "250": {
+      "level": "N2",
+      "pattern": "〜にほかならない",
+      "meaning": "nothing but / none other than",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:にほかならない|に他ならない|にほかなりません|に他なりません"],
+      "tests": {
+        "match": ["成功は努力の結果【にほかならない】。", "これは愛情【に他ならない】。", "失敗の原因は準備不足【にほかなりません】。"],
+        "miss": ["ほかに質問はありますか。"]
+      }
+    },
+    "251": {
+      "level": "N2",
+      "pattern": "〜に相違ない",
+      "meaning": "without doubt (formal)",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に相違ない|に相違ありません|に相違なかった"],
+      "tests": {
+        "match": ["犯人は彼【に相違ない】。", "それは事実【に相違ありません】。", "何かあった【に相違ない】。"],
+        "miss": ["意見の相違がある。"]
+      }
+    },
+    "252": {
+      "level": "N2",
+      "pattern": "〜に越したことはない",
+      "meaning": "it's best to",
+      "supported": true,
+      "subsumes": ["4", "152", "143"],
+      "seq": ["T:に越したことはない|にこしたことはない|に越したことはありません"],
+      "tests": {
+        "match": ["安い【に越したことはない】。", "準備は早い【に越したことはない】。", "健康である【に越したことはありません】。"],
+        "miss": ["山を越した。"]
+      }
+    },
+    "253": {
+      "level": "N2",
+      "pattern": "〜に沿って",
+      "meaning": "along / in line with",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に沿って|にそって|に沿った|に沿い|に沿う"],
+      "tests": {
+        "match": ["川【に沿って】歩く。", "計画【に沿って】進める。", "お客様の希望【に沿った】商品。"],
+        "miss": ["そって行く。"]
+      }
+    },
+    "254": {
+      "level": "N2",
+      "pattern": "〜に基づいて",
+      "meaning": "based on",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に基づいて|にもとづいて|に基づく|に基づき|に基づいた"],
+      "tests": {
+        "match": ["データ【に基づいて】判断する。", "事実【に基づく】話。", "法律【に基づき】処理する。"],
+        "miss": ["基本が大切だ。"]
+      }
+    },
+    "255": {
+      "level": "N2",
+      "pattern": "〜をもとに(して)",
+      "meaning": "based on / using as a basis",
+      "supported": true,
+      "subsumes": ["3", "4"],
+      "seq": ["T:をもとに|を元に|を基に|をもとにして|を元にして|を基にして"],
+      "tests": {
+        "match": ["事実【をもとに】映画を作った。", "アンケート【を基にして】報告書を書く。", "経験【を元に】小説を書いた。"],
+        "miss": ["元に戻す。"]
+      }
+    },
+    "256": {
+      "level": "N2",
+      "pattern": "〜を中心に",
+      "meaning": "centred on / focusing on",
+      "supported": true,
+      "subsumes": ["3", "4"],
+      "seq": ["T:を中心に|を中心として|を中心にして|を中心とする|を中心とした"],
+      "tests": {
+        "match": ["東京【を中心に】雨が降った。", "若者【を中心として】人気がある。", "駅【を中心にして】町が広がる。"],
+        "miss": ["町の中心に駅がある。"]
+      }
+    },
+    "257": {
+      "level": "N2",
+      "pattern": "〜を通じて / 〜を通して",
+      "meaning": "through / throughout",
+      "supported": true,
+      "subsumes": ["3"],
+      "seq": ["T:を通じて|を通して|をとおして|をつうじて|を通じ|を通し"],
+      "tests": {
+        "match": ["友人【を通じて】彼と知り合った。", "一年【を通して】暖かい。", "インターネット【を通じ】、情報を集める。"],
+        "miss": ["糸を針に通した。"]
+      }
+    },
+    "258": {
+      "level": "N2",
+      "pattern": "〜をめぐって",
+      "meaning": "concerning / over (dispute)",
+      "supported": true,
+      "subsumes": ["3"],
+      "seq": ["T:をめぐって|を巡って|をめぐる|を巡る|をめぐり|を巡り"],
+      "tests": {
+        "match": ["遺産【をめぐって】争いが起きた。", "この問題【を巡る】議論。", "新しい法律【をめぐり】、意見が分かれた。"],
+        "miss": ["お寺を巡った。"]
+      }
+    },
+    "259": {
+      "level": "N2",
+      "pattern": "〜をきっかけに",
+      "meaning": "taking (something) as the trigger",
+      "supported": true,
+      "subsumes": ["3", "4"],
+      "seq": ["T:をきっかけに|をきっかけとして|をきっかけにして|がきっかけで"],
+      "tests": {
+        "match": ["留学【をきっかけに】日本が好きになった。", "病気【をきっかけとして】タバコをやめた。", "この本【がきっかけで】作家になった。"],
+        "miss": ["きっかけがない。"]
+      }
+    },
+    "260": {
+      "level": "N2",
+      "pattern": "〜を契機に",
+      "meaning": "with (something) as an opportunity",
+      "supported": true,
+      "subsumes": ["3", "4"],
+      "seq": ["T:を契機に|を契機として|を契機にして"],
+      "tests": {
+        "match": ["結婚【を契機に】引っ越した。", "事故【を契機として】規則が変わった。", "転職【を契機に】、生活が変わった。"],
+        "miss": ["いい契機になった。"]
+      }
+    },
+    "261": {
+      "level": "N2",
+      "pattern": "〜をはじめ(として)",
+      "meaning": "starting with / including",
+      "supported": true,
+      "subsumes": ["3"],
+      "seq": ["T:をはじめ|を始め|をはじめとして|を始めとして|をはじめとする|を始めとする", "?!s:た|て|まし|ます|たい|よう|ない|られ|させ|ましょ"],
+      "tests": {
+        "match": ["東京【をはじめ】、大阪や京都にも店がある。", "社長【をはじめとして】、社員全員が参加した。", "日本【を始めとする】アジアの国々。"],
+        "miss": ["ピアノをはじめた。"]
+      }
+    },
+    "262": {
+      "level": "N2",
+      "pattern": "〜を問わず",
+      "meaning": "regardless of",
+      "supported": true,
+      "subsumes": ["3"],
+      "seq": ["T:を問わず|をとわず|は問わない|は問いません"],
+      "tests": {
+        "match": ["年齢【を問わず】参加できる。", "経験【は問いません】。", "男女【を問わず】人気がある。"],
+        "miss": ["責任を問われた。"]
+      }
+    },
+    "263": {
+      "level": "N2",
+      "pattern": "〜をこめて",
+      "meaning": "with (feeling)",
+      "supported": true,
+      "subsumes": ["3"],
+      "seq": ["T:をこめて|を込めて|を込め|をこめ"],
+      "tests": {
+        "match": ["心【を込めて】料理を作る。", "愛【をこめて】手紙を書いた。", "感謝【を込めて】、花を贈ります。"],
+        "miss": ["銃に弾を込める。"]
+      }
+    },
+    "264": {
+      "level": "N2",
+      "pattern": "〜にこたえて",
+      "meaning": "in response to",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:にこたえて|に応えて|に応える|に応え|にこたえる"],
+      "tests": {
+        "match": ["ファンの声【に応えて】、もう一曲歌った。", "期待【にこたえて】優勝した。", "要望【に応え】、営業時間を延長する。"],
+        "miss": ["質問に答えて。"]
+      }
+    },
+    "265": {
+      "level": "N2",
+      "pattern": "〜に応じて",
+      "meaning": "according to / in response to",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に応じて|におうじて|に応じた|に応じ"],
+      "tests": {
+        "match": ["収入【に応じて】税金が変わる。", "レベル【に応じた】授業。", "必要【に応じ】、連絡します。"],
+        "miss": ["電話に出なかった。"]
+      }
+    },
+    "266": {
+      "level": "N2",
+      "pattern": "〜に反して",
+      "meaning": "contrary to",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に反して|に反する|に反し|に反した|にはんして"],
+      "tests": {
+        "match": ["予想【に反して】、試合に負けた。", "親の期待【に反し】、彼は歌手になった。", "規則【に反する】行為。"],
+        "miss": ["反対の意見を言った。"]
+      }
+    },
+    "267": {
+      "level": "N2",
+      "pattern": "〜にわたって",
+      "meaning": "over / throughout (a span)",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:にわたって|に渡って|にわたる|に渡る|にわたり|に渡り"],
+      "tests": {
+        "match": ["三日間【にわたって】会議が行われた。", "広い範囲【にわたる】被害。", "十年【にわたり】研究した。"],
+        "miss": ["橋を渡って行く。"]
+      }
+    },
+    "268": {
+      "level": "N2",
+      "pattern": "〜にかけて",
+      "meaning": "through / over (from … to)",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["?<!s:気|心|手|鼻|腰|命|名誉|ハンガー|椅子|いす", "T:にかけて|にかけては", "?!b:いる|おく|ある"],
+      "tests": {
+        "match": ["夜から朝【にかけて】雨が降る。", "九州から関東【にかけて】晴れるでしょう。", "数学【にかけては】誰にも負けない。"],
+        "miss": ["彼女のことを気にかけている。"]
+      }
+    },
+    "269": {
+      "level": "N2",
+      "pattern": "〜に際して",
+      "meaning": "on the occasion of",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に際して|に際し|にさいして|に際しての"],
+      "tests": {
+        "match": ["出発【に際して】注意事項を説明する。", "入学【に際し】、書類を提出する。", "契約【に際しての】注意点。"],
+        "miss": ["際どい勝負だった。"]
+      }
+    },
+    "270": {
+      "level": "N2",
+      "pattern": "〜にあたって",
+      "meaning": "when / on the occasion of",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:にあたって|に当たって|にあたり|に当たり|にあたっては"],
+      "tests": {
+        "match": ["新年を迎える【にあたって】、目標を立てる。", "開会【に当たり】、ご挨拶申し上げます。", "留学する【にあたって】、準備をした。"],
+        "miss": ["ボールが頭に当たった。"]
+      }
+    },
+    "271": {
+      "level": "N2",
+      "pattern": "〜において",
+      "meaning": "in / at (formal)",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:において|に於いて|における|に於ける|においては|においても"],
+      "tests": {
+        "match": ["会議は東京【において】行われる。", "現代社会【における】問題。", "この点【においては】賛成だ。"],
+        "miss": ["いいにおいがする。"]
+      }
+    },
+    "272": {
+      "level": "N2",
+      "pattern": "〜に伴って",
+      "meaning": "along with / as",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に伴って|にともなって|に伴い|に伴う|にともない"],
+      "tests": {
+        "match": ["人口の増加【に伴って】、問題も増えた。", "経済の発展【に伴い】、生活が変わった。", "台風【に伴う】大雨。"],
+        "miss": ["友達を伴って来た。"]
+      }
+    },
+    "273": {
+      "level": "N2",
+      "pattern": "〜に加えて",
+      "meaning": "in addition to",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に加えて|にくわえて|に加え"],
+      "tests": {
+        "match": ["雨【に加えて】風も強くなった。", "英語【に加え】、中国語も話せる。", "給料【に加えて】、ボーナスもある。"],
+        "miss": ["塩を加えて混ぜる。"]
+      }
+    },
+    "274": {
+      "level": "N2",
+      "pattern": "〜につけ(て)",
+      "meaning": "whenever / every time",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["~$PRED || p:名詞", "?<!s:身|気|味方|手", "T:につけ|につけて|につけても"],
+      "tests": {
+        "match": ["この写真を見る【につけ】、昔を思い出す。", "何事【につけ】、彼は文句を言う。", "その歌を聞く【につけて】、故郷が恋しくなる。"],
+        "miss": ["技術を身につける。"]
+      }
+    },
+    "275": {
+      "level": "N2",
+      "pattern": "〜にしては",
+      "meaning": "for (unexpectedly)",
+      "supported": true,
+      "subsumes": ["4", "1"],
+      "seq": ["T:にしては"],
+      "tests": {
+        "match": ["初めて【にしては】上手だ。", "子供【にしては】よく知っている。", "十月【にしては】暑い。"],
+        "miss": ["それをしては駄目だ。"]
+      }
+    },
+    "276": {
+      "level": "N2",
+      "pattern": "〜にしても / 〜にしろ / 〜にせよ",
+      "meaning": "even if / whether … or",
+      "supported": true,
+      "subsumes": ["4", "124"],
+      "seq": ["~$PRED || p:名詞", "?<!s:それ|これ|あれ", "T:にしても|にしろ|にせよ"],
+      "tests": {
+        "match": ["行く【にしても】、連絡はするべきだ。", "賛成【にせよ】反対にせよ、意見を言ってください。", "冗談【にしろ】、言いすぎだ。"],
+        "miss": ["それにしても暑いね。"]
+      }
+    },
+    "277": {
+      "level": "N2",
+      "pattern": "〜としても",
+      "meaning": "even if / even supposing",
+      "supported": true,
+      "subsumes": ["159"],
+      "seq": ["~p:動詞|形容詞|助動詞", "T:としても|としたって"],
+      "tests": {
+        "match": ["雨が降った【としても】、行きます。", "失敗した【としても】、後悔しない。", "高い【としても】買いたい。"],
+        "miss": ["彼は先生としても優秀だ。"]
+      }
+    },
+    "278": {
+      "level": "N2",
+      "pattern": "〜としたら / 〜とすれば",
+      "meaning": "if / supposing",
+      "supported": true,
+      "seq": ["~$PRED || p:名詞", "?<!s:う|よう", "T:としたら|とすれば|とすると"],
+      "tests": {
+        "match": ["宝くじが当たった【としたら】、何をしますか。", "彼が犯人だ【とすれば】、話が合う。", "行く【とすれば】、来週だ。"],
+        "miss": ["出かけようとしたら雨が降った。"]
+      }
+    },
+    "279": {
+      "level": "N2",
+      "pattern": "〜とともに",
+      "meaning": "together with / as",
+      "supported": true,
+      "subsumes": ["7"],
+      "seq": ["T:とともに|と共に"],
+      "tests": {
+        "match": ["家族【とともに】暮らす。", "年をとる【と共に】体力が落ちる。", "経済の発展【とともに】、生活が変わった。"],
+        "miss": ["友達と一緒に行く。"]
+      }
+    },
+    "280": {
+      "level": "N2",
+      "pattern": "〜どころか",
+      "meaning": "far from / let alone",
+      "supported": true,
+      "seq": ["T:どころか"],
+      "tests": {
+        "match": ["雨は止む【どころか】、強くなった。", "貯金【どころか】、借金がある。", "漢字【どころか】、ひらがなも読めない。"],
+        "miss": ["ところで、明日は暇？"]
+      }
+    },
+    "281": {
+      "level": "N2",
+      "pattern": "〜どころではない",
+      "meaning": "it's no time for / out of the question",
+      "supported": true,
+      "subsumes": ["61"],
+      "seq": ["T:どころではない|どころじゃない|どころではありません|どころではなかった|どころじゃなかった"],
+      "tests": {
+        "match": ["忙しくて、旅行【どころではない】。", "試験前で、遊ぶ【どころじゃない】。", "熱があって、勉強【どころではなかった】。"],
+        "miss": ["雨は止むどころか強くなった。"]
+      }
+    },
+    "282": {
+      "level": "N2",
+      "pattern": "〜はともかく",
+      "meaning": "setting aside / regardless of",
+      "supported": true,
+      "subsumes": ["1"],
+      "seq": ["T:はともかく|はともかくとして"],
+      "tests": {
+        "match": ["値段【はともかく】、味はいい。", "結果【はともかくとして】、よく頑張った。", "見た目【はともかく】、おいしい。"],
+        "miss": ["ともかく、急ごう。"]
+      }
+    },
+    "283": {
+      "level": "N2",
+      "pattern": "〜はもちろん / 〜はもとより",
+      "meaning": "not to mention",
+      "supported": true,
+      "subsumes": ["1"],
+      "seq": ["T:はもちろん|はもとより|はもちろんのこと"],
+      "tests": {
+        "match": ["英語【はもちろん】、フランス語も話せる。", "子供【はもとより】、大人も楽しめる。", "平日【はもちろんのこと】、週末も働く。"],
+        "miss": ["もちろん行くよ。"]
+      }
+    },
+    "284": {
+      "level": "N2",
+      "pattern": "〜は別として",
+      "meaning": "apart from / except for",
+      "supported": true,
+      "subsumes": ["1", "159"],
+      "seq": ["T:は別として|は別にして|は別に"],
+      "tests": {
+        "match": ["値段【は別として】、デザインがいい。", "結果【は別にして】、参加することに意味がある。", "冗談【は別として】、本当に困っている。"],
+        "miss": ["別々に払う。"]
+      }
+    },
+    "285": {
+      "level": "N2",
+      "pattern": "〜もかまわず",
+      "meaning": "without caring about",
+      "supported": true,
+      "subsumes": ["8", "125"],
+      "seq": ["T:もかまわず|も構わず"],
+      "tests": {
+        "match": ["人目【もかまわず】泣いた。", "雨に濡れるの【も構わず】走った。", "周りの迷惑【もかまわず】、大声で話す。"],
+        "miss": ["行ってもかまわない。"]
+      }
+    },
+    "286": {
+      "level": "N2",
+      "pattern": "〜てからでないと",
+      "meaning": "not until / unless … first",
+      "supported": true,
+      "subsumes": ["34", "61", "94"],
+      "seq": ["~$PRED", "$TE", "T:からでないと|からでなければ|からじゃないと"],
+      "tests": {
+        "match": ["お金を払っ【てからでないと】、入れない。", "よく考え【てからでなければ】、答えられない。", "宿題をし【てからじゃないと】遊べない。"],
+        "miss": ["ご飯を食べてから出かける。"]
+      }
+    },
+    "287": {
+      "level": "N2",
+      "pattern": "〜次第 (as soon as)",
+      "meaning": "as soon as",
+      "supported": true,
+      "seq": ["~p:動詞&f:連用 || p:名詞,サ変接続", "s:次第|しだい&p:名詞", "?!s:で|だ|です|では"],
+      "tests": {
+        "match": ["準備ができ【次第】出発します。", "分かり【次第】、連絡します。", "到着【次第】、お電話ください。"],
+        "miss": ["天気次第で決める。"]
+      }
+    },
+    "288": {
+      "level": "N2",
+      "pattern": "〜次第で / 〜次第だ",
+      "meaning": "depending on",
+      "supported": true,
+      "seq": ["~p:名詞", "s:次第|しだい&p:名詞", "s:で|だ|です|では"],
+      "tests": {
+        "match": ["天気【次第で】決める。", "成功するかどうかは努力【次第だ】。", "結果は君【次第です】。"],
+        "miss": ["分かり次第連絡します。"]
+      }
+    },
+    "289": {
+      "level": "N2",
+      "pattern": "〜たところ",
+      "meaning": "when I did (and found)",
+      "supported": true,
+      "seq": ["~p:動詞", "s:た|だ&t:特殊・タ", "s:ところ|所&p:名詞", "?!s:だ|です|でし|に|へ|で|を|は|の"],
+      "tests": {
+        "match": ["先生に聞い【たところ】、すぐ教えてくれた。", "電話し【たところ】、留守だった。", "調べ【たところ】、間違いが見つかった。"],
+        "miss": ["ちょうど着いたところだ。"]
+      }
+    },
+    "290": {
+      "level": "N2",
+      "pattern": "〜たきり / 〜っきり",
+      "meaning": "since (and never again) / only",
+      "supported": true,
+      "seq": ["~p:動詞", "s:た|だ&t:特殊・タ", "s:きり|っきり"],
+      "tests": {
+        "match": ["彼は出かけ【たきり】帰ってこない。", "一度会っ【たきり】だ。", "父は朝出かけ【たきり】、まだ帰らない。"],
+        "miss": ["はっきり言って。"]
+      }
+    },
+    "291": {
+      "level": "N2",
+      "pattern": "〜っぱなし",
+      "meaning": "leaving (something) on / continuously",
+      "supported": true,
+      "alts": [
+        ["T:っぱなし|っ放し"],
+        ["x:.+(っぱなし|っ放し)$"]
+      ],
+      "tests": {
+        "match": ["電気をつけ【っぱなし】にしないで。", "窓を【開けっぱなし】だった。", "一日中立ち【っぱなし】で疲れた。"],
+        "miss": ["話をしている。"]
+      }
+    },
+    "292": {
+      "level": "N2",
+      "pattern": "〜つつ / 〜つつも",
+      "meaning": "while / although",
+      "supported": true,
+      "seq": ["~p:動詞&f:連用", "s:つつ&p:助詞", "s:も?", "?!b:ある"],
+      "tests": {
+        "match": ["悪いと知り【つつも】、うそをついた。", "音楽を聞き【つつ】、勉強する。", "やめようと思い【つつ】、また食べてしまった。"],
+        "miss": ["景気は回復しつつある。"]
+      }
+    },
+    "293": {
+      "level": "N2",
+      "pattern": "〜つつある",
+      "meaning": "is in the process of",
+      "supported": true,
+      "seq": ["~p:動詞&f:連用", "s:つつ&p:助詞", "b:ある"],
+      "tests": {
+        "match": ["景気は回復し【つつある】。", "地球の気温は上がり【つつある】。", "状況は変わり【つつあり】ます。"],
+        "miss": ["音楽を聞きつつ勉強する。"]
+      }
+    },
+    "294": {
+      "level": "N2",
+      "pattern": "〜て以来",
+      "meaning": "ever since",
+      "supported": true,
+      "seq": ["~$PRED", "$TE", "s:以来&p:名詞"],
+      "tests": {
+        "match": ["日本に来【て以来】、ずっと東京に住んでいる。", "卒業し【て以来】、彼に会っていない。", "結婚し【て以来】、料理を始めた。"],
+        "miss": ["卒業以来、会っていない。"]
+      }
+    },
+    "295": {
+      "level": "N2",
+      "pattern": "〜てはじめて",
+      "meaning": "only after / not until",
+      "supported": true,
+      "tests": {
+        "match": ["病気になっ【てはじめて】、健康の大切さが分かった。", "親になっ【て初めて】、親の気持ちが分かる。", "失っ【てはじめて】気づく。"],
+        "miss": ["初めて日本に来た。"]
+      },
+      "alts": [
+        ["~$PRED", "$TE", "s:はじめて|初めて|始めて"],
+        ["~$PRED", "$TE", "s:はじめ|初め|始め", "s:て"]
+      ]
+    },
+    "296": {
+      "level": "N2",
+      "pattern": "〜てまで / 〜までして",
+      "meaning": "even going so far as to",
+      "supported": true,
+      "subsumes": ["12", "28"],
+      "alts": [
+        ["~$PRED", "$TE", "s:まで&p:助詞"],
+        ["~p:名詞", "s:まで&p:助詞", "b:する&s:し", "s:て"]
+      ],
+      "tests": {
+        "match": ["借金をし【てまで】車を買いたくない。", "徹夜【までして】レポートを書いた。", "うそをつい【てまで】行きたかった。"],
+        "miss": ["駅まで歩いた。"]
+      }
+    },
+    "297": {
+      "level": "N2",
+      "pattern": "〜までもない",
+      "meaning": "there's no need to",
+      "supported": true,
+      "subsumes": ["12", "8"],
+      "tests": {
+        "match": ["【言うまでもない】。", "わざわざ行く【までもない】。", "説明する【までもなく】、分かるだろう。"],
+        "miss": ["駅までも遠い。"]
+      },
+      "alts": [
+        ["~p:動詞&f:基本形", "T:までもない|までもありません|までもなく"],
+        ["X:^.+までもない$"]
+      ]
+    },
+    "298": {
+      "level": "N2",
+      "pattern": "〜得る / 〜得ない",
+      "meaning": "can / cannot possibly",
+      "supported": true,
+      "alts": [
+        ["~p:動詞&f:連用", "b:得る|える|うる&p:動詞,非自立|動詞,接尾|動詞,自立", "?!s:た"],
+        ["X:^.+(得る|得ない)$&p:動詞|形容詞"],
+        ["~p:動詞&f:連用", "s:得|え", "s:ない"]
+      ],
+      "tests": {
+        "match": ["それはあり【得る】話だ。", "そんなことはあり【得ない】。", "考え【得る】方法はすべて試した。"],
+        "miss": ["賞を得た。"]
+      }
+    },
+    "299": {
+      "level": "N2",
+      "pattern": "〜げ",
+      "meaning": "-looking / seeming",
+      "supported": true,
+      "seq": ["~p:形容詞|名詞,形容動詞語幹|助動詞|動詞", "s:げ&p:名詞,接尾"],
+      "tests": {
+        "match": ["彼は悲し【げ】な顔をした。", "子供たちは楽し【げ】に遊んでいる。", "自信あり【げ】に話す。"],
+        "miss": ["げんきです。"]
+      }
+    },
+    "300": {
+      "level": "N2",
+      "pattern": "〜かのようだ",
+      "meaning": "as if",
+      "supported": true,
+      "subsumes": ["105", "13"],
+      "seq": ["T:かのようだ|かのように|かのような|かのようです"],
+      "tests": {
+        "match": ["まるで夢を見ている【かのようだ】。", "何もなかった【かのように】笑った。", "春が来た【かのような】暖かさ。"],
+        "miss": ["夢のようだ。"]
+      }
+    },
+    "301": {
+      "level": "N2",
+      "pattern": "〜反面 / 〜半面",
+      "meaning": "on the other hand",
+      "supported": true,
+      "seq": ["~$PRED", "s:反面|半面"],
+      "tests": {
+        "match": ["この仕事は楽しい【反面】、大変だ。", "便利な【反面】、危険もある。", "自由がある【半面】、責任も重い。"],
+        "miss": ["反面教師にする。"]
+      }
+    },
+    "302": {
+      "level": "N2",
+      "pattern": "〜くらいなら",
+      "meaning": "rather than",
+      "supported": true,
+      "subsumes": ["66", "95"],
+      "seq": ["~$PRED", "T:くらいなら|ぐらいなら"],
+      "tests": {
+        "match": ["あんな人と結婚する【くらいなら】、一人でいたい。", "謝る【ぐらいなら】、最初からするな。", "途中でやめる【くらいなら】、始めないほうがいい。"],
+        "miss": ["百円くらいなら払う。"]
+      }
+    },
+    "303": {
+      "level": "N2",
+      "pattern": "〜まい",
+      "meaning": "will not / probably not",
+      "supported": true,
+      "seq": ["b:まい&p:助動詞"],
+      "tests": {
+        "match": ["もう二度と行く【まい】。", "彼は来る【まい】。", "こんなことは言う【まい】と思った。"],
+        "miss": ["毎日走る。"]
+      }
+    },
+    "304": {
+      "level": "N2",
+      "pattern": "〜抜きで / 〜抜きにして",
+      "meaning": "without / leaving out",
+      "supported": true,
+      "seq": ["~p:名詞", "s:抜き|ぬき&p:名詞", "s:で|に|には|の"],
+      "tests": {
+        "match": ["朝ご飯【抜きで】出かけた。", "冗談【抜きに】、本当に困っている。", "わさび【ぬきで】お願いします。"],
+        "miss": ["空気を抜く。"]
+      }
+    },
+    "305": {
+      "level": "N2",
+      "pattern": "〜ものがある",
+      "meaning": "there is something (touching / notable) about",
+      "supported": false,
+      "note": "Unsupported: indistinguishable from literal 'there is a thing that…' (食べるものがある) without semantics."
+    },
+    "306": {
+      "level": "N2",
+      "pattern": "〜てこそ",
+      "meaning": "only by / only when",
+      "supported": true,
+      "subsumes": ["182", "28"],
+      "seq": ["~$PRED", "$TE", "s:こそ&p:助詞"],
+      "tests": {
+        "match": ["努力し【てこそ】、成功できる。", "自分でやっ【てこそ】分かる。", "苦労し【てこそ】、ありがたさが分かる。"],
+        "miss": ["今度こそ勝つ。"]
+      }
+    },
+    "307": {
+      "level": "N2",
+      "pattern": "〜からといって",
+      "meaning": "just because",
+      "supported": true,
+      "subsumes": ["35", "118"],
+      "seq": ["T:からといって|からって|からとて"],
+      "tests": {
+        "match": ["高い【からといって】、いい物とは限らない。", "日本人だ【からといって】、敬語が上手とは限らない。", "嫌いだ【からって】、残すのはよくない。"],
+        "miss": ["暑いから窓を開けた。"]
+      }
+    },
+    "308": {
+      "level": "N2",
+      "pattern": "〜からして",
+      "meaning": "judging from / starting with",
+      "supported": true,
+      "subsumes": ["11"],
+      "seq": ["~p:名詞", "T:からして"],
+      "tests": {
+        "match": ["タイトル【からして】面白そうだ。", "話し方【からして】、彼は関西の人だ。", "名前【からして】強そうだ。"],
+        "miss": ["駅から歩いて来た。"]
+      }
+    },
+    "309": {
+      "level": "N2",
+      "pattern": "〜からすると / 〜から見ると",
+      "meaning": "from the viewpoint of",
+      "supported": true,
+      "subsumes": ["11"],
+      "seq": ["~p:名詞", "T:からすると|からすれば|から見ると|から見れば|からみると|からみれば|から見て|から言うと|から言えば|からいうと|からいえば"],
+      "tests": {
+        "match": ["子供【からすると】、難しい問題だ。", "親【から見ると】、心配だ。", "私の経験【から言えば】、それは無理だ。"],
+        "miss": ["窓から海が見える。"]
+      }
+    },
+    "310": {
+      "level": "N2",
+      "pattern": "〜わけだから / 〜のだから",
+      "meaning": "since (obviously)",
+      "supported": true,
+      "subsumes": ["35", "144", "148"],
+      "seq": ["~$PRED", "s:わけ|の|ん&p:名詞", "s:だ|です", "s:から&p:助詞"],
+      "tests": {
+        "match": ["もう大人な【んだから】、自分で決めなさい。", "約束した【のだから】、守るべきだ。", "毎日練習している【わけだから】、上手なはずだ。"],
+        "miss": ["暑いから窓を開けた。"]
+      }
+    },
+    "311": {
+      "level": "N1",
+      "pattern": "〜ともなく / 〜ともなしに",
+      "meaning": "without really meaning to / somewhere (vague)",
+      "supported": true,
+      "seq": ["T:ともなく|ともなしに"],
+      "tests": {
+        "match": ["どこから【ともなく】音楽が聞こえてきた。", "見る【ともなく】テレビを見ていた。", "聞く【ともなしに】話を聞いていた。"],
+        "miss": ["友達となく。"]
+      }
+    },
+    "312": {
+      "level": "N1",
+      "pattern": "〜ながらも",
+      "meaning": "although / while",
+      "supported": true,
+      "subsumes": ["39"],
+      "seq": ["T:ながらも"],
+      "tests": {
+        "match": ["狭い【ながらも】快適な部屋だ。", "知っていると言い【ながらも】、何も教えてくれない。", "残念【ながらも】、諦めた。"],
+        "miss": ["歩きながら話す。"]
+      }
+    },
+    "313": {
+      "level": "N1",
+      "pattern": "〜ながらに",
+      "meaning": "while / as (state kept since)",
+      "supported": true,
+      "tests": {
+        "match": ["彼は【生まれながらに】才能があった。", "涙【ながらに】話した。", "【昔ながらの】町並み。"],
+        "miss": ["歩きながら話す。"]
+      },
+      "alts": [
+        ["T:ながらに|ながらの"],
+        ["x:.+ながら$&p:副詞", "s:に|の"]
+      ]
+    },
+    "314": {
+      "level": "N1",
+      "pattern": "〜なり (as soon as)",
+      "meaning": "as soon as / the moment",
+      "supported": true,
+      "seq": ["~p:動詞&f:基本形", "s:なり&p:助詞", "?!s:に|の|と"],
+      "tests": {
+        "match": ["彼は家に帰る【なり】寝てしまった。", "部屋に入る【なり】、窓を開けた。", "顔を見る【なり】泣き出した。"],
+        "miss": ["私なりに頑張った。"]
+      }
+    },
+    "315": {
+      "level": "N1",
+      "pattern": "〜や否や / 〜や",
+      "meaning": "as soon as",
+      "supported": true,
+      "alts": [
+        ["~p:動詞&f:基本形", "T:や否や|やいなや"],
+        ["~p:動詞&f:基本形", "s:や&p:助詞", "?=s:、"]
+      ],
+      "tests": {
+        "match": ["ベルが鳴る【や否や】、教室を飛び出した。", "家に着く【やいなや】、電話が鳴った。", "ドアが開く【や】、子供たちが走ってきた。"],
+        "miss": ["本やペンを買った。"]
+      }
+    },
+    "316": {
+      "level": "N1",
+      "pattern": "〜が早いか",
+      "meaning": "no sooner than",
+      "supported": true,
+      "seq": ["~p:動詞", "T:が早いか|がはやいか"],
+      "tests": {
+        "match": ["ベルが鳴る【が早いか】、教室を出た。", "席に着く【が早いか】、食べ始めた。", "言う【が早いか】走り出した。"],
+        "miss": ["朝が早い。"]
+      }
+    },
+    "317": {
+      "level": "N1",
+      "pattern": "〜そばから",
+      "meaning": "no sooner … than (repeatedly)",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "s:そば|側&p:名詞", "s:から"],
+      "tests": {
+        "match": ["覚える【そばから】忘れてしまう。", "片付けた【そばから】子供が散らかす。", "作る【そばから】食べられてしまう。"],
+        "miss": ["駅のそばから歩いた。"]
+      }
+    },
+    "318": {
+      "level": "N1",
+      "pattern": "〜をもって",
+      "meaning": "with / by means of / as of",
+      "supported": true,
+      "subsumes": ["3"],
+      "seq": ["T:をもって|を以て|を以って|をもちまして"],
+      "tests": {
+        "match": ["本日【をもって】閉店いたします。", "書面【をもって】通知する。", "これ【をもちまして】、会を終わります。"],
+        "miss": ["荷物を持って行く。"]
+      }
+    },
+    "319": {
+      "level": "N1",
+      "pattern": "〜をものともせず",
+      "meaning": "in defiance of / undaunted by",
+      "supported": true,
+      "subsumes": ["3"],
+      "seq": ["T:をものともせず|をものともせずに"],
+      "tests": {
+        "match": ["彼は怪我【をものともせず】、試合に出た。", "嵐【をものともせずに】出航した。", "周囲の反対【をものともせず】、結婚した。"],
+        "miss": ["ものともしない。"]
+      }
+    },
+    "320": {
+      "level": "N1",
+      "pattern": "〜をよそに",
+      "meaning": "ignoring / in disregard of",
+      "supported": true,
+      "subsumes": ["3", "4"],
+      "seq": ["T:をよそに"],
+      "tests": {
+        "match": ["親の心配【をよそに】、彼は旅に出た。", "周りの期待【をよそに】、彼女は引退した。", "反対【をよそに】、工事が始まった。"],
+        "miss": ["よその家に行く。"]
+      }
+    },
+    "321": {
+      "level": "N1",
+      "pattern": "〜をおいて (他にない)",
+      "meaning": "other than / except for",
+      "supported": true,
+      "subsumes": ["3"],
+      "seq": ["T:をおいて", "?!b:いく|行く|くる|来る|おく|ある|いる"],
+      "tests": {
+        "match": ["この仕事を任せられるのは彼【をおいて】他にいない。", "リーダーは君【をおいて】他にない。", "今【をおいて】チャンスはない。"],
+        "miss": ["荷物を置いて行く。"]
+      }
+    },
+    "322": {
+      "level": "N1",
+      "pattern": "〜を皮切りに",
+      "meaning": "starting with",
+      "supported": true,
+      "subsumes": ["3", "4"],
+      "seq": ["T:を皮切りに|を皮切りとして|をかわきりに"],
+      "tests": {
+        "match": ["東京【を皮切りに】、全国でコンサートを行う。", "この事件【を皮切りに】、問題が次々と起きた。", "大阪公演【を皮切りとして】ツアーが始まる。"],
+        "miss": ["皮をむく。"]
+      }
+    },
+    "323": {
+      "level": "N1",
+      "pattern": "〜を限りに",
+      "meaning": "as of (last time)",
+      "supported": true,
+      "subsumes": ["3", "4"],
+      "seq": ["T:を限りに|をかぎりに|を限りとして"],
+      "tests": {
+        "match": ["今日【を限りに】タバコをやめる。", "今月【を限りに】閉店します。", "声【を限りに】叫んだ。"],
+        "miss": ["人数を限る。"]
+      }
+    },
+    "324": {
+      "level": "N1",
+      "pattern": "〜を禁じ得ない",
+      "meaning": "cannot help (feeling)",
+      "supported": true,
+      "subsumes": ["3", "298"],
+      "seq": ["T:を禁じ得ない|を禁じえない|を禁じ得なかった"],
+      "tests": {
+        "match": ["同情【を禁じ得ない】。", "怒り【を禁じえない】。", "驚き【を禁じ得なかった】。"],
+        "miss": ["喫煙を禁じる。"]
+      }
+    },
+    "325": {
+      "level": "N1",
+      "pattern": "〜を余儀なくされる",
+      "meaning": "be forced to",
+      "supported": true,
+      "subsumes": ["3", "132"],
+      "seq": ["T:を余儀なく|をよぎなく"],
+      "tests": {
+        "match": ["大雨で、試合は中止【を余儀なく】された。", "工場は閉鎖【を余儀なく】された。", "彼は引退【を余儀なく】されました。"],
+        "miss": ["余計なことを言うな。"]
+      }
+    },
+    "326": {
+      "level": "N1",
+      "pattern": "〜をいいことに",
+      "meaning": "taking advantage of",
+      "supported": true,
+      "subsumes": ["3", "4", "143"],
+      "seq": ["T:をいいことに|を良いことに|をいい事に"],
+      "tests": {
+        "match": ["親がいないの【をいいことに】、遊んでばかりいる。", "先生が優しいの【をいいことに】、宿題をしない。", "誰も見ていないの【をいいことに】、ずるをした。"],
+        "miss": ["いいことがあった。"]
+      }
+    },
+    "327": {
+      "level": "N1",
+      "pattern": "〜にかかわる",
+      "meaning": "affecting / concerning (serious)",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:にかかわる|に関わる|に係わる|にかかわり|に関わり"],
+      "tests": {
+        "match": ["命【にかかわる】問題だ。", "会社の信用【に関わる】。", "将来【にかかわる】大切な決断。"],
+        "miss": ["人と関わるのが苦手だ。"]
+      }
+    },
+    "328": {
+      "level": "N1",
+      "pattern": "〜にかたくない",
+      "meaning": "easy to (imagine)",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:にかたくない|に難くない|にかたくありません"],
+      "tests": {
+        "match": ["彼女の悲しみは想像する【にかたくない】。", "親の苦労は察する【に難くない】。", "その影響は想像【にかたくない】。"],
+        "miss": ["この肉は固くない。"]
+      }
+    },
+    "329": {
+      "level": "N1",
+      "pattern": "〜に至る / 〜に至って / 〜に至るまで",
+      "meaning": "reach / up to / even",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に至る|に至って|に至っては|に至るまで|に至り|に至った|にいたる|にいたるまで|にいたって"],
+      "tests": {
+        "match": ["事故は死者を出す【に至った】。", "子供から老人【に至るまで】、皆知っている。", "この段階【に至って】も、彼は反対している。"],
+        "miss": ["至る所に花が咲いている。"]
+      }
+    },
+    "330": {
+      "level": "N1",
+      "pattern": "〜に即して",
+      "meaning": "in line with / based on (facts)",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に即して|に即した|に即し|にそくして"],
+      "tests": {
+        "match": ["事実【に即して】判断する。", "現状【に即した】対策。", "法律【に即し】、処理する。"],
+        "miss": ["即座に答えた。"]
+      }
+    },
+    "331": {
+      "level": "N1",
+      "pattern": "〜にひきかえ",
+      "meaning": "in contrast to",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:にひきかえ|に引き換え|に引きかえ"],
+      "tests": {
+        "match": ["兄【にひきかえ】、弟はよく勉強する。", "去年【に引き換え】、今年は雨が多い。", "働き者の妻【にひきかえ】、夫は怠け者だ。"],
+        "miss": ["商品と引き換えにお金を払う。"]
+      }
+    },
+    "332": {
+      "level": "N1",
+      "pattern": "〜に足る",
+      "meaning": "worthy of / sufficient to",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に足る|に足りる|に足らない|に足りない|にたる"],
+      "tests": {
+        "match": ["彼は信頼する【に足る】人物だ。", "尊敬する【に足りる】先生。", "取る【に足らない】問題だ。"],
+        "miss": ["お金が足りない。"]
+      }
+    },
+    "333": {
+      "level": "N1",
+      "pattern": "〜に堪える / 〜に堪えない",
+      "meaning": "worth / unbearable to",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に堪える|に堪えない|にたえる|にたえない|に耐える|に耐えない|に堪えません"],
+      "tests": {
+        "match": ["見る【に堪えない】映画だった。", "鑑賞【に堪える】作品。", "聞く【に堪えない】悪口。"],
+        "miss": ["痛みを我慢する。"]
+      }
+    },
+    "334": {
+      "level": "N1",
+      "pattern": "〜にもまして",
+      "meaning": "even more than",
+      "supported": true,
+      "subsumes": ["4", "8"],
+      "seq": ["T:にもまして|にも増して"],
+      "tests": {
+        "match": ["今年は去年【にもまして】暑い。", "以前【にも増して】忙しくなった。", "何【にもまして】健康が大切だ。"],
+        "miss": ["水が増した。"]
+      }
+    },
+    "335": {
+      "level": "N1",
+      "pattern": "〜にあって",
+      "meaning": "in (a situation)",
+      "supported": false,
+      "note": "Unsupported: same tokens as literal 'is located at … and' (机の上にあって)."
+    },
+    "336": {
+      "level": "N1",
+      "pattern": "〜に先立って",
+      "meaning": "prior to",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:に先立って|に先立ち|に先立つ|にさきだって"],
+      "tests": {
+        "match": ["試合【に先立って】、開会式が行われた。", "発売【に先立ち】、説明会を開く。", "工事【に先立つ】調査。"],
+        "miss": ["先に立って歩く。"]
+      }
+    },
+    "337": {
+      "level": "N1",
+      "pattern": "〜にとどまらず",
+      "meaning": "not limited to / beyond",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:にとどまらず|に留まらず|にとどまらない"],
+      "tests": {
+        "match": ["被害は東京【にとどまらず】、全国に広がった。", "彼の人気は国内【に留まらず】、海外にも及ぶ。", "問題は一つ【にとどまらない】。"],
+        "miss": ["家にとどまった。"]
+      }
+    },
+    "338": {
+      "level": "N1",
+      "pattern": "〜にかこつけて",
+      "meaning": "using … as an excuse",
+      "supported": true,
+      "subsumes": ["4"],
+      "seq": ["T:にかこつけて|に託けて"],
+      "tests": {
+        "match": ["仕事【にかこつけて】、旅行を楽しんだ。", "病気【にかこつけて】学校を休んだ。", "出張【に託けて】、観光した。"],
+        "miss": ["かこつけたつもりはない。"]
+      }
+    },
+    "339": {
+      "level": "N1",
+      "pattern": "〜にしたところで",
+      "meaning": "even (if/for)",
+      "supported": true,
+      "subsumes": ["4", "289"],
+      "seq": ["T:にしたところで|にしたって"],
+      "tests": {
+        "match": ["私【にしたところで】、どうしようもない。", "彼【にしたって】、知らなかったのだ。", "今から急いだ【にしたところで】、間に合わない。"],
+        "miss": ["休みにしたところ、喜ばれた。"]
+      }
+    },
+    "340": {
+      "level": "N1",
+      "pattern": "〜ではあるまいし / 〜じゃあるまいし",
+      "meaning": "it's not as if",
+      "supported": true,
+      "subsumes": ["303"],
+      "seq": ["T:ではあるまいし|じゃあるまいし|でもあるまいし"],
+      "tests": {
+        "match": ["子供【じゃあるまいし】、泣くな。", "初めて【ではあるまいし】、緊張しなくていい。", "冗談【でもあるまいし】、本気か。"],
+        "miss": ["子供ではない。"]
+      }
+    },
+    "341": {
+      "level": "N1",
+      "pattern": "〜てやまない",
+      "meaning": "never stop (wishing)",
+      "supported": true,
+      "subsumes": ["28"],
+      "tests": {
+        "match": ["皆様の幸せを願っ【てやまない】。", "平和を祈っ【てやみません】。", "彼が愛し【てやまない】故郷。"],
+        "miss": ["雨がやまない。"]
+      },
+      "alts": [
+        ["~$PRED", "$TE", "b:やむ|止む&s:やま|止ま", "$NEG"],
+        ["~$PRED", "$TE", "s:やみ|止み", "s:ませ", "s:ん"]
+      ]
+    },
+    "342": {
+      "level": "N1",
+      "pattern": "〜てはばからない",
+      "meaning": "do without hesitation",
+      "supported": true,
+      "subsumes": ["28"],
+      "seq": ["~$PRED", "$TE", "T:はばからない|憚らない|はばかりません"],
+      "tests": {
+        "match": ["彼は自分が天才だと言っ【てはばからない】。", "会社の方針を批判し【てはばからない】。", "反対だと公言し【て憚らない】。"],
+        "miss": ["人目をはばかる。"]
+      }
+    },
+    "343": {
+      "level": "N1",
+      "pattern": "〜てからというもの",
+      "meaning": "ever since",
+      "supported": true,
+      "subsumes": ["34", "28"],
+      "seq": ["~$PRED", "$TE", "T:からというもの|からというものは"],
+      "tests": {
+        "match": ["子供が生まれ【てからというもの】、生活が変わった。", "彼女に会っ【てからというもの】、毎日が楽しい。", "日本に来【てからというもの】、和食ばかりだ。"],
+        "miss": ["ご飯を食べてから寝る。"]
+      }
+    },
+    "344": {
+      "level": "N1",
+      "pattern": "〜ても差し支えない",
+      "meaning": "it's acceptable to",
+      "supported": true,
+      "subsumes": ["124", "28"],
+      "seq": ["~$PRED", "$TE", "T:も差し支えない|も差し支えありません|もさしつかえない|も差支えない"],
+      "tests": {
+        "match": ["鉛筆で書い【ても差し支えない】。", "明日来【ても差し支えありません】。", "多少遅れ【てもさしつかえない】。"],
+        "miss": ["仕事に差し支える。"]
+      }
+    },
+    "345": {
+      "level": "N1",
+      "pattern": "〜てしかるべきだ",
+      "meaning": "it is only natural that / should",
+      "supported": true,
+      "subsumes": ["28"],
+      "seq": ["~$PRED", "$TE", "T:しかるべき|然るべき"],
+      "tests": {
+        "match": ["彼は表彰され【てしかるべき】だ。", "謝っ【て然るべき】だ。", "もっと評価され【てしかるべき】作品。"],
+        "miss": ["しかるべき人に聞く。"]
+      }
+    },
+    "346": {
+      "level": "N1",
+      "pattern": "〜とあって",
+      "meaning": "because (special circumstances)",
+      "supported": true,
+      "seq": ["~$PRED || p:名詞", "T:とあって|とあっては"],
+      "tests": {
+        "match": ["連休【とあって】、どこも混んでいる。", "人気歌手が来る【とあって】、大勢集まった。", "初めての海外旅行【とあって】、緊張している。"],
+        "miss": ["手紙にそう書いてあった。"]
+      }
+    },
+    "347": {
+      "level": "N1",
+      "pattern": "〜とあれば",
+      "meaning": "if it's (for) …",
+      "supported": true,
+      "seq": ["~$PRED || p:名詞", "T:とあれば"],
+      "tests": {
+        "match": ["子供のため【とあれば】、何でもする。", "社長の命令【とあれば】、仕方がない。", "君の頼み【とあれば】断れない。"],
+        "miss": ["あれば便利だ。"]
+      }
+    },
+    "348": {
+      "level": "N1",
+      "pattern": "〜といえども",
+      "meaning": "even though / even",
+      "supported": true,
+      "seq": ["T:といえども|と言えども"],
+      "tests": {
+        "match": ["子供【といえども】、責任がある。", "専門家【と言えども】、間違えることはある。", "冬【といえども】、今日は暖かい。"],
+        "miss": ["何と言えばいいか分からない。"]
+      }
+    },
+    "349": {
+      "level": "N1",
+      "pattern": "〜といったらない",
+      "meaning": "extremely / indescribably",
+      "supported": true,
+      "seq": ["T:といったらない|ったらない|といったらありゃしない|と言ったらない"],
+      "tests": {
+        "match": ["その時の恥ずかしさ【といったらない】。", "うるさい【といったらない】。", "あの景色の美しさ【と言ったらない】。"],
+        "miss": ["何と言ったらいいか。"]
+      }
+    },
+    "350": {
+      "level": "N1",
+      "pattern": "〜とばかりに",
+      "meaning": "as if to say",
+      "supported": true,
+      "seq": ["T:とばかりに|と言わんばかりに|とばかり"],
+      "tests": {
+        "match": ["今だ【とばかりに】走り出した。", "帰れ【と言わんばかりに】、ドアを開けた。", "チャンス【とばかりに】攻撃した。"],
+        "miss": ["肉ばかり食べる。"]
+      }
+    },
+    "351": {
+      "level": "N1",
+      "pattern": "〜ともなると / 〜ともなれば",
+      "meaning": "when it comes to (a higher level)",
+      "supported": true,
+      "seq": ["T:ともなると|ともなれば|ともなって"],
+      "tests": {
+        "match": ["大学生【ともなると】、自分で考えなければならない。", "社長【ともなれば】、忙しいだろう。", "冬【ともなると】、この湖は凍る。"],
+        "miss": ["友達となると話は別だ。"]
+      }
+    },
+    "352": {
+      "level": "N1",
+      "pattern": "〜と相まって",
+      "meaning": "combined with",
+      "supported": true,
+      "seq": ["T:と相まって|とあいまって|と相まった"],
+      "tests": {
+        "match": ["才能が努力【と相まって】、成功した。", "景色が音楽【とあいまって】美しかった。", "天候【と相まって】、客が増えた。"],
+        "miss": ["相談に乗る。"]
+      }
+    },
+    "353": {
+      "level": "N1",
+      "pattern": "〜とは (surprise)",
+      "meaning": "to think that…!",
+      "supported": false,
+      "note": "Unsupported: cannot be told apart from definitional 〜とは (X means…) without meaning."
+    },
+    "354": {
+      "level": "N1",
+      "pattern": "〜ときたら",
+      "meaning": "when it comes to (critical)",
+      "supported": true,
+      "seq": ["~p:名詞", "T:ときたら|ときては"],
+      "tests": {
+        "match": ["うちの息子【ときたら】、勉強しない。", "最近の若者【ときたら】、挨拶もしない。", "あの店【ときたら】、いつも混んでいる。"],
+        "miss": ["友達が来たら教えて。"]
+      }
+    },
+    "355": {
+      "level": "N1",
+      "pattern": "〜ところを",
+      "meaning": "while / despite (situation)",
+      "supported": false,
+      "note": "Unsupported: indistinguishable from literal object marker (見たところを話す)."
+    },
+    "356": {
+      "level": "N1",
+      "pattern": "〜たところで",
+      "meaning": "even if (it would be useless)",
+      "supported": true,
+      "seq": ["~p:動詞", "s:た|だ&t:特殊・タ", "s:ところ", "s:で&p:助詞"],
+      "tests": {
+        "match": ["今から行っ【たところで】、間に合わない。", "謝っ【たところで】、許してもらえない。", "急い【だところで】無駄だ。"],
+        "miss": ["ところで、元気？"]
+      }
+    },
+    "357": {
+      "level": "N1",
+      "pattern": "〜ものを",
+      "meaning": "if only … (but)",
+      "supported": true,
+      "seq": ["~$PRED", "s:もの|もん&p:名詞,非自立", "s:を&p:助詞", "?=s:。|、|…|！"],
+      "tests": {
+        "match": ["早く言えばいい【ものを】。", "連絡してくれれば迎えに行った【ものを】、どうして黙っていたの。", "黙っていればいい【ものを】、余計なことを言った。"],
+        "miss": ["食べるものを買う。"]
+      }
+    },
+    "358": {
+      "level": "N1",
+      "pattern": "〜ものと思われる",
+      "meaning": "it is thought that",
+      "supported": true,
+      "subsumes": ["132"],
+      "seq": ["~$PRED || p:名詞 || p:助詞", "T:ものと思われる|ものとみられる|ものと見られる|ものと思われます|ものと考えられる"],
+      "tests": {
+        "match": ["犯人は東京にいる【ものと思われる】。", "事故の原因はブレーキの故障による【ものとみられる】。", "景気は回復する【ものと考えられる】。"],
+        "miss": ["食べ物と思われる。"]
+      }
+    },
+    "359": {
+      "level": "N1",
+      "pattern": "〜べく",
+      "meaning": "in order to",
+      "supported": true,
+      "subsumes": ["193"],
+      "seq": ["s:べく&b:べし"],
+      "tests": {
+        "match": ["夢を叶える【べく】、努力している。", "問題を解決す【べく】、会議を開いた。", "記録を破る【べく】練習した。"],
+        "miss": ["行くべきだ。"]
+      }
+    },
+    "360": {
+      "level": "N1",
+      "pattern": "〜べからず / 〜べからざる",
+      "meaning": "must not (formal)",
+      "supported": true,
+      "subsumes": ["193"],
+      "seq": ["T:べからず|べからざる"],
+      "tests": {
+        "match": ["芝生に入る【べからず】。", "欠く【べからざる】人物。", "ここで泳ぐ【べからず】。"],
+        "miss": ["行くべきだ。"]
+      }
+    },
+    "361": {
+      "level": "N1",
+      "pattern": "〜まじき",
+      "meaning": "unbecoming of / should not",
+      "supported": true,
+      "seq": ["T:まじき|まじく"],
+      "tests": {
+        "match": ["教師にある【まじき】行為だ。", "許す【まじき】犯罪。", "社会人としてある【まじき】態度。"],
+        "miss": ["まじめに働く。"]
+      }
+    },
+    "362": {
+      "level": "N1",
+      "pattern": "〜までだ / 〜までのことだ",
+      "meaning": "will simply / that's all",
+      "supported": true,
+      "subsumes": ["12"],
+      "seq": ["~p:動詞|助動詞", "T:までだ|までのことだ|までです|までのことです"],
+      "tests": {
+        "match": ["だめならやり直す【までだ】。", "聞かれたから答えた【までのことだ】。", "事実を言った【までです】。"],
+        "miss": ["駅まで歩く。"]
+      }
+    },
+    "363": {
+      "level": "N1",
+      "pattern": "〜まみれ",
+      "meaning": "covered in",
+      "supported": true,
+      "tests": {
+        "match": ["汗【まみれ】になった。", "【泥まみれ】の靴。", "【血まみれ】の服。"],
+        "miss": ["ママに会う。"]
+      },
+      "alts": [
+        ["~p:名詞", "s:まみれ|塗れ"],
+        ["x:.+(まみれ|塗れ)$"]
+      ]
+    },
+    "364": {
+      "level": "N1",
+      "pattern": "〜ずくめ",
+      "meaning": "entirely / full of (good things)",
+      "supported": true,
+      "seq": ["~p:名詞", "s:ずくめ|尽くめ"],
+      "tests": {
+        "match": ["今年はいいこと【ずくめ】だった。", "黒【ずくめ】の服を着ている。", "規則【ずくめ】の学校。"],
+        "miss": ["ずっと待っていた。"]
+      }
+    },
+    "365": {
+      "level": "N1",
+      "pattern": "〜めく",
+      "meaning": "show signs of / -ish",
+      "supported": true,
+      "alts": [
+        ["~p:名詞", "b:めく&p:動詞"],
+        ["X:^.+めく$&p:動詞&!X:^(ひらめく|閃く|きらめく|煌めく|ときめく|うごめく|蠢く|ざわめく|よろめく|どよめく)$"]
+      ],
+      "tests": {
+        "match": ["だんだん【春めい】てきた。", "皮肉【めい】たことを言う。", "秘密【めい】た話。"],
+        "miss": ["胸がときめく。"]
+      }
+    },
+    "366": {
+      "level": "N1",
+      "pattern": "〜じみる",
+      "meaning": "-like / smacking of",
+      "supported": true,
+      "alts": [
+        ["~p:名詞", "b:じみる&p:動詞"],
+        ["X:^.+じみる$&p:動詞"]
+      ],
+      "tests": {
+        "match": ["子供【じみ】たことを言うな。", "年寄り【じみ】た服。", "説教【じみ】た話。"],
+        "miss": ["地味な服。"]
+      }
+    },
+    "367": {
+      "level": "N1",
+      "pattern": "〜ごとき / 〜ごとく",
+      "meaning": "like / such as",
+      "supported": true,
+      "seq": ["s:ごとき|ごとく|ごとし|如き|如く|如し"],
+      "tests": {
+        "match": ["前述の【ごとく】、計画は変更された。", "私【ごとき】が言うことではない。", "光陰矢の【如し】。"],
+        "miss": ["ごとごと煮る。"]
+      }
+    },
+    "368": {
+      "level": "N1",
+      "pattern": "〜たる",
+      "meaning": "as a (worthy) …",
+      "supported": true,
+      "seq": ["~p:名詞", "s:たる", "?=p:名詞|記号"],
+      "tests": {
+        "match": ["教師【たる】者、生徒の手本であるべきだ。", "王【たる】者の責任。", "大人【たる】もの、約束は守れ。"],
+        "miss": ["酒のたるを運ぶ。"]
+      }
+    },
+    "369": {
+      "level": "N1",
+      "pattern": "〜なりに / 〜なりの",
+      "meaning": "in one's own way",
+      "supported": true,
+      "seq": ["~$PRED || p:名詞", "T:なりに|なりの"],
+      "tests": {
+        "match": ["私【なりに】頑張った。", "子供には子供【なりの】考えがある。", "安い【なりに】使える。"],
+        "miss": ["雨になりそうだ。"]
+      }
+    },
+    "370": {
+      "level": "N1",
+      "pattern": "〜なくして(は)",
+      "meaning": "without",
+      "supported": true,
+      "seq": ["~p:名詞", "T:なくして|なくしては|無くして|無くしては"],
+      "tests": {
+        "match": ["努力【なくして】成功はない。", "愛【なくしては】生きられない。", "皆さんの協力【なくして】、完成しなかった。"],
+        "miss": ["鍵をなくした。"]
+      }
+    },
+    "371": {
+      "level": "N1",
+      "pattern": "〜なしに(は)",
+      "meaning": "without",
+      "supported": true,
+      "tests": {
+        "match": ["【許可なしに】入ってはいけない。", "彼の助け【なしには】できなかった。", "連絡【なしに】休んだ。"],
+        "miss": ["話をした。"]
+      },
+      "alts": [
+        ["~p:名詞", "T:なしに|なしには|無しに|無しには|なしで|なしでは"],
+        ["x:.+(なし|無し)$&p:形容詞", "s:に|には|で|では"]
+      ]
+    },
+    "372": {
+      "level": "N1",
+      "pattern": "〜ならでは",
+      "meaning": "unique to",
+      "supported": true,
+      "seq": ["T:ならでは|ならではの"],
+      "tests": {
+        "match": ["京都【ならではの】景色。", "子供【ならではの】発想だ。", "この店【ならではの】味。"],
+        "miss": ["行くなら早く行こう。"]
+      }
+    },
+    "373": {
+      "level": "N1",
+      "pattern": "〜ならいざしらず",
+      "meaning": "it may be different for … but",
+      "supported": true,
+      "subsumes": ["95"],
+      "seq": ["T:ならいざしらず|ならいざ知らず|はいざしらず|はいざ知らず"],
+      "tests": {
+        "match": ["子供【ならいざしらず】、大人がそんなことをするとは。", "初心者【ならいざ知らず】、プロがこんなミスをするなんて。", "昔【はいざしらず】、今は違う。"],
+        "miss": ["彼は知らないらしい。"]
+      }
+    },
+    "374": {
+      "level": "N1",
+      "pattern": "〜にもほどがある",
+      "meaning": "there's a limit to",
+      "supported": true,
+      "subsumes": ["4", "8"],
+      "seq": ["T:にもほどがある|にも程がある"],
+      "tests": {
+        "match": ["冗談【にもほどがある】。", "わがまま【にも程がある】。", "ばか【にもほどがある】。"],
+        "miss": ["ほどほどにしよう。"]
+      }
+    },
+    "375": {
+      "level": "N1",
+      "pattern": "〜ばそれまでだ",
+      "meaning": "if …, that's the end of it",
+      "supported": true,
+      "subsumes": ["93"],
+      "seq": ["s:ば|たら", "T:それまでだ|それまでです|それまで"],
+      "tests": {
+        "match": ["いくら準備しても、雨が降れ【ばそれまでだ】。", "死んでしまえ【ばそれまでだ】。", "見つかっ【たらそれまでだ】。"],
+        "miss": ["それまで待って。"]
+      }
+    },
+    "376": {
+      "level": "N1",
+      "pattern": "〜ずじまい",
+      "meaning": "ended up never doing",
+      "supported": true,
+      "seq": ["~p:動詞&f:未然", "T:ずじまい|ず仕舞い"],
+      "tests": {
+        "match": ["結局、彼に会わ【ずじまい】だった。", "言え【ずじまい】で終わった。", "その本は読ま【ずじまい】だ。"],
+        "miss": ["お店をしまう。"]
+      }
+    },
+    "377": {
+      "level": "N1",
+      "pattern": "〜ずにはおかない / 〜ないではおかない",
+      "meaning": "will definitely / cannot fail to",
+      "supported": true,
+      "subsumes": ["125", "57", "1"],
+      "seq": ["T:ずにはおかない|ずにはおかなかった|ないではおかない|ずにはおきません"],
+      "tests": {
+        "match": ["彼の演技は観客を感動させ【ずにはおかない】。", "この映画は人を泣かせ【ないではおかない】。", "真実を明らかにせ【ずにはおかない】。"],
+        "miss": ["何も言わずにおいた。"]
+      }
+    },
+    "378": {
+      "level": "N1",
+      "pattern": "〜ずにはすまない",
+      "meaning": "must (it won't end without)",
+      "supported": true,
+      "subsumes": ["125", "1"],
+      "seq": ["T:ずにはすまない|ずには済まない|ないではすまない|ずにはすまされない"],
+      "tests": {
+        "match": ["こんなことをしたら、謝ら【ずにはすまない】。", "責任を取ら【ずには済まない】。", "説明し【ないではすまない】。"],
+        "miss": ["何も言わずに済んだ。"]
+      }
+    },
+    "379": {
+      "level": "N1",
+      "pattern": "〜であれ / 〜であろうと",
+      "meaning": "whether / even if (it is)",
+      "supported": true,
+      "seq": ["T:であれ|であろうと|であろうが|であっても"],
+      "tests": {
+        "match": ["どんな理由【であれ】、遅刻はよくない。", "子供【であろうと】、ルールは守るべきだ。", "誰【であれ】、入ってはいけない。"],
+        "miss": ["学生であることを証明する。"]
+      }
+    },
+    "380": {
+      "level": "N1",
+      "pattern": "〜たりとも",
+      "meaning": "not even (one)",
+      "supported": true,
+      "seq": ["T:たりとも"],
+      "tests": {
+        "match": ["一日【たりとも】休まなかった。", "一円【たりとも】無駄にできない。", "一秒【たりとも】目を離すな。"],
+        "miss": ["本を読んだりした。"]
+      }
+    },
+    "381": {
+      "level": "N1",
+      "pattern": "〜だに",
+      "meaning": "even (just)",
+      "supported": true,
+      "seq": ["~p:動詞&f:基本形 || p:名詞 || p:助詞", "s:だに&p:助詞"],
+      "tests": {
+        "match": ["想像する【だに】恐ろしい。", "考える【だに】腹が立つ。", "夢に【だに】思わなかった。"],
+        "miss": ["ただに見えない。"]
+      }
+    },
+    "382": {
+      "level": "N1",
+      "pattern": "〜すら",
+      "meaning": "even",
+      "supported": true,
+      "seq": ["s:すら|ですら&p:助詞"],
+      "tests": {
+        "match": ["名前【すら】書けない。", "専門家で【すら】分からない。", "水【すら】飲めなかった。"],
+        "miss": ["すらすら読める。"]
+      }
+    },
+    "383": {
+      "level": "N1",
+      "pattern": "〜はおろか",
+      "meaning": "let alone / not to mention",
+      "supported": true,
+      "subsumes": ["1"],
+      "seq": ["T:はおろか"],
+      "tests": {
+        "match": ["漢字【はおろか】、ひらがなも読めない。", "海外旅行【はおろか】、国内旅行もしたことがない。", "車【はおろか】、自転車もない。"],
+        "miss": ["愚かなことをした。"]
+      }
+    },
+    "384": {
+      "level": "N1",
+      "pattern": "〜もさることながら",
+      "meaning": "not only … but also (more importantly)",
+      "supported": true,
+      "subsumes": ["8"],
+      "seq": ["T:もさることながら|も然ることながら"],
+      "tests": {
+        "match": ["味【もさることながら】、見た目も美しい。", "能力【もさることながら】、人柄がいい。", "値段【もさることながら】、品質が大切だ。"],
+        "miss": ["彼は去ることになった。"]
+      }
+    },
+    "385": {
+      "level": "N1",
+      "pattern": "〜いかんにかかわらず / 〜いかんによらず",
+      "meaning": "regardless of",
+      "supported": true,
+      "seq": ["T:いかんにかかわらず|いかんに関わらず|いかんによらず|いかんを問わず|如何にかかわらず|如何によらず"],
+      "tests": {
+        "match": ["理由の【いかんにかかわらず】、返金できません。", "結果の【いかんによらず】、報告してください。", "国籍の【いかんを問わず】、応募できる。"],
+        "miss": ["行かんといけない。"]
+      }
+    },
+    "386": {
+      "level": "N1",
+      "pattern": "〜いかんで / 〜いかんだ",
+      "meaning": "depending on",
+      "supported": true,
+      "seq": ["~s:の", "T:いかんで|いかんだ|いかんによっては|いかんでは|如何で|如何だ|如何によっては"],
+      "tests": {
+        "match": ["結果の【いかんで】決める。", "成功は努力の【いかんだ】。", "状況の【いかんによっては】中止する。"],
+        "miss": ["そんなことしたらいかんぞ。"]
+      }
+    },
+    "387": {
+      "level": "N1",
+      "pattern": "〜かたがた",
+      "meaning": "while also / combined with",
+      "supported": true,
+      "seq": ["~p:名詞", "T:かたがた|旁々|旁"],
+      "tests": {
+        "match": ["お礼【かたがた】、伺いました。", "散歩【かたがた】、買い物に行く。", "ご挨拶【かたがた】ご報告します。"],
+        "miss": ["あの方がたは誰ですか。"]
+      }
+    },
+    "388": {
+      "level": "N1",
+      "pattern": "〜がてら",
+      "meaning": "while / on the way",
+      "supported": true,
+      "seq": ["~p:名詞 || p:動詞&f:連用", "T:がてら"],
+      "tests": {
+        "match": ["散歩【がてら】パンを買いに行った。", "駅まで送り【がてら】、買い物した。", "見物【がてら】、京都に寄った。"],
+        "miss": ["がらがら空いている。"]
+      }
+    },
+    "389": {
+      "level": "N1",
+      "pattern": "〜かたわら",
+      "meaning": "while (also doing), alongside",
+      "supported": true,
+      "seq": ["~p:動詞&f:基本形 || p:名詞", "~s:の?", "s:かたわら|傍ら", "?!s:に|で|を"],
+      "tests": {
+        "match": ["彼は会社員として働く【かたわら】、小説を書いている。", "仕事の【傍ら】、ボランティアをしている。", "子育ての【かたわら】、勉強を続けた。"],
+        "miss": ["道のかたわらに花が咲いている。"]
+      }
+    },
+    "390": {
+      "level": "N1",
+      "pattern": "〜手前",
+      "meaning": "out of consideration for (face)",
+      "supported": true,
+      "seq": ["~p:動詞|助動詞", "s:手前&p:名詞"],
+      "tests": {
+        "match": ["やると言った【手前】、やめられない。", "約束した【手前】、行かないわけにはいかない。", "大口をたたいた【手前】、負けられない。"],
+        "miss": ["駅の手前で降りる。"]
+      }
+    },
+    "391": {
+      "level": "N1",
+      "pattern": "〜きらいがある",
+      "meaning": "tend to (bad tendency)",
+      "supported": true,
+      "subsumes": ["53"],
+      "seq": ["~$PRED || p:名詞", "~s:の?", "T:きらいがある|嫌いがある|きらいがあり"],
+      "tests": {
+        "match": ["彼は物事を大げさに言う【きらいがある】。", "最近の若者は本を読まない【きらいがある】。", "彼女は自分を責める【嫌いがある】。"],
+        "miss": ["野菜が嫌いだ。"]
+      }
+    },
+    "392": {
+      "level": "N1",
+      "pattern": "〜極まる / 〜極まりない",
+      "meaning": "extremely",
+      "supported": true,
+      "alts": [
+        ["~p:名詞", "T:極まる|極まりない|きわまる|きわまりない|極まりません"],
+        ["X:^.+(極まる|極まりない)$"]
+      ],
+      "tests": {
+        "match": ["失礼【極まりない】態度だ。", "危険【極まる】行為。", "不愉快【きわまりない】。"],
+        "miss": ["問題を見極める。"]
+      }
+    },
+    "393": {
+      "level": "N1",
+      "pattern": "〜の至り",
+      "meaning": "the height of",
+      "supported": true,
+      "seq": ["~p:名詞", "T:の至り|のいたり"],
+      "tests": {
+        "match": ["光栄【の至り】です。", "若気【の至り】でした。", "感激【の至り】だ。"],
+        "miss": ["至る所に花がある。"]
+      }
+    },
+    "394": {
+      "level": "N1",
+      "pattern": "〜の極み",
+      "meaning": "the utmost / peak of",
+      "supported": true,
+      "seq": ["~p:名詞", "T:の極み|のきわみ"],
+      "tests": {
+        "match": ["贅沢【の極み】だ。", "疲労【の極み】に達した。", "感動【の極み】です。"],
+        "miss": ["山を極める。"]
+      }
+    },
+    "395": {
+      "level": "N1",
+      "pattern": "〜んがため(に)",
+      "meaning": "in order to (literary)",
+      "supported": true,
+      "seq": ["~p:動詞&f:未然", "T:んがため|んがために|んがための"],
+      "tests": {
+        "match": ["勝た【んがために】、練習を重ねた。", "目的を果たさ【んがため】、努力した。", "夢を実現せ【んがための】努力。"],
+        "miss": ["お金がないんだ。"]
+      }
+    },
+    "396": {
+      "level": "N1",
+      "pattern": "〜んばかり",
+      "meaning": "as if about to",
+      "supported": true,
+      "seq": ["~p:動詞&f:未然", "T:んばかり|んばかりに|んばかりの|んばかりだ"],
+      "tests": {
+        "match": ["泣か【んばかりの】顔をしていた。", "今にも雨が降ら【んばかりの】空。", "飛び上がら【んばかりに】喜んだ。"],
+        "miss": ["来たばかりです。"]
+      }
+    },
+    "397": {
+      "level": "N1",
+      "pattern": "〜ようでは",
+      "meaning": "if (that's how it is), then (bad)",
+      "supported": true,
+      "subsumes": ["105"],
+      "seq": ["~$PRED", "s:よう&p:名詞,非自立", "s:で|じゃ", "s:は|あ?"],
+      "tests": {
+        "match": ["こんな問題も解けない【ようでは】、合格できない。", "遅刻する【ようでは】困る。", "すぐ諦める【ようじゃ】成功しない。"],
+        "miss": ["雨が降るようだ。"]
+      }
+    },
+    "398": {
+      "level": "N1",
+      "pattern": "〜ようものなら",
+      "meaning": "if (one dared to) … (bad result)",
+      "supported": true,
+      "subsumes": ["217", "79"],
+      "seq": ["p:動詞&f:未然ウ接続|未然形", "T:うものなら|ようものなら|うもんなら|ようもんなら"],
+      "tests": {
+        "match": ["遅刻【しようものなら】、怒られる。", "そんなことを【言おうものなら】、大変なことになる。", "失敗【しようもんなら】、首だ。"],
+        "miss": ["できるものなら行きたい。"]
+      }
+    },
+    "399": {
+      "level": "N1",
+      "pattern": "〜(よ)うが / 〜(よ)うと",
+      "meaning": "no matter (whether)",
+      "supported": true,
+      "subsumes": ["79"],
+      "seq": ["p:動詞|助動詞|形容詞&f:未然ウ接続|未然形", "s:う|よう|かろ&p:助動詞", "s:が|と&p:助詞", "?!b:思う|する|おもう|考える|決める|言う"],
+      "tests": {
+        "match": ["誰が何を【言おうと】、私は行く。", "雨が【降ろうが】、試合はある。", "どんなに【高かろうと】買う。"],
+        "miss": ["今日は早く寝ようと思う。"]
+      }
+    },
+    "400": {
+      "level": "N1",
+      "pattern": "〜(よ)うが〜まいが",
+      "meaning": "whether or not",
+      "supported": true,
+      "subsumes": ["399", "303"],
+      "tests": {
+        "match": ["【行こうが】行く【まいが】、自由だ。", "【食べようが】食べる【まいが】、君次第だ。", "【来ようと】来る【まいと】、関係ない。"],
+        "miss": ["もう二度と行くまい。"]
+      },
+      "alts": [
+        ["p:動詞|助動詞&f:未然ウ接続|未然形", "s:う|よう&p:助動詞", "s:が|と&p:助詞", "gap:2", "s:まい&p:助動詞", "s:が|と"],
+        ["p:動詞&f:連用", "s:よう&p:名詞,接尾", "s:が|と&p:助詞", "gap:2", "s:まい&p:助動詞", "s:が|と"]
+      ]
+    },
+    "401": {
+      "level": "N1",
+      "pattern": "〜(よ)うにも〜ない",
+      "meaning": "want to … but can't",
+      "supported": true,
+      "tests": {
+        "match": ["【帰ろうにも】電車が【ない】。", "連絡【しようにも】電話番号が分から【ない】。", "【出かけようにも】お金が【ない】。"],
+        "miss": ["帰ろうと思う。"]
+      },
+      "alts": [
+        ["p:動詞&f:未然ウ接続|未然形", "s:う|よう&p:助動詞", "s:に", "s:も", "gap:4", "s:ない|なかっ|ませ&b:ない|ます"],
+        ["p:動詞&f:連用", "s:よう&p:名詞,接尾", "s:に", "s:も", "gap:4", "s:ない|なかっ|ませ&b:ない|ます"]
+      ]
+    },
+    "402": {
+      "level": "N1",
+      "pattern": "〜べくもない",
+      "meaning": "cannot possibly",
+      "supported": true,
+      "subsumes": ["359", "193"],
+      "seq": ["T:べくもない|べくもなかった|べくもありません"],
+      "tests": {
+        "match": ["そんなことは知る【べくもない】。", "勝てるとは望む【べくもない】。", "比べる【べくもなかった】。"],
+        "miss": ["行くべきではない。"]
+      }
+    },
+    "403": {
+      "level": "N1",
+      "pattern": "〜ないまでも",
+      "meaning": "even if not",
+      "supported": true,
+      "subsumes": ["25", "12", "8"],
+      "seq": ["T:ないまでも|ぬまでも"],
+      "tests": {
+        "match": ["毎日とは言わ【ないまでも】、週に一回は運動したい。", "優勝でき【ないまでも】、決勝には出たい。", "完璧では【ないまでも】、よくできた。"],
+        "miss": ["行かないで。"]
+      }
+    },
+    "404": {
+      "level": "N1",
+      "pattern": "〜にして",
+      "meaning": "only (X) could / at (the age of)",
+      "supported": false,
+      "note": "Unsupported: same tokens as 〜にする in te-form (休みにして)."
+    },
+    "405": {
+      "level": "N1",
+      "pattern": "〜とはいえ",
+      "meaning": "although / even so",
+      "supported": true,
+      "subsumes": ["1"],
+      "seq": ["T:とはいえ|とは言え|とはいっても|とは言っても"],
+      "tests": {
+        "match": ["春【とはいえ】、まだ寒い。", "休み【とは言え】、やることが多い。", "安い【とはいっても】、私には高い。"],
+        "miss": ["彼は来ると言った。"]
+      }
+    },
+    "406": {
+      "level": "N1",
+      "pattern": "〜といったところだ",
+      "meaning": "at most / roughly",
+      "supported": true,
+      "seq": ["T:といったところだ|といったところです|といったところ|ってところだ"],
+      "tests": {
+        "match": ["参加者は五十人【といったところだ】。", "合格の可能性は半々【といったところです】。", "完成度は八割【ってところだ】。"],
+        "miss": ["行ったところだ。"]
+      }
+    },
+    "407": {
+      "level": "N1",
+      "pattern": "〜すべがない",
+      "meaning": "there's no way to",
+      "supported": true,
+      "seq": ["~p:動詞&f:基本形", "T:すべがない|術がない|すべもない|術もない|すべはない"],
+      "tests": {
+        "match": ["連絡する【すべがない】。", "彼を助ける【術がない】。", "知る【すべもない】。"],
+        "miss": ["すべて終わった。"]
+      }
+    },
+    "408": {
+      "level": "N1",
+      "pattern": "〜はさておき",
+      "meaning": "setting aside",
+      "supported": true,
+      "subsumes": ["1"],
+      "seq": ["T:はさておき|はさておいて|はさて置き"],
+      "tests": {
+        "match": ["冗談【はさておき】、本題に入ろう。", "値段【はさておき】、品質はいい。", "結果【はさておいて】、よく頑張った。"],
+        "miss": ["さて、始めよう。"]
+      }
+    },
+    "409": {
+      "level": "N1",
+      "pattern": "〜を踏まえて",
+      "meaning": "based on / taking into account",
+      "supported": true,
+      "subsumes": ["3"],
+      "seq": ["T:を踏まえて|をふまえて|を踏まえ|を踏まえた"],
+      "tests": {
+        "match": ["調査結果【を踏まえて】、計画を立てる。", "前回の反省【をふまえて】、改善した。", "現状【を踏まえた】提案。"],
+        "miss": ["ブレーキを踏んだ。"]
+      }
+    },
+    "410": {
+      "level": "N1",
+      "pattern": "〜放題",
+      "meaning": "as much as one likes / unchecked",
+      "supported": true,
+      "seq": ["~p:名詞|動詞|助動詞", "s:放題|ほうだい"],
+      "tests": {
+        "match": ["食べ【放題】の店。", "言いたい【放題】言う。", "庭は荒れ【放題】だ。"],
+        "miss": ["問題を解く。"]
+      }
+    }
+  }
+}

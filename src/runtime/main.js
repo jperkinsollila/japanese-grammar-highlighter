@@ -1,0 +1,408 @@
+// Japanese grammar highlighter — userscript entry point.
+//
+// Pipeline: find Japanese text blocks (MutationObserver) → watch which are on or near screen
+// (IntersectionObserver) → tokenize + match one sentence per idle slice
+// (requestIdleCallback) → paint with the CSS Highlight API. Nothing runs on the page-turn path.
+
+import rulesFile from '../grammar-rules.json';
+import { compileRules, normalizeTokens, matchSentence, splitSentences, resolveMatches } from '../core/engine.js';
+import { loadTokenizer } from './dict.js';
+import { collectBlock, findBlock, looksJapanese, isBlockEl, UI_ATTR } from './textmap.js';
+import { HighlightRenderer, WrapRenderer, PALETTE, paletteCss } from './render.js';
+import { UI, pageIsDark } from './ui.js';
+import { DEFAULT_SETTINGS, computeActive, importGrammarCsv } from './stages.js';
+
+const PREFIX = 'jgh-';
+const LOOKAHEAD = 12; // sibling blocks prepared ahead of the visible ones (next page in paginated mode)
+
+// ---------------------------------------------------------------- storage
+const hasGM = typeof GM_getValue === 'function';
+function loadSettings() {
+  let raw = hasGM ? GM_getValue('settings', null) : null;
+  if (!hasGM) { try { raw = JSON.parse(localStorage.getItem('jgh-settings')); } catch (e) { raw = null; } }
+  return { ...DEFAULT_SETTINGS, ...(raw || {}) };
+}
+function storeSettings(s) {
+  if (hasGM) GM_setValue('settings', s);
+  else { try { localStorage.setItem('jgh-settings', JSON.stringify(s)); } catch (e) { /* private mode */ } }
+}
+
+class LRU {
+  constructor(max) { this.max = max; this.m = new Map(); }
+  get(k) { const v = this.m.get(k); if (v !== undefined) { this.m.delete(k); this.m.set(k, v); } return v; }
+  set(k, v) { this.m.set(k, v); if (this.m.size > this.max) this.m.delete(this.m.keys().next().value); }
+  clear() { this.m.clear(); }
+}
+
+// ---------------------------------------------------------------- state
+let settings = loadSettings();
+let active = computeActive(settings, PALETTE.length);
+let compiled = [];
+let byId = new Map();
+let rulesetVersion = 0;
+let tokenizer = null;
+let tokenizerState = 'idle'; // idle | loading | downloading | ready | error
+let downloadPct = 0;
+let tokenizerError = '';
+
+const tokenCache = new LRU(6000); // sentence → normalized tokens (survives ruleset changes)
+const matchCache = new LRU(6000); // sentence → raw matches for the current ruleset
+const states = new Map(); // block element → { text, map, matches, version, painted }
+const observed = new Set();
+const visible = new Set();
+const queue = [];
+const queued = new Set();
+const scanJobs = [];
+const walkers = new WeakMap();
+let job = null;
+let idleHandle = 0;
+
+const ric = window.requestIdleCallback
+  ? (cb) => window.requestIdleCallback(cb, { timeout: 400 })
+  : (cb) => setTimeout(() => cb({ timeRemaining: () => 8, didTimeout: true }), 40);
+
+let mo = null;
+const renderer = HighlightRenderer.supported()
+  ? new HighlightRenderer(PREFIX)
+  : new WrapRenderer(PREFIX, () => {}, () => { if (mo) mo.takeRecords(); });
+
+const ui = new UI({
+  getSettings: () => settings,
+  saveSettings: (patch) => { settings = { ...settings, ...patch }; storeSettings(settings); applySettings(); },
+  importCsv: async (text, name) => {
+    const { rows, warnings } = importGrammarCsv(text);
+    settings = { ...settings, csvRows: rows, csvInfo: { name, importedAt: Date.now(), count: Object.keys(rows).length } };
+    storeSettings(settings);
+    applySettings();
+    return { count: Object.keys(rows).length, strong: active.strong.length, caught: Object.values(rows).filter((r) => r.stage === 'caught').length, warnings };
+  },
+  status: () => statusInfo(),
+});
+
+function ruleInfo(id) {
+  const r = rulesFile.rules[id];
+  const c = (settings.csvRows || {})[id];
+  return {
+    pattern: (c && c.pattern) || (r && r.pattern) || '',
+    meaning: (c && c.meaning) || (r && r.meaning) || '',
+    stage: c ? c.stage : 'active',
+  };
+}
+
+function statusInfo() {
+  const unsupported = [...active.strong, ...active.faint].filter((id) => !(rulesFile.rules[id] && rulesFile.rules[id].supported));
+  const dict = { idle: 'dictionary not loaded yet', loading: 'loading dictionary…', downloading: `downloading dictionary… ${downloadPct}%`, ready: 'dictionary ready (offline)', error: 'dictionary error: ' + tokenizerError }[tokenizerState];
+  const mode = renderer instanceof HighlightRenderer ? 'CSS highlights' : 'span fallback';
+  return {
+    line: `${active.strong.length} strong · ${active.faint.size} caught · ${dict} · ${mode}`,
+    unsupported: unsupported.sort((a, b) => a - b),
+    strong: active.strong.map((id) => ({ id, color: active.colorOf.get(id), ...ruleInfo(id) })),
+  };
+}
+
+// ---------------------------------------------------------------- settings → ruleset
+function wanted() {
+  return settings.enabled && (active.strong.length > 0 || active.faint.size > 0);
+}
+
+function applySettings() {
+  active = computeActive(settings, PALETTE.length);
+  const ids = new Set([...active.strong, ...active.faint]);
+  const subset = {};
+  for (const id of ids) if (rulesFile.rules[id]) subset[id] = rulesFile.rules[id];
+  compiled = compileRules({ macros: rulesFile.macros, rules: subset });
+  byId = new Map(compiled.map((r) => [r.id, r]));
+  rulesetVersion++;
+  matchCache.clear();
+  for (const st of states.values()) renderer.clear(st);
+  ui.updateFab();
+  if (!wanted()) return;
+  for (const b of visible) enqueue(b, true);
+  schedule();
+}
+
+// ---------------------------------------------------------------- discovery
+function scanLater(node) {
+  if (node && (node.nodeType === 1 || node.nodeType === 3)) { scanJobs.push(node); schedule(); }
+}
+
+// Process up to `budget` text nodes of the oldest scan job.
+function scanStep(budget) {
+  const rootNode = scanJobs[0];
+  if (!rootNode.isConnected) { scanJobs.shift(); return; }
+  let w = walkers.get(rootNode);
+  if (!w) {
+    if (rootNode.nodeType === 3) { considerText(rootNode); scanJobs.shift(); return; }
+    w = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT);
+    walkers.set(rootNode, w);
+  }
+  for (let i = 0; i < budget; i++) {
+    const n = w.nextNode();
+    if (!n) { walkers.delete(rootNode); scanJobs.shift(); return; }
+    considerText(n);
+  }
+}
+
+function considerText(n) {
+  const v = n.nodeValue;
+  if (!v || v.length < 1 || !looksJapanese(v)) return;
+  const block = findBlock(n, document.body);
+  if (!block || observed.has(block)) return;
+  observed.add(block);
+  io.observe(block);
+}
+
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    if (e.isIntersecting) {
+      visible.add(e.target);
+      if (wanted()) { enqueue(e.target, true); lookahead(e.target); }
+    } else visible.delete(e.target);
+  }
+  schedule();
+}, { rootMargin: '50%' });
+
+function lookahead(block) {
+  let n = block.nextElementSibling;
+  for (let i = 0; n && i < LOOKAHEAD; n = n.nextElementSibling) {
+    if (observed.has(n)) { enqueue(n, false); i++; }
+  }
+}
+
+function enqueue(block, front) {
+  const st = states.get(block);
+  if (st && st.version === rulesetVersion && st.painted) return;
+  if (queued.has(block)) {
+    if (!front) return;
+    queue.splice(queue.indexOf(block), 1);
+  }
+  queued.add(block);
+  if (front) queue.unshift(block); else queue.push(block);
+}
+
+function invalidate(block) {
+  const st = states.get(block);
+  if (st) { renderer.clear(st); states.delete(block); }
+  if (job && job.block === block) job = null;
+  if (visible.has(block) && wanted()) enqueue(block, true);
+}
+
+// ---------------------------------------------------------------- scheduler
+function schedule() {
+  if (idleHandle) return;
+  if (!scanJobs.length && !(wanted() && (queue.length || job))) return;
+  idleHandle = ric(work) || 1;
+}
+
+function work(deadline) {
+  idleHandle = 0;
+  let steps = 0;
+  try {
+    while (deadline.timeRemaining() > 3 || steps === 0) {
+      steps++;
+      if (scanJobs.length) { scanStep(400); continue; }
+      if (!wanted()) break;
+      if (!tokenizer) { ensureTokenizer(); break; }
+      if (!job && !queue.length) break;
+      analysisStep();
+    }
+  } catch (e) {
+    console.error('[grammar-highlighter]', e);
+  }
+  gc();
+  schedule();
+}
+
+function analysisStep() {
+  if (!job) {
+    const block = queue.shift();
+    queued.delete(block);
+    if (!block.isConnected) return;
+    let st = states.get(block);
+    const fresh = collectBlock(block);
+    if (!st || st.text !== fresh.text) {
+      if (st) renderer.clear(st);
+      st = { text: fresh.text, map: fresh, matches: null, version: -1, painted: null };
+      states.set(block, st);
+    } else if (st.mapStale || !st.painted) {
+      st.map = fresh;
+      st.mapStale = false;
+    }
+    if (st.version === rulesetVersion && st.matches) { paint(block, st); return; }
+    job = { block, st, sentences: splitSentences(st.text), i: 0, acc: [] };
+    return;
+  }
+  const { st, sentences } = job;
+  if (job.i < sentences.length) {
+    const [s, e] = sentences[job.i++];
+    const sent = st.text.slice(s, e);
+    if (looksJapanese(sent)) {
+      let ms = matchCache.get(sent);
+      if (!ms) {
+        let toks = tokenCache.get(sent);
+        if (!toks) { toks = normalizeTokens(tokenizer.tokenize(sent)); tokenCache.set(sent, toks); }
+        ms = matchSentence(compiled, toks, sent);
+        matchCache.set(sent, ms);
+      }
+      for (const m of ms) job.acc.push({ id: m.id, segs: m.segs.map(([a, b]) => [a + s, b + s]), start: m.start + s, end: m.end + s });
+    }
+    if (job.i < sentences.length) return;
+  }
+  st.matches = resolveMatches(job.acc, byId);
+  st.version = rulesetVersion;
+  const block = job.block;
+  job = null;
+  paint(block, st);
+}
+
+function paint(block, st) {
+  if (!block.isConnected) return;
+  const items = [];
+  for (const m of st.matches) {
+    if (active.colorOf.has(m.id)) items.push({ match: m, id: m.id, style: 's' + active.colorOf.get(m.id) });
+    else if (active.faint.has(m.id)) items.push({ match: m, id: m.id, style: 'faint' });
+  }
+  if (st.mapStale) { st.map = collectBlock(block); st.mapStale = false; }
+  renderer.render(st, items, document);
+  document.documentElement.dataset.jghPainted = String(countPainted());
+}
+
+function countPainted() {
+  let n = 0;
+  for (const st of states.values()) if (st.painted) n += st.painted.length;
+  return n;
+}
+
+// Removed blocks leave collapsed Ranges behind in the highlight sets; drop them promptly.
+let gcTimer = 0;
+function gcSoon() {
+  if (!gcTimer) gcTimer = setTimeout(() => { gcTimer = 0; lastGc = 0; gc(); }, 300);
+}
+
+let lastGc = 0;
+function gc() {
+  const now = performance.now();
+  if (now - lastGc < 2000) return;
+  lastGc = now;
+  for (const [block, st] of states) {
+    if (!block.isConnected) { renderer.clear(st); states.delete(block); }
+  }
+  for (const b of observed) {
+    if (!b.isConnected) { io.unobserve(b); observed.delete(b); visible.delete(b); }
+  }
+}
+
+// ---------------------------------------------------------------- tokenizer
+function ensureTokenizer() {
+  if (tokenizerState !== 'idle') return;
+  tokenizerState = 'loading';
+  let hideTimer = 0;
+  loadTokenizer({
+    progress: (f) => {
+      tokenizerState = 'downloading';
+      downloadPct = Math.round(f * 100);
+      ui.notice(`Downloading Japanese dictionary (one time, ~18 MB)… ${downloadPct}%`);
+    },
+    done: () => {
+      ui.notice('Dictionary saved: works offline from now on.');
+      hideTimer = setTimeout(() => ui.notice(null), 3500);
+    },
+  }).then((t) => {
+    tokenizer = t;
+    tokenizerState = 'ready';
+    document.documentElement.dataset.jghState = 'ready';
+    schedule();
+  }, (e) => {
+    tokenizerState = 'error';
+    tokenizerError = e && e.message ? e.message : String(e);
+    clearTimeout(hideTimer);
+    ui.notice('Grammar highlighter: could not load the dictionary (' + tokenizerError + '). Reload to retry.');
+    setTimeout(() => ui.notice(null), 8000);
+    console.error('[grammar-highlighter] dictionary', e);
+  });
+}
+
+// ---------------------------------------------------------------- taps
+function onClick(e) {
+  if (ui.contains(e.target)) return;
+  if (ui.popupOpen) {
+    // Tapping elsewhere closes the popup, and that tap does nothing else (no page turn).
+    ui.closePopup();
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    return;
+  }
+  if (!wanted()) return;
+  const x = e.clientX, y = e.clientY;
+  const hits = [];
+  const candidates = [];
+  const tb = e.target && e.target.nodeType === 1 ? findBlock(e.target, document.body) : null;
+  if (tb && states.has(tb)) candidates.push(tb);
+  for (const b of visible) if (b !== tb && states.has(b)) candidates.push(b);
+  for (const b of candidates) {
+    const st = states.get(b);
+    for (const p of renderer.hitTest(st, x, y, e.target)) hits.push({ p, st });
+    if (hits.length) break;
+  }
+  if (!hits.length) return; // not on a highlight: let ttsu / the page handle the tap
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const len = (m) => m.segs.reduce((a, s) => a + s[1] - s[0], 0);
+  hits.sort((a, b) => len(a.p.match) - len(b.p.match));
+  const items = hits.map(({ p, st }) => ({
+    id: p.id, style: p.style, ...ruleInfo(p.id),
+    text: p.match.segs.map(([a, b]) => st.text.slice(a, b)).join('…'),
+  }));
+  ui.showPopup(items, x, y, pageIsDark(e.target));
+}
+
+// ---------------------------------------------------------------- boot
+function boot() {
+  const style = document.createElement('style');
+  style.setAttribute(UI_ATTR, '');
+  style.textContent = paletteCss(PREFIX);
+  (document.head || document.documentElement).append(style);
+
+  window.addEventListener('click', onClick, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { ui.closePopup(); ui.closePanel(); } }, true);
+
+  mo = new MutationObserver((muts) => {
+    for (const m of muts) {
+      const t = m.target;
+      if (t.nodeType === 1 && (t.hasAttribute(UI_ATTR) || (t.closest && t.closest('[' + UI_ATTR + ']')))) continue;
+      if (m.type === 'characterData') {
+        const b = findBlock(t, document.body);
+        if (b && states.has(b)) invalidate(b);
+        continue;
+      }
+      let touched = false;
+      for (const n of m.addedNodes) {
+        if (n.nodeType === 1 && n.hasAttribute(UI_ATTR)) continue;
+        if (n.nodeType === 1 || n.nodeType === 3) { scanLater(n); touched = true; }
+      }
+      if (m.removedNodes.length) { touched = true; gcSoon(); }
+      if (touched) {
+        const b = t.nodeType === 1 ? (isBlockEl(t) ? t : findBlock(t, document.body)) : null;
+        if (b && states.has(b)) invalidate(b);
+      }
+    }
+    schedule();
+  });
+  mo.observe(document.body || document.documentElement, { childList: true, subtree: true, characterData: true });
+
+  if (typeof GM_registerMenuCommand === 'function') {
+    GM_registerMenuCommand('Grammar highlighter settings', () => ui.openPanel());
+    GM_registerMenuCommand('Toggle highlighting on/off', () => ui.h.saveSettings({ enabled: !settings.enabled }));
+  }
+  if (typeof GM_addValueChangeListener === 'function') {
+    GM_addValueChangeListener('settings', (k, oldV, newV, remote) => {
+      if (remote) { settings = { ...DEFAULT_SETTINGS, ...(newV || {}) }; applySettings(); }
+    });
+  }
+
+  applySettings();
+  scanLater(document.body || document.documentElement);
+}
+
+if (document.body) boot();
+else document.addEventListener('DOMContentLoaded', boot, { once: true });

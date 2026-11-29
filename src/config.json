@@ -1,0 +1,17 @@
+{
+  "name": "Japanese Grammar Highlighter",
+  "namespace": "jgh-local",
+  "description": "Highlights the Japanese grammar points you are studying while you read (ttsu reader and Japanese web pages).",
+  "matches": [
+    "https://reader.ttsu.app/*",
+    "https://ncode.syosetu.com/*",
+    "https://novel18.syosetu.com/*",
+    "https://kakuyomu.jp/*",
+    "https://www.aozora.gr.jp/*",
+    "https://www3.nhk.or.jp/news/*",
+    "https://news.web.nhk/*",
+    "https://news.yahoo.co.jp/*",
+    "https://www.asahi.com/*",
+    "https://mainichi.jp/*"
+  ]
+}
