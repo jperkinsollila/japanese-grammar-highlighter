@@ -129,8 +129,43 @@ try {
   // Settings panel renders.
   await page.evaluate(() => [...document.querySelectorAll('.harness-menu')][0].click());
   const panel = await page.evaluate(() => document.querySelector('div[data-jgh-ui]').shadowRoot.querySelector('.panel')?.innerText || '');
-  check(/Import CSV/.test(panel) && /strong/.test(panel), 'settings panel opens from menu command');
+  check(/grammar list/i.test(panel) && /learning/i.test(panel), 'settings panel opens from menu command');
   if (shots) await page.screenshot({ path: path.join(shots, 'panel.png') });
+
+  // Grammar list: set #57 (〜ないで) to Learn from the list, via search.
+  const root = () => 'document.querySelector("div[data-jgh-ui]").shadowRoot';
+  await page.evaluate(`(() => { const r = ${root()}; const i = r.querySelector('.filters input'); i.value = '57'; i.dispatchEvent(new Event('input')); })()`);
+  await page.evaluate(`(() => { const r = ${root()}; const row = [...r.querySelectorAll('.gp')].find((g) => g.textContent.includes('#57 ')); [...row.querySelectorAll('.seg button')].find((b) => b.textContent === 'Learn').click(); })()`);
+  check(await page.evaluate(`${root()}.querySelector('.legend').textContent.includes('#57')`), 'Learn from the grammar list adds the point to "Learning now"');
+  await page.evaluate(`${root()}.querySelector('.actions .btn').click()`);
+
+  // Popup: mark the tapped point Known ✓ → its highlight disappears, and stays gone after reload.
+  await page.waitForFunction(() => {
+    for (const [name, hl] of CSS.highlights) if (name !== 'jgh-faint') for (const r of hl) if (!r.collapsed) return true;
+    return false;
+  }, null, { timeout: 10000 });
+  const tapTarget = await page.evaluate(() => {
+    for (const [name, hl] of CSS.highlights) if (name !== 'jgh-faint') for (const r of hl) {
+      const b = r.getClientRects()[0];
+      if (b && b.width && !r.collapsed) return { x: b.left + b.width / 2, y: b.top + b.height / 2, name };
+    }
+    return null;
+  });
+  await page.mouse.click(tapTarget.x, tapTarget.y);
+  const markedId = await page.evaluate(`(() => { const r = ${root()}; const item = r.querySelector('.popup .item'); const id = item.querySelector('.id').textContent.slice(1); [...item.querySelectorAll('.seg button')].find((b) => b.textContent.startsWith('Known')).click(); return id; })()`);
+  await page.waitForTimeout(1500);
+  const countFor = () => page.evaluate((n) => { let k = 0; const h = CSS.highlights.get(n); if (h) for (const r of h) if (!r.collapsed) k++; return k; }, tapTarget.name);
+  check(await countFor() === 0, `Known ✓ on #${markedId} removes its highlight`);
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('jgh-harness:settings')).progress);
+  check(stored[markedId] === 'off' && stored['57'] === 'learn', `progress saved: ${JSON.stringify(stored)}`);
+  await page.reload();
+  await page.waitForFunction(() => +document.documentElement.dataset.jghPainted > 0, null, { timeout: 90000 });
+  await page.waitForTimeout(1200);
+  const stillPainted = await page.evaluate(() => {
+    const ids = []; for (const p of document.querySelectorAll('#chapter p')) ids.push(p.textContent); return ids.length; });
+  check(stillPainted > 0, 'page reloaded');
+  const reloadedProgress = await page.evaluate(() => JSON.parse(localStorage.getItem('jgh-harness:settings')).progress);
+  check(reloadedProgress[markedId] === 'off', 'marks survive a reload');
 
   // Browser test page.
   const tp = await browser.newPage();

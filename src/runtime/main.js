@@ -10,7 +10,7 @@ import { loadTokenizer } from './dict.js';
 import { collectBlock, findBlock, looksJapanese, isBlockEl, UI_ATTR } from './textmap.js';
 import { HighlightRenderer, WrapRenderer, PALETTE, paletteCss } from './render.js';
 import { UI, pageIsDark } from './ui.js';
-import { DEFAULT_SETTINGS, computeActive, importGrammarCsv } from './stages.js';
+import { DEFAULT_SETTINGS, computeActive, importGrammarCsv, effectiveStage } from './stages.js';
 
 const PREFIX = 'jgh-';
 const LOOKAHEAD = 12; // sibling blocks prepared ahead of the visible ones (next page in paginated mode)
@@ -69,9 +69,18 @@ const renderer = HighlightRenderer.supported()
 const ui = new UI({
   getSettings: () => settings,
   saveSettings: (patch) => { settings = { ...settings, ...patch }; storeSettings(settings); applySettings(); },
+  // Marking a point in the popup or the list: saved immediately in Violentmonkey storage.
+  setStage: (id, stage) => {
+    settings = { ...settings, progress: { ...(settings.progress || {}), [id]: stage } };
+    storeSettings(settings);
+    applySettings();
+  },
+  stageOf: (id) => effectiveStage(settings, id),
+  listRules: () => Object.entries(rulesFile.rules).map(([id, r]) => ({ id, level: r.level, pattern: r.pattern, meaning: r.meaning, supported: !!r.supported })),
   importCsv: async (text, name) => {
     const { rows, warnings } = importGrammarCsv(text);
-    settings = { ...settings, csvRows: rows, csvInfo: { name, importedAt: Date.now(), count: Object.keys(rows).length } };
+    // A CSV import replaces all stages, including marks made in the script.
+    settings = { ...settings, csvRows: rows, progress: {}, csvInfo: { name, importedAt: Date.now(), count: Object.keys(rows).length } };
     storeSettings(settings);
     applySettings();
     return { count: Object.keys(rows).length, strong: active.strong.length, caught: Object.values(rows).filter((r) => r.stage === 'caught').length, warnings };
@@ -85,7 +94,7 @@ function ruleInfo(id) {
   return {
     pattern: (c && c.pattern) || (r && r.pattern) || '',
     meaning: (c && c.meaning) || (r && r.meaning) || '',
-    stage: c ? c.stage : 'active',
+    stage: effectiveStage(settings, id),
   };
 }
 
@@ -94,7 +103,7 @@ function statusInfo() {
   const dict = { idle: 'dictionary not loaded yet', loading: 'loading dictionary…', downloading: `downloading dictionary… ${downloadPct}%`, ready: 'dictionary ready (offline)', error: 'dictionary error: ' + tokenizerError }[tokenizerState];
   const mode = renderer instanceof HighlightRenderer ? 'CSS highlights' : 'span fallback';
   return {
-    line: `${active.strong.length} strong · ${active.faint.size} caught · ${dict} · ${mode}`,
+    line: `${active.strong.length} learning · ${active.faint.size} faint · ${dict} · ${mode}`,
     unsupported: unsupported.sort((a, b) => a - b),
     strong: active.strong.map((id) => ({ id, color: active.colorOf.get(id), ...ruleInfo(id) })),
   };

@@ -46,6 +46,23 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
 .switch:checked { background: var(--accent); }
 .switch:checked::after { left: 21px; }
 .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex: none; }
+.seg button { font: inherit; font-size: 12.5px; padding: 5px 9px; border: 0; background: var(--btn); color: var(--fg); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: #fff; }
+.seg button:disabled { opacity: .45; cursor: default; }
+.popup .seg { margin-top: 8px; }
+.filters { display: flex; gap: 8px; margin-bottom: 8px; }
+.filters input, .filters select { font: inherit; color: var(--fg); background: var(--btn); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.filters input { flex: 1; }
+.list { border: 1px solid var(--line); border-radius: 8px; max-height: 46vh; overflow: auto; }
+.gp { display: flex; align-items: center; gap: 10px; padding: 7px 10px; }
+.gp + .gp { border-top: 1px solid var(--line); }
+.gp .txt { flex: 1; min-width: 0; }
+.gp .meta { color: var(--muted); font-size: 12px; }
+.gp .p { font-weight: 600; }
+.gp .m { font-size: 12.5px; color: var(--muted); }
+details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 16px; }
 .notice { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2147483646; background: var(--bg); color: var(--fg);
   border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
 `;
@@ -77,9 +94,12 @@ export function pageIsDark(node) {
   return matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+const STAGE_LABEL = { learn: 'learning', faint: 'faint', off: 'known' };
+const STAGE_BUTTONS = [['learn', 'Learn'], ['faint', 'Faint'], ['off', 'Known ✓']];
+
 export class UI {
   constructor(handlers) {
-    this.h = handlers; // { getSettings, saveSettings, importCsv, status }
+    this.h = handlers; // { getSettings, saveSettings, setStage, stageOf, listRules, importCsv, status }
     this.host = document.createElement('div');
     this.host.setAttribute(UI_ATTR, '');
     this.shadow = this.host.attachShadow({ mode: 'open' });
@@ -117,9 +137,10 @@ export class UI {
           el('span', { class: 'dot', style: `background:${color}` }),
           el('span', { class: 'id', text: '#' + it.id }),
           el('span', { class: 'pat', text: it.pattern }),
-          el('span', { class: 'stage', text: it.stage || '' })),
+          el('span', { class: 'stage', text: STAGE_LABEL[it.stage] || '' })),
         it.meaning ? el('div', { class: 'mean', text: it.meaning }) : null,
-        el('div', { class: 'span' }, '「', el('b', { text: it.text }), '」')));
+        el('div', { class: 'span' }, '「', el('b', { text: it.text }), '」'),
+        this.stageButtons(it.id, it.stage, () => this.closePopup())));
     }
     this.root.append(box);
     this.popupEl = box;
@@ -161,6 +182,24 @@ export class UI {
     this.noticeEl.textContent = text;
   }
 
+  // Learn / Faint / Known segmented control. Saves immediately.
+  stageButtons(id, current, after, disabled) {
+    const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Stage for #' + id });
+    for (const [st, label] of STAGE_BUTTONS) {
+      const b = el('button', { text: label, 'aria-pressed': String(st === current) });
+      if (st === current) b.className = 'on';
+      if (disabled) b.disabled = true;
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.h.setStage(id, st);
+        for (const x of seg.children) { x.className = x === b ? 'on' : ''; x.setAttribute('aria-pressed', String(x === b)); }
+        if (after) after(st);
+      });
+      seg.append(b);
+    }
+    return seg;
+  }
+
   // ---------- settings panel ----------
   openPanel() {
     this.mount();
@@ -168,8 +207,68 @@ export class UI {
     if (this.panelEl) this.panelEl.remove();
     this.setTheme(pageIsDark(document.body));
     const s = this.h.getSettings();
-    const st = this.h.status();
 
+    const top = el('div');
+    const renderTop = () => {
+      const st = this.h.status();
+      top.replaceChildren(...[
+        el('div', { class: 'note', text: st.line }),
+        st.unsupported.length ? el('div', { class: 'warn', text: `Marked but not detectable yet: #${st.unsupported.join(', #')}` }) : null,
+        st.strong.length > 20 ? el('div', { class: 'warn', text: `${st.strong.length} points are on Learn; colours repeat after 12. Fewer at a time is easier to read.` }) : null,
+        el('h3', { text: 'Learning now' }),
+        (() => {
+          const legend = el('div', { class: 'legend' });
+          for (const p of st.strong) {
+            legend.append(el('span', { class: 'chip', title: p.meaning || '' },
+              el('span', { class: 'dot', style: `background:${swatch(p.color)}` }), `#${p.id} ${p.pattern}`));
+          }
+          if (!st.strong.length) legend.append(el('span', { class: 'note', text: 'Nothing yet. Set a few points to Learn in the list below. While reading, tap a highlight and press Known ✓ once you have it.' }));
+          return legend;
+        })()].filter(Boolean));
+    };
+    renderTop();
+
+    // Grammar list with search + level filter
+    const rules = this.h.listRules();
+    const search = el('input', { type: 'search', placeholder: 'Search 〜ている, 57, "even if"…', 'aria-label': 'Search grammar' });
+    const level = el('select', { 'aria-label': 'Filter' });
+    for (const [v, t] of [['mine', 'Learn + Faint'], ['N5', 'N5'], ['N4', 'N4'], ['N3', 'N3'], ['N2', 'N2'], ['N1', 'N1'], ['all', 'All']]) level.append(el('option', { value: v, text: t }));
+    level.value = this.lastFilter || (this.h.status().strong.length ? 'mine' : 'N5');
+    const list = el('div', { class: 'list' });
+    const renderList = () => {
+      this.lastFilter = level.value;
+      const q = search.value.trim().toLowerCase().replace(/^#/, '');
+      const rows = [];
+      for (const r of rules) {
+        const stage = this.h.stageOf(r.id);
+        if (q) {
+          const hay = `${r.id} ${r.pattern} ${r.meaning}`.toLowerCase();
+          if (!(r.id === q || hay.includes(q))) continue;
+        } else if (level.value === 'mine') {
+          if (stage === 'off') continue;
+        } else if (level.value !== 'all' && r.level !== level.value) continue;
+        rows.push(el('div', { class: 'gp' },
+          el('div', { class: 'txt' },
+            el('div', {}, el('span', { class: 'meta', text: `#${r.id} · ${r.level} ` }), el('span', { class: 'p', text: r.pattern })),
+            el('div', { class: 'm', text: r.supported ? r.meaning : r.meaning + ' (not detectable yet)' })),
+          this.stageButtons(r.id, stage, () => { renderTop(); if (level.value === 'mine' && !q) renderList(); }, !r.supported)));
+        if (rows.length >= 450) break;
+      }
+      if (!rows.length) rows.push(el('div', { class: 'gp' }, el('div', { class: 'note', text: level.value === 'mine' && !q ? 'Nothing on Learn or Faint yet. Pick a level above.' : 'No matches.' })));
+      list.replaceChildren(...rows);
+    };
+    search.addEventListener('input', renderList);
+    level.addEventListener('change', renderList);
+    renderList();
+
+    const toggle = (key, label, note) => {
+      const input = el('input', { type: 'checkbox', class: 'switch', role: 'switch' });
+      input.checked = !!s[key];
+      input.addEventListener('change', () => { this.h.saveSettings({ [key]: input.checked }); this.updateFab(); renderTop(); });
+      return el('div', { class: 'row' }, el('label', {}, label, note ? el('div', { class: 'note', text: note }) : null), input);
+    };
+
+    // Optional: bulk-set stages from a tracker CSV.
     const fileInput = el('input', { type: 'file', accept: '.csv,text/csv', style: 'display:none' });
     const importMsg = el('div', { class: 'note' });
     fileInput.addEventListener('change', async () => {
@@ -178,56 +277,34 @@ export class UI {
       try {
         const res = await this.h.importCsv(await f.text(), f.name);
         importMsg.className = 'note';
-        importMsg.textContent = `Imported ${res.count} rows: ${res.strong} strong, ${res.caught} caught.` + (res.warnings.length ? ` ${res.warnings.length} warning(s): ${res.warnings.slice(0, 3).join(' ')}` : '');
-        this.openPanel();
+        importMsg.textContent = `Imported ${res.count} rows: ${res.strong} Learn, ${res.caught} Faint.` + (res.warnings.length ? ` ${res.warnings.length} warning(s): ${res.warnings.slice(0, 3).join(' ')}` : '');
+        renderTop(); renderList();
       } catch (e) {
         importMsg.className = 'warn';
         importMsg.textContent = 'Import failed: ' + e.message;
       }
     });
 
-    const toggle = (key, label, note) => {
-      const input = el('input', { type: 'checkbox', class: 'switch', role: 'switch' });
-      input.checked = !!s[key];
-      input.addEventListener('change', () => { this.h.saveSettings({ [key]: input.checked }); this.updateFab(); });
-      return el('div', { class: 'row' }, el('label', {}, label, note ? el('div', { class: 'note', text: note }) : null), input);
-    };
-
-    const ids = el('textarea', { placeholder: 'e.g. 57, 63, 120-125', 'aria-label': 'Active grammar IDs' });
-    ids.value = s.manualIds || '';
-
-    const legend = el('div', { class: 'legend' });
-    for (const p of st.strong) {
-      legend.append(el('span', { class: 'chip', title: p.meaning || '' },
-        el('span', { class: 'dot', style: `background:${swatch(p.color)}` }), `#${p.id} ${p.pattern}`));
-    }
-    if (!st.strong.length) legend.append(el('span', { class: 'note', text: 'No strong points yet: import your CSV or type IDs below.' }));
-
-    const info = s.csvInfo
-      ? `Last import: ${s.csvInfo.name} (${s.csvInfo.count} rows, ${new Date(s.csvInfo.importedAt).toLocaleString()})`
-      : 'No CSV imported yet.';
-
     this.panelEl = el('div', { class: 'overlay', onclick: (e) => { if (e.target === this.panelEl) this.closePanel(); } },
       el('div', { class: 'panel', role: 'dialog', 'aria-label': 'Grammar highlighter settings' },
         el('h2', { text: 'Grammar highlighter' }),
-        el('div', { class: 'note', text: st.line }),
-        st.unsupported.length ? el('div', { class: 'warn', text: `Active but not detectable yet: #${st.unsupported.join(', #')}` }) : null,
-        st.strong.length > 20 ? el('div', { class: 'warn', text: `${st.strong.length} strong points are active; colours repeat after 12. Consider fewer at a time.` }) : null,
-        el('h3', { text: 'Active now' }), legend,
-        el('h3', { text: 'Stages from CSV' }),
-        el('div', { class: 'row' }, el('div', { class: 'note', text: info }),
-          el('button', { class: 'btn primary', text: 'Import CSV', onclick: () => fileInput.click() })),
-        fileInput, importMsg,
-        el('div', { class: 'note', text: 'Re-importing replaces all stages. Confirmed/Heard → strong highlight, Caught → faint underline.' }),
-        el('h3', { text: 'Extra active IDs' }), ids,
-        el('div', { class: 'note', text: 'Comma-separated # values (ranges like 120-125 work). These always get a strong highlight.' }),
+        top,
+        el('h3', { text: 'Grammar list' }),
+        el('div', { class: 'filters' }, search, level),
+        list,
+        el('div', { class: 'note', text: 'Learn = colour highlight · Faint = light underline · Known ✓ = no highlight. Saved automatically.' }),
         el('h3', { text: 'Display' }),
         toggle('enabled', 'Highlighting on'),
-        toggle('caughtUnderline', 'Faint underline for Caught points'),
-        toggle('showButton', 'Show floating 文 button', 'The settings stay reachable from the Violentmonkey menu.'),
+        toggle('caughtUnderline', 'Show Faint points', 'Turn off to hide the light underlines.'),
+        toggle('showButton', 'Show floating 文 button', 'Settings stay reachable from the Violentmonkey menu.'),
+        el('details', {},
+          el('summary', { text: 'Optional: import stages from a tracker CSV' }),
+          el('div', { class: 'note', text: 'Not needed for normal use. A CSV with "#" and "Stage" columns sets many points at once (Confirmed/Heard → Learn, Caught → Faint) and replaces your current marks.' }),
+          el('div', { class: 'row' }, el('div', { class: 'note', text: s.csvInfo ? `Last import: ${s.csvInfo.name} (${s.csvInfo.count} rows)` : '' }),
+            el('button', { class: 'btn', text: 'Import CSV…', onclick: () => fileInput.click() })),
+          fileInput, importMsg),
         el('div', { class: 'actions' },
-          el('button', { class: 'btn', text: 'Close', onclick: () => this.closePanel() }),
-          el('button', { class: 'btn primary', text: 'Save IDs', onclick: () => { this.h.saveSettings({ manualIds: ids.value }); this.openPanel(); } }))));
+          el('button', { class: 'btn primary', text: 'Done', onclick: () => this.closePanel() }))));
     this.root.append(this.panelEl);
   }
 

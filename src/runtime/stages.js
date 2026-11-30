@@ -81,17 +81,33 @@ export function parseIdList(text) {
   return ids;
 }
 
+// In-script progress values (what the popup / grammar list buttons set).
+export const LEARN = 'learn';   // strong colour
+export const FAINT = 'faint';   // faint underline
+export const OFF = 'off';       // known / not studying: no highlight
+
+// Effective stage of one grammar point: a choice made in the script wins; otherwise the
+// optional CSV stage (Confirmed/Heard → learn, Caught → faint); otherwise off.
+export function effectiveStage(settings, id) {
+  const p = (settings.progress || {})[id];
+  if (p) return p;
+  const row = (settings.csvRows || {})[id];
+  if (!row) return OFF;
+  if (row.stage === 'confirmed' || row.stage === 'heard') return LEARN;
+  if (row.stage === 'caught') return FAINT;
+  return OFF;
+}
+
 // Which rules to highlight and how. Returns { strong: [ids sorted], faint: Set, colorOf: Map }
 export function computeActive(settings, paletteSize) {
   const strong = new Set();
   const faint = new Set();
-  for (const [id, row] of Object.entries(settings.csvRows || {})) {
-    if (row.stage === 'confirmed' || row.stage === 'heard') strong.add(id);
-    else if (row.stage === 'caught') faint.add(id);
+  const ids = new Set([...Object.keys(settings.csvRows || {}), ...Object.keys(settings.progress || {})]);
+  for (const id of ids) {
+    const st = effectiveStage(settings, id);
+    if (st === LEARN) strong.add(id);
+    else if (st === FAINT && settings.caughtUnderline) faint.add(id);
   }
-  for (const id of parseIdList(settings.manualIds)) strong.add(id);
-  for (const id of strong) faint.delete(id);
-  if (!settings.caughtUnderline) faint.clear();
   const sorted = [...strong].sort((a, b) => a - b);
   const colorOf = new Map(sorted.map((id, i) => [id, i % paletteSize]));
   return { strong: sorted, faint, colorOf };
@@ -101,7 +117,7 @@ export const DEFAULT_SETTINGS = {
   enabled: true,
   caughtUnderline: true,
   showButton: true,
-  manualIds: '',
-  csvRows: {},
+  progress: {}, // { "29": "learn" | "faint" | "off" } — set by tapping in the script
+  csvRows: {}, // optional CSV import
   csvInfo: null, // { name, importedAt, count }
 };

@@ -6,17 +6,14 @@ read, so you learn to spot them in real text. It works in [ttsu reader](https://
 
 - **Reading only.** There's no audio and no LLM. The only network use is a one-time dictionary download.
 - **Morphological matching.** Rules match [kuromoji.js](https://github.com/takuyaa/kuromoji.js) tokens (surface, base form, part of speech, conjugation), not raw text. That means 〜ている also catches 食べてる / 待っていた / 読んでいます, and 〜てしまう catches 〜ちゃう / 〜じまった.
-- **Driven by your CSV.** Confirmed/Heard points get a strong colour, Caught points a faint underline, everything else nothing.
+- **Progress saved in the script.** Pick what you're studying from the built-in list of 410
+  grammar points. While reading, tap a highlight and mark it **Learn**, **Faint** or **Known ✓**.
+  Known points stop highlighting. Everything is saved automatically in Violentmonkey; there's
+  nothing to import.
 
-| Vertical (ttsu-style), light | Dark theme | Settings |
+| Tap a highlight | Dark theme | Grammar list |
 |---|---|---|
 | ![](docs/popup-light.png) | ![](docs/popup-dark.png) | ![](docs/panel.png) |
-
-> **About the `#` numbering:** grammar.csv was not available when this was built, so
-> `src/grammar-rules.json` currently uses a **provisional** N5→N1 numbering (#1–70 N5,
-> #71–145 N4, #146–212 N3, #213–310 N2, #311–410 N1). Before relying on the IDs, run the remap
-> tool once with your real export (see [Using your own numbering](#using-your-own-numbering)).
-> It re-keys every rule and its tests to your `#` values by matching the Pattern column.
 
 ---
 
@@ -24,9 +21,10 @@ read, so you learn to spot them in real text. It works in [ttsu reader](https://
 
 1. Install **Firefox for Android** (version 140 or newer, for the CSS Custom Highlight API).
 2. In Firefox, open *Menu → Add-ons → Find more add-ons* and install **Violentmonkey**.
-3. Put `dist/grammar-highlighter.user.js` somewhere the tablet can open by URL: a GitHub repo
-   (use the **Raw** link), a GitHub Gist, or any web host. Open that URL in Firefox and
-   Violentmonkey shows its install page. Tap **Install**.
+3. In Firefox on the tablet, open
+   **https://raw.githubusercontent.com/jperkinsollila/japanese-grammar-highlighter/main/dist/grammar-highlighter.user.js**.
+   Violentmonkey shows its install page. Tap **Install**. Violentmonkey also uses this link to
+   check for updates.
    - Alternative without hosting: open *Violentmonkey → Dashboard → + → New*, paste the whole
      file, and save.
 4. Open a book in ttsu. On the first page with Japanese text you'll see
@@ -49,7 +47,7 @@ read, so you learn to spot them in real text. It works in [ttsu reader](https://
 
 - **Settings:** tap the small **文** button (bottom-left), or use *Violentmonkey menu → Grammar
   highlighter settings*. The button can be hidden in settings; the menu entry always stays.
-- **Tap a highlight** to open a popup with the `#`, Pattern, Meaning, your Stage and the matched span.
+- **Tap a highlight** to open a popup with the `#`, Pattern, Meaning, the matched span and Learn / Faint / Known ✓ buttons.
   Tap anywhere else to close it. That closing tap is swallowed, so it never turns a page by accident.
 - **Taps on anything else go straight to the page.** That includes ttsu's tap-to-turn edge zones,
   swipes, keyboard, and tap-to-reveal furigana. Only taps that land on a highlighted span are
@@ -62,38 +60,39 @@ read, so you learn to spot them in real text. It works in [ttsu reader](https://
   different points can nest, e.g. 食べてしまっていた shows both 〜てしまう and 〜ている. Generic
   points such as particles, the て-form and ます only show where no longer active point covers them.
 
-### Stages → highlight
+### Getting started
 
-| Stage in CSV | Highlight |
+1. Tap **文** → the **Grammar list** opens on N5 (or on your current points).
+2. Search (`〜ている`, `57`, `even if`) or pick a level, and set a few points to **Learn**.
+   Around 5–20 at a time works best; colours repeat after 12.
+3. Read. Tap any highlight to see what it is, and change its stage right there:
+
+| Button | Highlight |
 |---|---|
-| Confirmed, Heard | strong colour (your active points; aim for ≤ ~20) |
-| Caught | faint dotted underline (can be turned off) |
-| Automatic, Cold, Unknown, blank | none |
-| IDs typed in *Extra active IDs* (e.g. `57, 63, 120-125`) | strong colour |
+| **Learn** | colour background + underline (each point has its own colour) |
+| **Faint** | light dotted underline: you mostly have it, but want to keep noticing it |
+| **Known ✓** | none: the point stops showing |
+
+Your marks are stored by Violentmonkey (`GM_setValue`). They survive reloads and browser
+restarts and apply on every site the script runs on. They're lost only if you uninstall the
+script or Violentmonkey.
+
+### Optional: bulk-set stages from a CSV
+
+If you keep a study tracker, the settings panel has a collapsed **Optional: import stages
+from a tracker CSV** section. It needs a header row with **`#`** and **`Stage`**:
+Confirmed/Heard → Learn, Caught → Faint, anything else → off. Importing replaces all current
+marks. You never need this for normal use.
+
+The built-in list uses its own `#` numbers (#1–70 N5, #71–145 N4, #146–212 N3, #213–310 N2,
+#311–410 N1). If your tracker numbers things differently and you want to use the CSV import,
+re-key the rules to your numbering first (next section).
 
 ---
 
-## Getting your stages in (CSV)
+## Using your own numbering (only for CSV import)
 
-The script needs one file: your tracker's CSV export, with a header row containing at least
-**`#`** and **`Stage`**. Other columns (`Level`, `Pattern`, `Meaning`, `Sort`, `Confirmed on`,
-`Catches`, `Notes`) are optional and may be in any order. Pattern and Meaning, if present, are
-shown in the popup in place of the built-in text.
-
-1. In your study tracker, use its CSV export ("Download as CSV" / "Export → CSV"). Save it to the
-   tablet (the Downloads folder is fine).
-2. In the reader, open settings (**文** button) → **Import CSV** → pick the file.
-3. The panel reports how many rows were imported and how many are strong or caught. Re-importing
-   **replaces all stages**; nothing is merged or synced.
-
-Settings are stored with `GM_setValue` inside Violentmonkey, so they're shared by every site the
-script runs on.
-
----
-
-## Using your own numbering
-
-Run this once with your real `grammar.csv` (on a computer with Node 18+):
+Run this once with your tracker's CSV (on a computer with Node 18+):
 
 ```bash
 npm install
@@ -151,7 +150,7 @@ With `--write`:
    (re-open the hosted URL, or paste the new file).
 
 If you can't (or don't want to) write a matcher yet, add `"supported": false` and the ID still
-exists. It shows up as "active but not detectable yet" in the settings panel.
+exists. It shows up as "not detectable yet" in the grammar list.
 
 Helpers while writing rules:
 

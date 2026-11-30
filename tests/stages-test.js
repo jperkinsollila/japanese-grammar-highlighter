@@ -1,6 +1,6 @@
 // Unit tests for CSV import and stage mapping (no kuromoji needed).
 import { readFileSync } from 'node:fs';
-import { importGrammarCsv, computeActive, parseIdList, parseCsv } from '../src/runtime/stages.js';
+import { importGrammarCsv, computeActive, parseIdList, parseCsv, effectiveStage } from '../src/runtime/stages.js';
 
 export function runStageTests() {
   const fails = [];
@@ -13,15 +13,22 @@ export function runStageTests() {
   eq(rows['124'].stage, '', 'blank stage');
   eq(rows['81'].pattern, '〜てしまう / 〜ちゃう', 'pattern kept');
   eq(warnings.length, 0, 'no warnings');
-  const settings = { csvRows: rows, manualIds: '63, 120-121', caughtUnderline: true };
-  const a = computeActive(settings, 12);
-  eq(a.strong, ['29', '57', '63', '120', '121', '411'], 'strong = confirmed + heard + manual');
+  // CSV only
+  const a = computeActive({ csvRows: rows, caughtUnderline: true }, 12);
+  eq(a.strong, ['29', '57', '411'], 'strong = confirmed + heard');
   eq([...a.faint].sort(), ['81', '92'], 'faint = caught');
   eq(a.colorOf.get('29'), 0, 'first colour');
-  eq(a.colorOf.get('411'), 5, 'colour order by #');
-  eq([...computeActive({ ...settings, caughtUnderline: false }, 12).faint], [], 'caught toggle off');
-  // manual ID overrides a Caught stage
-  eq([...computeActive({ csvRows: rows, manualIds: '81', caughtUnderline: true }, 12).faint], ['92'], 'manual beats caught');
+  eq(a.colorOf.get('411'), 2, 'colour order by #');
+  eq([...computeActive({ csvRows: rows, caughtUnderline: false }, 12).faint], [], 'caught toggle off');
+  // in-script progress, no CSV at all
+  const p = computeActive({ progress: { '29': 'learn', '81': 'faint', '120': 'off' }, caughtUnderline: true }, 12);
+  eq(p.strong, ['29'], 'progress learn → strong');
+  eq([...p.faint], ['81'], 'progress faint → faint');
+  // progress overrides CSV: marking a Confirmed point "off" (known) stops highlighting it
+  const o = computeActive({ csvRows: rows, progress: { '29': 'off', '1': 'learn' }, caughtUnderline: true }, 12);
+  eq(o.strong, ['1', '57', '411'], 'progress overrides csv');
+  eq(effectiveStage({ csvRows: rows }, '92'), 'faint', 'effective stage from csv');
+  eq(effectiveStage({}, '5'), 'off', 'default off');
   eq([...parseIdList('#57、63 , 70-72;x')], ['57', '63', '70', '71', '72'], 'id list parsing');
   eq(parseCsv('a,"b ""q""",c\r\n1,2,3\n').length, 2, 'csv quotes + CRLF');
   let threw = false;

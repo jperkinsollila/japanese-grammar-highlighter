@@ -23,7 +23,7 @@
 // @noframes
 // ==/UserScript==
 
-// Built 2026-11-29 from src/ (see README.md). Rules: 410 entries.
+// Built 2026-11-30 from src/ (see README.md). Rules: 410 entries.
 // Bundles kuromoji.js (Apache-2.0, https://github.com/takuyaa/kuromoji.js).
 (() => {
   var __create = Object.create;
@@ -9472,6 +9472,23 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
 .switch:checked { background: var(--accent); }
 .switch:checked::after { left: 21px; }
 .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex: none; }
+.seg button { font: inherit; font-size: 12.5px; padding: 5px 9px; border: 0; background: var(--btn); color: var(--fg); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: #fff; }
+.seg button:disabled { opacity: .45; cursor: default; }
+.popup .seg { margin-top: 8px; }
+.filters { display: flex; gap: 8px; margin-bottom: 8px; }
+.filters input, .filters select { font: inherit; color: var(--fg); background: var(--btn); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.filters input { flex: 1; }
+.list { border: 1px solid var(--line); border-radius: 8px; max-height: 46vh; overflow: auto; }
+.gp { display: flex; align-items: center; gap: 10px; padding: 7px 10px; }
+.gp + .gp { border-top: 1px solid var(--line); }
+.gp .txt { flex: 1; min-width: 0; }
+.gp .meta { color: var(--muted); font-size: 12px; }
+.gp .p { font-weight: 600; }
+.gp .m { font-size: 12.5px; color: var(--muted); }
+details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 16px; }
 .notice { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2147483646; background: var(--bg); color: var(--fg);
   border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
 `;
@@ -9499,6 +9516,8 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
     }
     return matchMedia("(prefers-color-scheme: dark)").matches;
   }
+  var STAGE_LABEL = { learn: "learning", faint: "faint", off: "known" };
+  var STAGE_BUTTONS = [["learn", "Learn"], ["faint", "Faint"], ["off", "Known ✓"]];
   var UI = class {
     constructor(handlers) {
       this.h = handlers;
@@ -9539,10 +9558,11 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
             el("span", { class: "dot", style: `background:${color}` }),
             el("span", { class: "id", text: "#" + it.id }),
             el("span", { class: "pat", text: it.pattern }),
-            el("span", { class: "stage", text: it.stage || "" })
+            el("span", { class: "stage", text: STAGE_LABEL[it.stage] || "" })
           ),
           it.meaning ? el("div", { class: "mean", text: it.meaning }) : null,
-          el("div", { class: "span" }, "「", el("b", { text: it.text }), "」")
+          el("div", { class: "span" }, "「", el("b", { text: it.text }), "」"),
+          this.stageButtons(it.id, it.stage, () => this.closePopup())
         ));
       }
       this.root.append(box);
@@ -9608,6 +9628,26 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
       }
       this.noticeEl.textContent = text;
     }
+    // Learn / Faint / Known segmented control. Saves immediately.
+    stageButtons(id, current, after, disabled) {
+      const seg = el("div", { class: "seg", role: "group", "aria-label": "Stage for #" + id });
+      for (const [st, label] of STAGE_BUTTONS) {
+        const b = el("button", { text: label, "aria-pressed": String(st === current) });
+        if (st === current) b.className = "on";
+        if (disabled) b.disabled = true;
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          this.h.setStage(id, st);
+          for (const x of seg.children) {
+            x.className = x === b ? "on" : "";
+            x.setAttribute("aria-pressed", String(x === b));
+          }
+          if (after) after(st);
+        });
+        seg.append(b);
+      }
+      return seg;
+    }
     // ---------- settings panel ----------
     openPanel() {
       this.mount();
@@ -9615,7 +9655,80 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
       if (this.panelEl) this.panelEl.remove();
       this.setTheme(pageIsDark(document.body));
       const s = this.h.getSettings();
-      const st = this.h.status();
+      const top = el("div");
+      const renderTop = () => {
+        const st = this.h.status();
+        top.replaceChildren(...[
+          el("div", { class: "note", text: st.line }),
+          st.unsupported.length ? el("div", { class: "warn", text: `Marked but not detectable yet: #${st.unsupported.join(", #")}` }) : null,
+          st.strong.length > 20 ? el("div", { class: "warn", text: `${st.strong.length} points are on Learn; colours repeat after 12. Fewer at a time is easier to read.` }) : null,
+          el("h3", { text: "Learning now" }),
+          (() => {
+            const legend = el("div", { class: "legend" });
+            for (const p of st.strong) {
+              legend.append(el(
+                "span",
+                { class: "chip", title: p.meaning || "" },
+                el("span", { class: "dot", style: `background:${swatch(p.color)}` }),
+                `#${p.id} ${p.pattern}`
+              ));
+            }
+            if (!st.strong.length) legend.append(el("span", { class: "note", text: "Nothing yet. Set a few points to Learn in the list below. While reading, tap a highlight and press Known ✓ once you have it." }));
+            return legend;
+          })()
+        ].filter(Boolean));
+      };
+      renderTop();
+      const rules = this.h.listRules();
+      const search = el("input", { type: "search", placeholder: 'Search 〜ている, 57, "even if"…', "aria-label": "Search grammar" });
+      const level = el("select", { "aria-label": "Filter" });
+      for (const [v, t] of [["mine", "Learn + Faint"], ["N5", "N5"], ["N4", "N4"], ["N3", "N3"], ["N2", "N2"], ["N1", "N1"], ["all", "All"]]) level.append(el("option", { value: v, text: t }));
+      level.value = this.lastFilter || (this.h.status().strong.length ? "mine" : "N5");
+      const list = el("div", { class: "list" });
+      const renderList = () => {
+        this.lastFilter = level.value;
+        const q = search.value.trim().toLowerCase().replace(/^#/, "");
+        const rows = [];
+        for (const r of rules) {
+          const stage = this.h.stageOf(r.id);
+          if (q) {
+            const hay = `${r.id} ${r.pattern} ${r.meaning}`.toLowerCase();
+            if (!(r.id === q || hay.includes(q))) continue;
+          } else if (level.value === "mine") {
+            if (stage === "off") continue;
+          } else if (level.value !== "all" && r.level !== level.value) continue;
+          rows.push(el(
+            "div",
+            { class: "gp" },
+            el(
+              "div",
+              { class: "txt" },
+              el("div", {}, el("span", { class: "meta", text: `#${r.id} · ${r.level} ` }), el("span", { class: "p", text: r.pattern })),
+              el("div", { class: "m", text: r.supported ? r.meaning : r.meaning + " (not detectable yet)" })
+            ),
+            this.stageButtons(r.id, stage, () => {
+              renderTop();
+              if (level.value === "mine" && !q) renderList();
+            }, !r.supported)
+          ));
+          if (rows.length >= 450) break;
+        }
+        if (!rows.length) rows.push(el("div", { class: "gp" }, el("div", { class: "note", text: level.value === "mine" && !q ? "Nothing on Learn or Faint yet. Pick a level above." : "No matches." })));
+        list.replaceChildren(...rows);
+      };
+      search.addEventListener("input", renderList);
+      level.addEventListener("change", renderList);
+      renderList();
+      const toggle = (key, label, note) => {
+        const input = el("input", { type: "checkbox", class: "switch", role: "switch" });
+        input.checked = !!s[key];
+        input.addEventListener("change", () => {
+          this.h.saveSettings({ [key]: input.checked });
+          this.updateFab();
+          renderTop();
+        });
+        return el("div", { class: "row" }, el("label", {}, label, note ? el("div", { class: "note", text: note }) : null), input);
+      };
       const fileInput = el("input", { type: "file", accept: ".csv,text/csv", style: "display:none" });
       const importMsg = el("div", { class: "note" });
       fileInput.addEventListener("change", async () => {
@@ -9624,35 +9737,14 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
         try {
           const res = await this.h.importCsv(await f.text(), f.name);
           importMsg.className = "note";
-          importMsg.textContent = `Imported ${res.count} rows: ${res.strong} strong, ${res.caught} caught.` + (res.warnings.length ? ` ${res.warnings.length} warning(s): ${res.warnings.slice(0, 3).join(" ")}` : "");
-          this.openPanel();
+          importMsg.textContent = `Imported ${res.count} rows: ${res.strong} Learn, ${res.caught} Faint.` + (res.warnings.length ? ` ${res.warnings.length} warning(s): ${res.warnings.slice(0, 3).join(" ")}` : "");
+          renderTop();
+          renderList();
         } catch (e) {
           importMsg.className = "warn";
           importMsg.textContent = "Import failed: " + e.message;
         }
       });
-      const toggle = (key, label, note) => {
-        const input = el("input", { type: "checkbox", class: "switch", role: "switch" });
-        input.checked = !!s[key];
-        input.addEventListener("change", () => {
-          this.h.saveSettings({ [key]: input.checked });
-          this.updateFab();
-        });
-        return el("div", { class: "row" }, el("label", {}, label, note ? el("div", { class: "note", text: note }) : null), input);
-      };
-      const ids = el("textarea", { placeholder: "e.g. 57, 63, 120-125", "aria-label": "Active grammar IDs" });
-      ids.value = s.manualIds || "";
-      const legend = el("div", { class: "legend" });
-      for (const p of st.strong) {
-        legend.append(el(
-          "span",
-          { class: "chip", title: p.meaning || "" },
-          el("span", { class: "dot", style: `background:${swatch(p.color)}` }),
-          `#${p.id} ${p.pattern}`
-        ));
-      }
-      if (!st.strong.length) legend.append(el("span", { class: "note", text: "No strong points yet: import your CSV or type IDs below." }));
-      const info = s.csvInfo ? `Last import: ${s.csvInfo.name} (${s.csvInfo.count} rows, ${new Date(s.csvInfo.importedAt).toLocaleString()})` : "No CSV imported yet.";
       this.panelEl = el(
         "div",
         { class: "overlay", onclick: (e) => {
@@ -9662,36 +9754,33 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
           "div",
           { class: "panel", role: "dialog", "aria-label": "Grammar highlighter settings" },
           el("h2", { text: "Grammar highlighter" }),
-          el("div", { class: "note", text: st.line }),
-          st.unsupported.length ? el("div", { class: "warn", text: `Active but not detectable yet: #${st.unsupported.join(", #")}` }) : null,
-          st.strong.length > 20 ? el("div", { class: "warn", text: `${st.strong.length} strong points are active; colours repeat after 12. Consider fewer at a time.` }) : null,
-          el("h3", { text: "Active now" }),
-          legend,
-          el("h3", { text: "Stages from CSV" }),
-          el(
-            "div",
-            { class: "row" },
-            el("div", { class: "note", text: info }),
-            el("button", { class: "btn primary", text: "Import CSV", onclick: () => fileInput.click() })
-          ),
-          fileInput,
-          importMsg,
-          el("div", { class: "note", text: "Re-importing replaces all stages. Confirmed/Heard → strong highlight, Caught → faint underline." }),
-          el("h3", { text: "Extra active IDs" }),
-          ids,
-          el("div", { class: "note", text: "Comma-separated # values (ranges like 120-125 work). These always get a strong highlight." }),
+          top,
+          el("h3", { text: "Grammar list" }),
+          el("div", { class: "filters" }, search, level),
+          list,
+          el("div", { class: "note", text: "Learn = colour highlight · Faint = light underline · Known ✓ = no highlight. Saved automatically." }),
           el("h3", { text: "Display" }),
           toggle("enabled", "Highlighting on"),
-          toggle("caughtUnderline", "Faint underline for Caught points"),
-          toggle("showButton", "Show floating 文 button", "The settings stay reachable from the Violentmonkey menu."),
+          toggle("caughtUnderline", "Show Faint points", "Turn off to hide the light underlines."),
+          toggle("showButton", "Show floating 文 button", "Settings stay reachable from the Violentmonkey menu."),
+          el(
+            "details",
+            {},
+            el("summary", { text: "Optional: import stages from a tracker CSV" }),
+            el("div", { class: "note", text: 'Not needed for normal use. A CSV with "#" and "Stage" columns sets many points at once (Confirmed/Heard → Learn, Caught → Faint) and replaces your current marks.' }),
+            el(
+              "div",
+              { class: "row" },
+              el("div", { class: "note", text: s.csvInfo ? `Last import: ${s.csvInfo.name} (${s.csvInfo.count} rows)` : "" }),
+              el("button", { class: "btn", text: "Import CSV…", onclick: () => fileInput.click() })
+            ),
+            fileInput,
+            importMsg
+          ),
           el(
             "div",
             { class: "actions" },
-            el("button", { class: "btn", text: "Close", onclick: () => this.closePanel() }),
-            el("button", { class: "btn primary", text: "Save IDs", onclick: () => {
-              this.h.saveSettings({ manualIds: ids.value });
-              this.openPanel();
-            } })
+            el("button", { class: "btn primary", text: "Done", onclick: () => this.closePanel() })
           )
         )
       );
@@ -9783,27 +9872,27 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
     }
     return { rows, warnings };
   }
-  function parseIdList(text) {
-    const ids = /* @__PURE__ */ new Set();
-    for (const part of String(text || "").split(/[\s,、，;]+/)) {
-      const m = /^#?(\d+)(?:-(\d+))?$/.exec(part.trim());
-      if (!m) continue;
-      const a = parseInt(m[1], 10);
-      const b = m[2] ? parseInt(m[2], 10) : a;
-      for (let i = Math.min(a, b); i <= Math.max(a, b) && i - a < 500; i++) ids.add(String(i));
-    }
-    return ids;
+  var LEARN = "learn";
+  var FAINT = "faint";
+  var OFF = "off";
+  function effectiveStage(settings2, id) {
+    const p = (settings2.progress || {})[id];
+    if (p) return p;
+    const row = (settings2.csvRows || {})[id];
+    if (!row) return OFF;
+    if (row.stage === "confirmed" || row.stage === "heard") return LEARN;
+    if (row.stage === "caught") return FAINT;
+    return OFF;
   }
   function computeActive(settings2, paletteSize) {
     const strong = /* @__PURE__ */ new Set();
     const faint = /* @__PURE__ */ new Set();
-    for (const [id, row] of Object.entries(settings2.csvRows || {})) {
-      if (row.stage === "confirmed" || row.stage === "heard") strong.add(id);
-      else if (row.stage === "caught") faint.add(id);
+    const ids = /* @__PURE__ */ new Set([...Object.keys(settings2.csvRows || {}), ...Object.keys(settings2.progress || {})]);
+    for (const id of ids) {
+      const st = effectiveStage(settings2, id);
+      if (st === LEARN) strong.add(id);
+      else if (st === FAINT && settings2.caughtUnderline) faint.add(id);
     }
-    for (const id of parseIdList(settings2.manualIds)) strong.add(id);
-    for (const id of strong) faint.delete(id);
-    if (!settings2.caughtUnderline) faint.clear();
     const sorted = [...strong].sort((a, b) => a - b);
     const colorOf = new Map(sorted.map((id, i) => [id, i % paletteSize]));
     return { strong: sorted, faint, colorOf };
@@ -9812,8 +9901,10 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
     enabled: true,
     caughtUnderline: true,
     showButton: true,
-    manualIds: "",
+    progress: {},
+    // { "29": "learn" | "faint" | "off" } — set by tapping in the script
     csvRows: {},
+    // optional CSV import
     csvInfo: null
     // { name, importedAt, count }
   };
@@ -9896,9 +9987,17 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
       storeSettings(settings);
       applySettings();
     },
+    // Marking a point in the popup or the list: saved immediately in Violentmonkey storage.
+    setStage: (id, stage) => {
+      settings = { ...settings, progress: { ...settings.progress || {}, [id]: stage } };
+      storeSettings(settings);
+      applySettings();
+    },
+    stageOf: (id) => effectiveStage(settings, id),
+    listRules: () => Object.entries(grammar_rules_default.rules).map(([id, r]) => ({ id, level: r.level, pattern: r.pattern, meaning: r.meaning, supported: !!r.supported })),
     importCsv: async (text, name) => {
       const { rows, warnings } = importGrammarCsv(text);
-      settings = { ...settings, csvRows: rows, csvInfo: { name, importedAt: Date.now(), count: Object.keys(rows).length } };
+      settings = { ...settings, csvRows: rows, progress: {}, csvInfo: { name, importedAt: Date.now(), count: Object.keys(rows).length } };
       storeSettings(settings);
       applySettings();
       return { count: Object.keys(rows).length, strong: active.strong.length, caught: Object.values(rows).filter((r) => r.stage === "caught").length, warnings };
@@ -9911,7 +10010,7 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
     return {
       pattern: c && c.pattern || r && r.pattern || "",
       meaning: c && c.meaning || r && r.meaning || "",
-      stage: c ? c.stage : "active"
+      stage: effectiveStage(settings, id)
     };
   }
   function statusInfo() {
@@ -9919,7 +10018,7 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
     const dict = { idle: "dictionary not loaded yet", loading: "loading dictionary…", downloading: `downloading dictionary… ${downloadPct}%`, ready: "dictionary ready (offline)", error: "dictionary error: " + tokenizerError }[tokenizerState];
     const mode = renderer instanceof HighlightRenderer ? "CSS highlights" : "span fallback";
     return {
-      line: `${active.strong.length} strong · ${active.faint.size} caught · ${dict} · ${mode}`,
+      line: `${active.strong.length} learning · ${active.faint.size} faint · ${dict} · ${mode}`,
       unsupported: unsupported.sort((a, b) => a - b),
       strong: active.strong.map((id) => ({ id, color: active.colorOf.get(id), ...ruleInfo(id) }))
     };
