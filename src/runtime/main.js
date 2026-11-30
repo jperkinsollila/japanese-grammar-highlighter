@@ -159,6 +159,16 @@ function considerText(n) {
   if (!block || observed.has(block)) return;
   observed.add(block);
   io.observe(block);
+  maybeHint();
+}
+
+// First Japanese text on a page while nothing is selected: say how to start, once per page.
+let hinted = false;
+function maybeHint() {
+  if (hinted || !settings.enabled || active.strong.length || active.faint.size) return;
+  hinted = true;
+  ui.notice('Grammar highlighter: nothing selected yet. Tap 文 (bottom-left) and set some grammar to Learn.');
+  setTimeout(() => ui.notice(null), 9000);
 }
 
 const io = new IntersectionObserver((entries) => {

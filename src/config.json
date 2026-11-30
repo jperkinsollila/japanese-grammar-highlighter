@@ -4,6 +4,8 @@
   "description": "Highlights the Japanese grammar points you are studying while you read (ttsu reader and Japanese web pages).",
   "matches": [
     "https://reader.ttsu.app/*",
+    "https://*.jgrpg-sakura.com/*",
+    "https://jgrpg-sakura.com/*",
     "https://ncode.syosetu.com/*",
     "https://novel18.syosetu.com/*",
     "https://kakuyomu.jp/*",

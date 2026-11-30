@@ -1,9 +1,11 @@
 // ==UserScript==
 // @name         Japanese Grammar Highlighter
 // @namespace    jgh-local
-// @version      1.0.0
+// @version      1.1.0
 // @description  Highlights the Japanese grammar points you are studying while you read (ttsu reader and Japanese web pages).
 // @match        https://reader.ttsu.app/*
+// @match        https://*.jgrpg-sakura.com/*
+// @match        https://jgrpg-sakura.com/*
 // @match        https://ncode.syosetu.com/*
 // @match        https://novel18.syosetu.com/*
 // @match        https://kakuyomu.jp/*
@@ -10080,6 +10082,14 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     if (!block || observed.has(block)) return;
     observed.add(block);
     io.observe(block);
+    maybeHint();
+  }
+  var hinted = false;
+  function maybeHint() {
+    if (hinted || !settings.enabled || active.strong.length || active.faint.size) return;
+    hinted = true;
+    ui.notice("Grammar highlighter: nothing selected yet. Tap 文 (bottom-left) and set some grammar to Learn.");
+    setTimeout(() => ui.notice(null), 9e3);
   }
   var io = new IntersectionObserver((entries) => {
     for (const e of entries) {
