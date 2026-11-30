@@ -137,6 +137,10 @@ try {
   await page.evaluate(`(() => { const r = ${root()}; const i = r.querySelector('.filters input'); i.value = '57'; i.dispatchEvent(new Event('input')); })()`);
   await page.evaluate(`(() => { const r = ${root()}; const row = [...r.querySelectorAll('.gp')].find((g) => g.textContent.includes('#57 ')); [...row.querySelectorAll('.seg button')].find((b) => b.textContent === 'Learn').click(); })()`);
   check(await page.evaluate(`${root()}.querySelector('.legend').textContent.includes('#57')`), 'Learn from the grammar list adds the point to "Learning now"');
+  // An untouched point shows no stage selected (not Known).
+  await page.evaluate(`(() => { const r = ${root()}; const i = r.querySelector('.filters input'); i.value = '58'; i.dispatchEvent(new Event('input')); })()`);
+  const pressed58 = await page.evaluate(`(() => { const r = ${root()}; const row = [...r.querySelectorAll('.gp')].find((g) => g.textContent.includes('#58 ')); return [...row.querySelectorAll('.seg button.on')].map((b) => b.textContent); })()`);
+  check(pressed58.length === 0, `untouched point has no stage selected (got ${JSON.stringify(pressed58)})`);
   await page.evaluate(`${root()}.querySelector('.actions .btn').click()`);
 
   // Popup: mark the tapped point Known ✓ → its highlight disappears, and stays gone after reload.
@@ -157,7 +161,7 @@ try {
   const countFor = () => page.evaluate((n) => { let k = 0; const h = CSS.highlights.get(n); if (h) for (const r of h) if (!r.collapsed) k++; return k; }, tapTarget.name);
   check(await countFor() === 0, `Known ✓ on #${markedId} removes its highlight`);
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('jgh-harness:settings')).progress);
-  check(stored[markedId] === 'off' && stored['57'] === 'learn', `progress saved: ${JSON.stringify(stored)}`);
+  check(stored[markedId] === 'known' && stored['57'] === 'learn', `progress saved: ${JSON.stringify(stored)}`);
   await page.reload();
   await page.waitForFunction(() => +document.documentElement.dataset.jghPainted > 0, null, { timeout: 90000 });
   await page.waitForTimeout(1200);
@@ -165,7 +169,7 @@ try {
     const ids = []; for (const p of document.querySelectorAll('#chapter p')) ids.push(p.textContent); return ids.length; });
   check(stillPainted > 0, 'page reloaded');
   const reloadedProgress = await page.evaluate(() => JSON.parse(localStorage.getItem('jgh-harness:settings')).progress);
-  check(reloadedProgress[markedId] === 'off', 'marks survive a reload');
+  check(reloadedProgress[markedId] === 'known', 'marks survive a reload');
 
   // Browser test page.
   const tp = await browser.newPage();

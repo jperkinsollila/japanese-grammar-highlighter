@@ -94,8 +94,8 @@ export function pageIsDark(node) {
   return matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
-const STAGE_LABEL = { learn: 'learning', faint: 'faint', off: 'known' };
-const STAGE_BUTTONS = [['learn', 'Learn'], ['faint', 'Faint'], ['off', 'Known ✓']];
+const STAGE_LABEL = { learn: 'learning', faint: 'faint', known: 'known' };
+const STAGE_BUTTONS = [['learn', 'Learn'], ['faint', 'Faint'], ['known', 'Known ✓']];
 
 export class UI {
   constructor(handlers) {
@@ -182,18 +182,22 @@ export class UI {
     this.noticeEl.textContent = text;
   }
 
-  // Learn / Faint / Known segmented control. Saves immediately.
+  // Learn / Faint / Known segmented control. Nothing pressed = not set (the default).
+  // Tapping the pressed button again clears it. Saves immediately.
   stageButtons(id, current, after, disabled) {
     const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Stage for #' + id });
+    let cur = current;
     for (const [st, label] of STAGE_BUTTONS) {
       const b = el('button', { text: label, 'aria-pressed': String(st === current) });
+      b.dataset.st = st;
       if (st === current) b.className = 'on';
       if (disabled) b.disabled = true;
       b.addEventListener('click', (e) => {
         e.stopPropagation();
-        this.h.setStage(id, st);
-        for (const x of seg.children) { x.className = x === b ? 'on' : ''; x.setAttribute('aria-pressed', String(x === b)); }
-        if (after) after(st);
+        cur = cur === st ? 'none' : st;
+        this.h.setStage(id, cur);
+        for (const x of seg.children) { const on = x.dataset.st === cur; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', String(on)); }
+        if (after) after(cur);
       });
       seg.append(b);
     }
@@ -232,7 +236,7 @@ export class UI {
     const rules = this.h.listRules();
     const search = el('input', { type: 'search', placeholder: 'Search 〜ている, 57, "even if"…', 'aria-label': 'Search grammar' });
     const level = el('select', { 'aria-label': 'Filter' });
-    for (const [v, t] of [['mine', 'Learn + Faint'], ['N5', 'N5'], ['N4', 'N4'], ['N3', 'N3'], ['N2', 'N2'], ['N1', 'N1'], ['all', 'All']]) level.append(el('option', { value: v, text: t }));
+    for (const [v, t] of [['mine', 'Learn + Faint'], ['known', 'Known'], ['N5', 'N5'], ['N4', 'N4'], ['N3', 'N3'], ['N2', 'N2'], ['N1', 'N1'], ['all', 'All']]) level.append(el('option', { value: v, text: t }));
     level.value = this.lastFilter || (this.h.status().strong.length ? 'mine' : 'N5');
     const list = el('div', { class: 'list' });
     const renderList = () => {
@@ -245,13 +249,15 @@ export class UI {
           const hay = `${r.id} ${r.pattern} ${r.meaning}`.toLowerCase();
           if (!(r.id === q || hay.includes(q))) continue;
         } else if (level.value === 'mine') {
-          if (stage === 'off') continue;
+          if (stage !== 'learn' && stage !== 'faint') continue;
+        } else if (level.value === 'known') {
+          if (stage !== 'known') continue;
         } else if (level.value !== 'all' && r.level !== level.value) continue;
         rows.push(el('div', { class: 'gp' },
           el('div', { class: 'txt' },
             el('div', {}, el('span', { class: 'meta', text: `#${r.id} · ${r.level} ` }), el('span', { class: 'p', text: r.pattern })),
             el('div', { class: 'm', text: r.supported ? r.meaning : r.meaning + ' (not detectable yet)' })),
-          this.stageButtons(r.id, stage, () => { renderTop(); if (level.value === 'mine' && !q) renderList(); }, !r.supported)));
+          this.stageButtons(r.id, stage, () => { renderTop(); if ((level.value === 'mine' || level.value === 'known') && !q) renderList(); }, !r.supported)));
         if (rows.length >= 450) break;
       }
       if (!rows.length) rows.push(el('div', { class: 'gp' }, el('div', { class: 'note', text: level.value === 'mine' && !q ? 'Nothing on Learn or Faint yet. Pick a level above.' : 'No matches.' })));
@@ -292,7 +298,7 @@ export class UI {
         el('h3', { text: 'Grammar list' }),
         el('div', { class: 'filters' }, search, level),
         list,
-        el('div', { class: 'note', text: 'Learn = colour highlight · Faint = light underline · Known ✓ = no highlight. Saved automatically.' }),
+        el('div', { class: 'note', text: 'Learn = colour highlight · Faint = light underline · Known ✓ = you know it (no highlight). No button pressed = not studying. Tap a pressed button again to clear it. Saved automatically.' }),
         el('h3', { text: 'Display' }),
         toggle('enabled', 'Highlighting on'),
         toggle('caughtUnderline', 'Show Faint points', 'Turn off to hide the light underlines.'),

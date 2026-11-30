@@ -71,7 +71,10 @@ read, so you learn to spot them in real text. It works in [ttsu reader](https://
 |---|---|
 | **Learn** | colour background + underline (each point has its own colour) |
 | **Faint** | light dotted underline: you mostly have it, but want to keep noticing it |
-| **Known ✓** | none: the point stops showing |
+| **Known ✓** | none: you know it, so it stops showing |
+| *(nothing pressed)* | none: not studying it yet. This is the default for every point |
+
+Tap a pressed button again to clear it back to "nothing pressed".
 
 Your marks are stored by Violentmonkey (`GM_setValue`). They survive reloads and browser
 restarts and apply on every site the script runs on. They're lost only if you uninstall the
@@ -81,7 +84,7 @@ script or Violentmonkey.
 
 If you keep a study tracker, the settings panel has a collapsed **Optional: import stages
 from a tracker CSV** section. It needs a header row with **`#`** and **`Stage`**:
-Confirmed/Heard → Learn, Caught → Faint, anything else → off. Importing replaces all current
+Confirmed/Heard → Learn, Caught → Faint, Automatic → Known, anything else → not set. Importing replaces all current
 marks. You never need this for normal use.
 
 The built-in list uses its own `#` numbers (#1–70 N5, #71–145 N4, #146–212 N3, #213–310 N2,

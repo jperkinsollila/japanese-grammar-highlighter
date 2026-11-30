@@ -84,18 +84,21 @@ export function parseIdList(text) {
 // In-script progress values (what the popup / grammar list buttons set).
 export const LEARN = 'learn';   // strong colour
 export const FAINT = 'faint';   // faint underline
-export const OFF = 'off';       // known / not studying: no highlight
+export const KNOWN = 'known';   // you know it: no highlight
+export const NONE = 'none';     // not set / not studying yet: no highlight (the default)
 
 // Effective stage of one grammar point: a choice made in the script wins; otherwise the
 // optional CSV stage (Confirmed/Heard → learn, Caught → faint); otherwise off.
 export function effectiveStage(settings, id) {
   const p = (settings.progress || {})[id];
+  if (p === 'off') return KNOWN; // stored by v1.1.0
   if (p) return p;
   const row = (settings.csvRows || {})[id];
-  if (!row) return OFF;
+  if (!row) return NONE;
   if (row.stage === 'confirmed' || row.stage === 'heard') return LEARN;
   if (row.stage === 'caught') return FAINT;
-  return OFF;
+  if (row.stage === 'automatic') return KNOWN;
+  return NONE;
 }
 
 // Which rules to highlight and how. Returns { strong: [ids sorted], faint: Set, colorOf: Map }
@@ -117,7 +120,7 @@ export const DEFAULT_SETTINGS = {
   enabled: true,
   caughtUnderline: true,
   showButton: true,
-  progress: {}, // { "29": "learn" | "faint" | "off" } — set by tapping in the script
+  progress: {}, // { "29": "learn" | "faint" | "known" | "none" } — set by tapping in the script
   csvRows: {}, // optional CSV import
   csvInfo: null, // { name, importedAt, count }
 };

@@ -21,14 +21,17 @@ export function runStageTests() {
   eq(a.colorOf.get('411'), 2, 'colour order by #');
   eq([...computeActive({ csvRows: rows, caughtUnderline: false }, 12).faint], [], 'caught toggle off');
   // in-script progress, no CSV at all
-  const p = computeActive({ progress: { '29': 'learn', '81': 'faint', '120': 'off' }, caughtUnderline: true }, 12);
+  const p = computeActive({ progress: { '29': 'learn', '81': 'faint', '120': 'known', '121': 'none' }, caughtUnderline: true }, 12);
   eq(p.strong, ['29'], 'progress learn → strong');
   eq([...p.faint], ['81'], 'progress faint → faint');
-  // progress overrides CSV: marking a Confirmed point "off" (known) stops highlighting it
-  const o = computeActive({ csvRows: rows, progress: { '29': 'off', '1': 'learn' }, caughtUnderline: true }, 12);
+  // progress overrides CSV: marking a Confirmed point Known stops highlighting it
+  const o = computeActive({ csvRows: rows, progress: { '29': 'known', '1': 'learn' }, caughtUnderline: true }, 12);
   eq(o.strong, ['1', '57', '411'], 'progress overrides csv');
   eq(effectiveStage({ csvRows: rows }, '92'), 'faint', 'effective stage from csv');
-  eq(effectiveStage({}, '5'), 'off', 'default off');
+  eq(effectiveStage({}, '5'), 'none', 'untouched points are not set, not Known');
+  eq(effectiveStage({ progress: { '5': 'off' } }, '5'), 'known', 'v1.1.0 "off" reads as known');
+  eq(effectiveStage({ csvRows: rows }, '1'), 'known', 'CSV Automatic → known');
+  eq(effectiveStage({ csvRows: rows }, '120'), 'none', 'CSV Cold → not set');
   eq([...parseIdList('#57、63 , 70-72;x')], ['57', '63', '70', '71', '72'], 'id list parsing');
   eq(parseCsv('a,"b ""q""",c\r\n1,2,3\n').length, 2, 'csv quotes + CRLF');
   let threw = false;

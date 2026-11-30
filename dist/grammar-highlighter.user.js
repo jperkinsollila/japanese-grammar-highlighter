@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Japanese Grammar Highlighter
 // @namespace    jgh-local
-// @version      1.1.0
+// @version      1.2.0
 // @description  Highlights the Japanese grammar points you are studying while you read (ttsu reader and Japanese web pages).
 // @match        https://reader.ttsu.app/*
 // @match        https://*.jgrpg-sakura.com/*
@@ -9518,8 +9518,8 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     }
     return matchMedia("(prefers-color-scheme: dark)").matches;
   }
-  var STAGE_LABEL = { learn: "learning", faint: "faint", off: "known" };
-  var STAGE_BUTTONS = [["learn", "Learn"], ["faint", "Faint"], ["off", "Known ✓"]];
+  var STAGE_LABEL = { learn: "learning", faint: "faint", known: "known" };
+  var STAGE_BUTTONS = [["learn", "Learn"], ["faint", "Faint"], ["known", "Known ✓"]];
   var UI = class {
     constructor(handlers) {
       this.h = handlers;
@@ -9630,21 +9630,26 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       }
       this.noticeEl.textContent = text;
     }
-    // Learn / Faint / Known segmented control. Saves immediately.
+    // Learn / Faint / Known segmented control. Nothing pressed = not set (the default).
+    // Tapping the pressed button again clears it. Saves immediately.
     stageButtons(id, current, after, disabled) {
       const seg = el("div", { class: "seg", role: "group", "aria-label": "Stage for #" + id });
+      let cur = current;
       for (const [st, label] of STAGE_BUTTONS) {
         const b = el("button", { text: label, "aria-pressed": String(st === current) });
+        b.dataset.st = st;
         if (st === current) b.className = "on";
         if (disabled) b.disabled = true;
         b.addEventListener("click", (e) => {
           e.stopPropagation();
-          this.h.setStage(id, st);
+          cur = cur === st ? "none" : st;
+          this.h.setStage(id, cur);
           for (const x of seg.children) {
-            x.className = x === b ? "on" : "";
-            x.setAttribute("aria-pressed", String(x === b));
+            const on = x.dataset.st === cur;
+            x.className = on ? "on" : "";
+            x.setAttribute("aria-pressed", String(on));
           }
-          if (after) after(st);
+          if (after) after(cur);
         });
         seg.append(b);
       }
@@ -9684,7 +9689,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       const rules = this.h.listRules();
       const search = el("input", { type: "search", placeholder: 'Search 〜ている, 57, "even if"…', "aria-label": "Search grammar" });
       const level = el("select", { "aria-label": "Filter" });
-      for (const [v, t] of [["mine", "Learn + Faint"], ["N5", "N5"], ["N4", "N4"], ["N3", "N3"], ["N2", "N2"], ["N1", "N1"], ["all", "All"]]) level.append(el("option", { value: v, text: t }));
+      for (const [v, t] of [["mine", "Learn + Faint"], ["known", "Known"], ["N5", "N5"], ["N4", "N4"], ["N3", "N3"], ["N2", "N2"], ["N1", "N1"], ["all", "All"]]) level.append(el("option", { value: v, text: t }));
       level.value = this.lastFilter || (this.h.status().strong.length ? "mine" : "N5");
       const list = el("div", { class: "list" });
       const renderList = () => {
@@ -9697,7 +9702,9 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
             const hay = `${r.id} ${r.pattern} ${r.meaning}`.toLowerCase();
             if (!(r.id === q || hay.includes(q))) continue;
           } else if (level.value === "mine") {
-            if (stage === "off") continue;
+            if (stage !== "learn" && stage !== "faint") continue;
+          } else if (level.value === "known") {
+            if (stage !== "known") continue;
           } else if (level.value !== "all" && r.level !== level.value) continue;
           rows.push(el(
             "div",
@@ -9710,7 +9717,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
             ),
             this.stageButtons(r.id, stage, () => {
               renderTop();
-              if (level.value === "mine" && !q) renderList();
+              if ((level.value === "mine" || level.value === "known") && !q) renderList();
             }, !r.supported)
           ));
           if (rows.length >= 450) break;
@@ -9760,7 +9767,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
           el("h3", { text: "Grammar list" }),
           el("div", { class: "filters" }, search, level),
           list,
-          el("div", { class: "note", text: "Learn = colour highlight · Faint = light underline · Known ✓ = no highlight. Saved automatically." }),
+          el("div", { class: "note", text: "Learn = colour highlight · Faint = light underline · Known ✓ = you know it (no highlight). No button pressed = not studying. Tap a pressed button again to clear it. Saved automatically." }),
           el("h3", { text: "Display" }),
           toggle("enabled", "Highlighting on"),
           toggle("caughtUnderline", "Show Faint points", "Turn off to hide the light underlines."),
@@ -9876,15 +9883,18 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
   }
   var LEARN = "learn";
   var FAINT = "faint";
-  var OFF = "off";
+  var KNOWN = "known";
+  var NONE = "none";
   function effectiveStage(settings2, id) {
     const p = (settings2.progress || {})[id];
+    if (p === "off") return KNOWN;
     if (p) return p;
     const row = (settings2.csvRows || {})[id];
-    if (!row) return OFF;
+    if (!row) return NONE;
     if (row.stage === "confirmed" || row.stage === "heard") return LEARN;
     if (row.stage === "caught") return FAINT;
-    return OFF;
+    if (row.stage === "automatic") return KNOWN;
+    return NONE;
   }
   function computeActive(settings2, paletteSize) {
     const strong = /* @__PURE__ */ new Set();
@@ -9904,7 +9914,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     caughtUnderline: true,
     showButton: true,
     progress: {},
-    // { "29": "learn" | "faint" | "off" } — set by tapping in the script
+    // { "29": "learn" | "faint" | "known" | "none" } — set by tapping in the script
     csvRows: {},
     // optional CSV import
     csvInfo: null
