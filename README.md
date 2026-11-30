@@ -62,19 +62,22 @@ read, so you learn to spot them in real text. It works in [ttsu reader](https://
 
 ### Getting started
 
-1. Tap **文** → the **Grammar list** opens on N5 (or on your current points).
-2. Search (`〜ている`, `57`, `even if`) or pick a level, and set a few points to **Learn**.
-   Around 5–20 at a time works best; colours repeat after 12.
-3. Read. Tap any highlight to see what it is, and change its stage right there:
+Every grammar point starts on **Learn**, so at first a lot of text is coloured. Strip it down as you go:
+
+1. **Clear what you already know in bulk.** Tap **文**, pick a level (e.g. N5) in the grammar
+   list, and press **Set all shown: Known ✓**. Or search for single points (`〜は`, `57`, `even if`).
+2. **While reading,** tap any highlight and press **Known ✓** once you have it.
+3. Each point keeps the same colour (colours repeat every 12 numbers), so marking one never
+   recolours the others.
+
+If you'd rather start from nothing, turn off **Highlight points you haven't marked** in the
+settings. Then only points you set to Learn or Faint show.
 
 | Button | Highlight |
 |---|---|
 | **Learn** | colour background + underline (each point has its own colour) |
 | **Faint** | light dotted underline: you mostly have it, but want to keep noticing it |
 | **Known ✓** | none: you know it, so it stops showing |
-| *(nothing pressed)* | none: not studying it yet. This is the default for every point |
-
-Tap a pressed button again to clear it back to "nothing pressed".
 
 Your marks are stored by Violentmonkey (`GM_setValue`). They survive reloads and browser
 restarts and apply on every site the script runs on. They're lost only if you uninstall the

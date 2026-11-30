@@ -36,7 +36,8 @@ class LRU {
 
 // ---------------------------------------------------------------- state
 let settings = loadSettings();
-let active = computeActive(settings, PALETTE.length);
+const ALL_IDS = Object.keys(rulesFile.rules).filter((id) => rulesFile.rules[id].supported);
+let active = computeActive(settings, PALETTE.length, ALL_IDS);
 let compiled = [];
 let byId = new Map();
 let rulesetVersion = 0;
@@ -75,6 +76,13 @@ const ui = new UI({
     storeSettings(settings);
     applySettings();
   },
+  setStages: (ids, stage) => {
+    const progress = { ...(settings.progress || {}) };
+    for (const id of ids) progress[id] = stage;
+    settings = { ...settings, progress };
+    storeSettings(settings);
+    applySettings();
+  },
   stageOf: (id) => effectiveStage(settings, id),
   listRules: () => Object.entries(rulesFile.rules).map(([id, r]) => ({ id, level: r.level, pattern: r.pattern, meaning: r.meaning, supported: !!r.supported })),
   importCsv: async (text, name) => {
@@ -99,7 +107,7 @@ function ruleInfo(id) {
 }
 
 function statusInfo() {
-  const unsupported = [...active.strong, ...active.faint].filter((id) => !(rulesFile.rules[id] && rulesFile.rules[id].supported));
+  const unsupported = [...active.strong, ...active.faint].filter((id) => !(rulesFile.rules[id] && rulesFile.rules[id].supported) && (settings.progress || {})[id]);
   const dict = { idle: 'dictionary not loaded yet', loading: 'loading dictionary…', downloading: `downloading dictionary… ${downloadPct}%`, ready: 'dictionary ready (offline)', error: 'dictionary error: ' + tokenizerError }[tokenizerState];
   const mode = renderer instanceof HighlightRenderer ? 'CSS highlights' : 'span fallback';
   return {
@@ -115,7 +123,7 @@ function wanted() {
 }
 
 function applySettings() {
-  active = computeActive(settings, PALETTE.length);
+  active = computeActive(settings, PALETTE.length, ALL_IDS);
   const ids = new Set([...active.strong, ...active.faint]);
   const subset = {};
   for (const id of ids) if (rulesFile.rules[id]) subset[id] = rulesFile.rules[id];

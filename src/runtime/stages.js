@@ -85,16 +85,17 @@ export function parseIdList(text) {
 export const LEARN = 'learn';   // strong colour
 export const FAINT = 'faint';   // faint underline
 export const KNOWN = 'known';   // you know it: no highlight
-export const NONE = 'none';     // not set / not studying yet: no highlight (the default)
+export const NONE = 'none';     // not studying: no highlight
 
 // Effective stage of one grammar point: a choice made in the script wins; otherwise the
-// optional CSV stage (Confirmed/Heard → learn, Caught → faint); otherwise off.
+// optional CSV stage (Confirmed/Heard → learn, Caught → faint, Automatic → known);
+// otherwise the default for untouched points (settings.defaultStage, normally Learn).
 export function effectiveStage(settings, id) {
   const p = (settings.progress || {})[id];
   if (p === 'off') return KNOWN; // stored by v1.1.0
   if (p) return p;
   const row = (settings.csvRows || {})[id];
-  if (!row) return NONE;
+  if (!row) return settings.defaultStage || LEARN;
   if (row.stage === 'confirmed' || row.stage === 'heard') return LEARN;
   if (row.stage === 'caught') return FAINT;
   if (row.stage === 'automatic') return KNOWN;
@@ -102,17 +103,19 @@ export function effectiveStage(settings, id) {
 }
 
 // Which rules to highlight and how. Returns { strong: [ids sorted], faint: Set, colorOf: Map }
-export function computeActive(settings, paletteSize) {
+// allIds: every grammar point that exists (untouched ones take the default stage).
+export function computeActive(settings, paletteSize, allIds = []) {
   const strong = new Set();
   const faint = new Set();
-  const ids = new Set([...Object.keys(settings.csvRows || {}), ...Object.keys(settings.progress || {})]);
+  const ids = new Set([...allIds, ...Object.keys(settings.csvRows || {}), ...Object.keys(settings.progress || {})]);
   for (const id of ids) {
     const st = effectiveStage(settings, id);
     if (st === LEARN) strong.add(id);
     else if (st === FAINT && settings.caughtUnderline) faint.add(id);
   }
   const sorted = [...strong].sort((a, b) => a - b);
-  const colorOf = new Map(sorted.map((id, i) => [id, i % paletteSize]));
+  // Colour is tied to the # itself, so marking other points never changes a point's colour.
+  const colorOf = new Map(sorted.map((id) => [id, Number(id) % paletteSize]));
   return { strong: sorted, faint, colorOf };
 }
 
@@ -120,6 +123,7 @@ export const DEFAULT_SETTINGS = {
   enabled: true,
   caughtUnderline: true,
   showButton: true,
+  defaultStage: 'learn', // stage of points you haven't marked: 'learn' or 'none'
   progress: {}, // { "29": "learn" | "faint" | "known" | "none" } — set by tapping in the script
   csvRows: {}, // optional CSV import
   csvInfo: null, // { name, importedAt, count }

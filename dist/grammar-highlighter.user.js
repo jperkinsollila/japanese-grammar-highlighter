@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Japanese Grammar Highlighter
 // @namespace    jgh-local
-// @version      1.2.0
+// @version      1.3.0
 // @description  Highlights the Japanese grammar points you are studying while you read (ttsu reader and Japanese web pages).
 // @match        https://reader.ttsu.app/*
 // @match        https://*.jgrpg-sakura.com/*
@@ -9642,7 +9642,8 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
         if (disabled) b.disabled = true;
         b.addEventListener("click", (e) => {
           e.stopPropagation();
-          cur = cur === st ? "none" : st;
+          if (cur === st) return;
+          cur = st;
           this.h.setStage(id, cur);
           for (const x of seg.children) {
             const on = x.dataset.st === cur;
@@ -9668,11 +9669,11 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
         top.replaceChildren(...[
           el("div", { class: "note", text: st.line }),
           st.unsupported.length ? el("div", { class: "warn", text: `Marked but not detectable yet: #${st.unsupported.join(", #")}` }) : null,
-          st.strong.length > 20 ? el("div", { class: "warn", text: `${st.strong.length} points are on Learn; colours repeat after 12. Fewer at a time is easier to read.` }) : null,
+          st.strong.length > 30 ? el("div", { class: "note", text: `${st.strong.length} points on Learn. Clear the ones you know with Known ✓, one by one while reading, or a whole level at once with "Set all shown" below.` }) : null,
           el("h3", { text: "Learning now" }),
           (() => {
             const legend = el("div", { class: "legend" });
-            for (const p of st.strong) {
+            for (const p of st.strong.length > 30 ? [] : st.strong) {
               legend.append(el(
                 "span",
                 { class: "chip", title: p.meaning || "" },
@@ -9680,6 +9681,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
                 `#${p.id} ${p.pattern}`
               ));
             }
+            if (st.strong.length > 30) legend.append(el("span", { class: "note", text: "Use the list filter below to see them." }));
             if (!st.strong.length) legend.append(el("span", { class: "note", text: "Nothing yet. Set a few points to Learn in the list below. While reading, tap a highlight and press Known ✓ once you have it." }));
             return legend;
           })()
@@ -9690,8 +9692,20 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       const search = el("input", { type: "search", placeholder: 'Search 〜ている, 57, "even if"…', "aria-label": "Search grammar" });
       const level = el("select", { "aria-label": "Filter" });
       for (const [v, t] of [["mine", "Learn + Faint"], ["known", "Known"], ["N5", "N5"], ["N4", "N4"], ["N3", "N3"], ["N2", "N2"], ["N1", "N1"], ["all", "All"]]) level.append(el("option", { value: v, text: t }));
-      level.value = this.lastFilter || (this.h.status().strong.length ? "mine" : "N5");
+      level.value = this.lastFilter || "N5";
       const list = el("div", { class: "list" });
+      let shownIds = [];
+      const bulk = el(
+        "div",
+        { class: "row" },
+        el("span", { class: "note", text: "Set all shown:" }),
+        ...[["learn", "Learn"], ["faint", "Faint"], ["known", "Known ✓"]].map(([st, label]) => el("button", { class: "btn", text: label, onclick: () => {
+          if (!shownIds.length) return;
+          this.h.setStages(shownIds, st);
+          renderTop();
+          renderList();
+        } }))
+      );
       const renderList = () => {
         this.lastFilter = level.value;
         const q = search.value.trim().toLowerCase().replace(/^#/, "");
@@ -9708,7 +9722,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
           } else if (level.value !== "all" && r.level !== level.value) continue;
           rows.push(el(
             "div",
-            { class: "gp" },
+            { class: "gp", "data-id": r.supported ? r.id : "" },
             el(
               "div",
               { class: "txt" },
@@ -9722,6 +9736,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
           ));
           if (rows.length >= 450) break;
         }
+        shownIds = rows.map((r) => r.dataset.id).filter(Boolean);
         if (!rows.length) rows.push(el("div", { class: "gp" }, el("div", { class: "note", text: level.value === "mine" && !q ? "Nothing on Learn or Faint yet. Pick a level above." : "No matches." })));
         list.replaceChildren(...rows);
       };
@@ -9767,10 +9782,21 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
           el("h3", { text: "Grammar list" }),
           el("div", { class: "filters" }, search, level),
           list,
-          el("div", { class: "note", text: "Learn = colour highlight · Faint = light underline · Known ✓ = you know it (no highlight). No button pressed = not studying. Tap a pressed button again to clear it. Saved automatically." }),
+          bulk,
+          el("div", { class: "note", text: "Learn = colour highlight · Faint = light underline · Known ✓ = you know it (no highlight). Saved automatically." }),
           el("h3", { text: "Display" }),
           toggle("enabled", "Highlighting on"),
           toggle("caughtUnderline", "Show Faint points", "Turn off to hide the light underlines."),
+          (() => {
+            const input = el("input", { type: "checkbox", class: "switch", role: "switch" });
+            input.checked = (s.defaultStage || "learn") === "learn";
+            input.addEventListener("change", () => {
+              this.h.saveSettings({ defaultStage: input.checked ? "learn" : "none" });
+              renderTop();
+              renderList();
+            });
+            return el("div", { class: "row" }, el("label", {}, "Highlight points you haven't marked", el("div", { class: "note", text: "On: everything starts on Learn and you mark what you know. Off: only points you set to Learn or Faint show." })), input);
+          })(),
           toggle("showButton", "Show floating 文 button", "Settings stay reachable from the Violentmonkey menu."),
           el(
             "details",
@@ -9890,29 +9916,31 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     if (p === "off") return KNOWN;
     if (p) return p;
     const row = (settings2.csvRows || {})[id];
-    if (!row) return NONE;
+    if (!row) return settings2.defaultStage || LEARN;
     if (row.stage === "confirmed" || row.stage === "heard") return LEARN;
     if (row.stage === "caught") return FAINT;
     if (row.stage === "automatic") return KNOWN;
     return NONE;
   }
-  function computeActive(settings2, paletteSize) {
+  function computeActive(settings2, paletteSize, allIds = []) {
     const strong = /* @__PURE__ */ new Set();
     const faint = /* @__PURE__ */ new Set();
-    const ids = /* @__PURE__ */ new Set([...Object.keys(settings2.csvRows || {}), ...Object.keys(settings2.progress || {})]);
+    const ids = /* @__PURE__ */ new Set([...allIds, ...Object.keys(settings2.csvRows || {}), ...Object.keys(settings2.progress || {})]);
     for (const id of ids) {
       const st = effectiveStage(settings2, id);
       if (st === LEARN) strong.add(id);
       else if (st === FAINT && settings2.caughtUnderline) faint.add(id);
     }
     const sorted = [...strong].sort((a, b) => a - b);
-    const colorOf = new Map(sorted.map((id, i) => [id, i % paletteSize]));
+    const colorOf = new Map(sorted.map((id) => [id, Number(id) % paletteSize]));
     return { strong: sorted, faint, colorOf };
   }
   var DEFAULT_SETTINGS = {
     enabled: true,
     caughtUnderline: true,
     showButton: true,
+    defaultStage: "learn",
+    // stage of points you haven't marked: 'learn' or 'none'
     progress: {},
     // { "29": "learn" | "faint" | "known" | "none" } — set by tapping in the script
     csvRows: {},
@@ -9967,7 +9995,8 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     }
   };
   var settings = loadSettings();
-  var active = computeActive(settings, PALETTE.length);
+  var ALL_IDS = Object.keys(grammar_rules_default.rules).filter((id) => grammar_rules_default.rules[id].supported);
+  var active = computeActive(settings, PALETTE.length, ALL_IDS);
   var compiled = [];
   var byId = /* @__PURE__ */ new Map();
   var rulesetVersion = 0;
@@ -10005,6 +10034,13 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       storeSettings(settings);
       applySettings();
     },
+    setStages: (ids, stage) => {
+      const progress = { ...settings.progress || {} };
+      for (const id of ids) progress[id] = stage;
+      settings = { ...settings, progress };
+      storeSettings(settings);
+      applySettings();
+    },
     stageOf: (id) => effectiveStage(settings, id),
     listRules: () => Object.entries(grammar_rules_default.rules).map(([id, r]) => ({ id, level: r.level, pattern: r.pattern, meaning: r.meaning, supported: !!r.supported })),
     importCsv: async (text, name) => {
@@ -10026,7 +10062,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     };
   }
   function statusInfo() {
-    const unsupported = [...active.strong, ...active.faint].filter((id) => !(grammar_rules_default.rules[id] && grammar_rules_default.rules[id].supported));
+    const unsupported = [...active.strong, ...active.faint].filter((id) => !(grammar_rules_default.rules[id] && grammar_rules_default.rules[id].supported) && (settings.progress || {})[id]);
     const dict = { idle: "dictionary not loaded yet", loading: "loading dictionary…", downloading: `downloading dictionary… ${downloadPct}%`, ready: "dictionary ready (offline)", error: "dictionary error: " + tokenizerError }[tokenizerState];
     const mode = renderer instanceof HighlightRenderer ? "CSS highlights" : "span fallback";
     return {
@@ -10039,7 +10075,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     return settings.enabled && (active.strong.length > 0 || active.faint.size > 0);
   }
   function applySettings() {
-    active = computeActive(settings, PALETTE.length);
+    active = computeActive(settings, PALETTE.length, ALL_IDS);
     const ids = /* @__PURE__ */ new Set([...active.strong, ...active.faint]);
     const subset = {};
     for (const id of ids) if (grammar_rules_default.rules[id]) subset[id] = grammar_rules_default.rules[id];

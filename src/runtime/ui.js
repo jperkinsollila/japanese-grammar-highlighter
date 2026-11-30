@@ -194,7 +194,8 @@ export class UI {
       if (disabled) b.disabled = true;
       b.addEventListener('click', (e) => {
         e.stopPropagation();
-        cur = cur === st ? 'none' : st;
+        if (cur === st) return;
+        cur = st;
         this.h.setStage(id, cur);
         for (const x of seg.children) { const on = x.dataset.st === cur; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', String(on)); }
         if (after) after(cur);
@@ -218,14 +219,15 @@ export class UI {
       top.replaceChildren(...[
         el('div', { class: 'note', text: st.line }),
         st.unsupported.length ? el('div', { class: 'warn', text: `Marked but not detectable yet: #${st.unsupported.join(', #')}` }) : null,
-        st.strong.length > 20 ? el('div', { class: 'warn', text: `${st.strong.length} points are on Learn; colours repeat after 12. Fewer at a time is easier to read.` }) : null,
+        st.strong.length > 30 ? el('div', { class: 'note', text: `${st.strong.length} points on Learn. Clear the ones you know with Known ✓, one by one while reading, or a whole level at once with "Set all shown" below.` }) : null,
         el('h3', { text: 'Learning now' }),
         (() => {
           const legend = el('div', { class: 'legend' });
-          for (const p of st.strong) {
+          for (const p of st.strong.length > 30 ? [] : st.strong) {
             legend.append(el('span', { class: 'chip', title: p.meaning || '' },
               el('span', { class: 'dot', style: `background:${swatch(p.color)}` }), `#${p.id} ${p.pattern}`));
           }
+          if (st.strong.length > 30) legend.append(el('span', { class: 'note', text: 'Use the list filter below to see them.' }));
           if (!st.strong.length) legend.append(el('span', { class: 'note', text: 'Nothing yet. Set a few points to Learn in the list below. While reading, tap a highlight and press Known ✓ once you have it.' }));
           return legend;
         })()].filter(Boolean));
@@ -237,8 +239,15 @@ export class UI {
     const search = el('input', { type: 'search', placeholder: 'Search 〜ている, 57, "even if"…', 'aria-label': 'Search grammar' });
     const level = el('select', { 'aria-label': 'Filter' });
     for (const [v, t] of [['mine', 'Learn + Faint'], ['known', 'Known'], ['N5', 'N5'], ['N4', 'N4'], ['N3', 'N3'], ['N2', 'N2'], ['N1', 'N1'], ['all', 'All']]) level.append(el('option', { value: v, text: t }));
-    level.value = this.lastFilter || (this.h.status().strong.length ? 'mine' : 'N5');
+    level.value = this.lastFilter || 'N5';
     const list = el('div', { class: 'list' });
+    let shownIds = [];
+    const bulk = el('div', { class: 'row' }, el('span', { class: 'note', text: 'Set all shown:' }),
+      ...[['learn', 'Learn'], ['faint', 'Faint'], ['known', 'Known ✓']].map(([st, label]) => el('button', { class: 'btn', text: label, onclick: () => {
+        if (!shownIds.length) return;
+        this.h.setStages(shownIds, st);
+        renderTop(); renderList();
+      } })));
     const renderList = () => {
       this.lastFilter = level.value;
       const q = search.value.trim().toLowerCase().replace(/^#/, '');
@@ -253,13 +262,14 @@ export class UI {
         } else if (level.value === 'known') {
           if (stage !== 'known') continue;
         } else if (level.value !== 'all' && r.level !== level.value) continue;
-        rows.push(el('div', { class: 'gp' },
+        rows.push(el('div', { class: 'gp', 'data-id': r.supported ? r.id : '' },
           el('div', { class: 'txt' },
             el('div', {}, el('span', { class: 'meta', text: `#${r.id} · ${r.level} ` }), el('span', { class: 'p', text: r.pattern })),
             el('div', { class: 'm', text: r.supported ? r.meaning : r.meaning + ' (not detectable yet)' })),
           this.stageButtons(r.id, stage, () => { renderTop(); if ((level.value === 'mine' || level.value === 'known') && !q) renderList(); }, !r.supported)));
         if (rows.length >= 450) break;
       }
+      shownIds = rows.map((r) => r.dataset.id).filter(Boolean);
       if (!rows.length) rows.push(el('div', { class: 'gp' }, el('div', { class: 'note', text: level.value === 'mine' && !q ? 'Nothing on Learn or Faint yet. Pick a level above.' : 'No matches.' })));
       list.replaceChildren(...rows);
     };
@@ -298,10 +308,17 @@ export class UI {
         el('h3', { text: 'Grammar list' }),
         el('div', { class: 'filters' }, search, level),
         list,
-        el('div', { class: 'note', text: 'Learn = colour highlight · Faint = light underline · Known ✓ = you know it (no highlight). No button pressed = not studying. Tap a pressed button again to clear it. Saved automatically.' }),
+        bulk,
+        el('div', { class: 'note', text: 'Learn = colour highlight · Faint = light underline · Known ✓ = you know it (no highlight). Saved automatically.' }),
         el('h3', { text: 'Display' }),
         toggle('enabled', 'Highlighting on'),
         toggle('caughtUnderline', 'Show Faint points', 'Turn off to hide the light underlines.'),
+        (() => {
+          const input = el('input', { type: 'checkbox', class: 'switch', role: 'switch' });
+          input.checked = (s.defaultStage || 'learn') === 'learn';
+          input.addEventListener('change', () => { this.h.saveSettings({ defaultStage: input.checked ? 'learn' : 'none' }); renderTop(); renderList(); });
+          return el('div', { class: 'row' }, el('label', {}, 'Highlight points you haven\'t marked', el('div', { class: 'note', text: 'On: everything starts on Learn and you mark what you know. Off: only points you set to Learn or Faint show.' })), input);
+        })(),
         toggle('showButton', 'Show floating 文 button', 'Settings stay reachable from the Violentmonkey menu.'),
         el('details', {},
           el('summary', { text: 'Optional: import stages from a tracker CSV' }),

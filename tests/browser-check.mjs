@@ -140,7 +140,7 @@ try {
   // An untouched point shows no stage selected (not Known).
   await page.evaluate(`(() => { const r = ${root()}; const i = r.querySelector('.filters input'); i.value = '58'; i.dispatchEvent(new Event('input')); })()`);
   const pressed58 = await page.evaluate(`(() => { const r = ${root()}; const row = [...r.querySelectorAll('.gp')].find((g) => g.textContent.includes('#58 ')); return [...row.querySelectorAll('.seg button.on')].map((b) => b.textContent); })()`);
-  check(pressed58.length === 0, `untouched point has no stage selected (got ${JSON.stringify(pressed58)})`);
+  check(pressed58.length === 0, `point not studying (default off on sample page) has no stage selected (got ${JSON.stringify(pressed58)})`);
   await page.evaluate(`${root()}.querySelector('.actions .btn').click()`);
 
   // Popup: mark the tapped point Known ✓ → its highlight disappears, and stays gone after reload.
