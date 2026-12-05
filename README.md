@@ -135,13 +135,13 @@ With `--write`:
 
 ---
 
-## Adding a new grammar point later (e.g. #411)
+## Adding a new grammar point later (e.g. #413)
 
 1. Add the row to your tracker as usual (new `#`, never renumber).
 2. Add an entry to `src/grammar-rules.json` under `"rules"`:
 
    ```json
-   "411": {
+   "413": {
      "level": "N1", "pattern": "〜ずにはおれない", "meaning": "cannot help doing",
      "supported": true, "subsumes": ["125"],
      "seq": ["T:ずにはおれない|ずにはおれなかった|ずにはおれません"],
@@ -152,7 +152,7 @@ With `--write`:
    }
    ```
 
-3. Run `npm test` until #411 passes, then `npm run build`, and update the script in Violentmonkey
+3. Run `npm test` until #413 passes, then `npm run build`, and update the script in Violentmonkey
    (re-open the hosted URL, or paste the new file).
 
 If you can't (or don't want to) write a matcher yet, add `"supported": false` and the ID still
@@ -199,6 +199,75 @@ Rule-level fields:
 
 ---
 
+## Particle patterns
+
+Compound particles (について, によると, に対して…) and stacked particles (には, では, でも, とは…)
+live in [`src/particle-patterns.json`](src/particle-patterns.json). They're separate from the
+numbered rules because one pattern can have several meanings depending on context.
+
+- **Matched first.** Patterns run before everything else, longest first, and never overlap.
+  Matching is on surface text across token boundaries, so it works whether kuromoji returns
+  について as one token or as に + つい + て.
+- **They consume their parts.** Any numbered point lying inside a pattern (に and は inside
+  には, と inside によると) is not shown separately. This holds whether the pattern is on
+  Learn or Known.
+- **Independent toggles.** Learn / Faint / Known is keyed by the pattern's `id`, so marking
+  には Known doesn't touch に, and the other way round. The grammar list shows patterns as
+  "particle".
+- **Popup.** It shows the meaning(s) chosen for that sentence, the pattern's other uses
+  underneath, and the component particles (e.g. "Parts: に (#4 …) + は (#1 …)").
+- **Nesting.** A longer numbered point can contain a pattern, e.g. #61 〜ではない around
+  では. Both show, and the popup lists both.
+- If no pattern matches, the single particles behave exactly as before.
+
+A pattern entry:
+
+```json
+{
+  "id": "ni-wa", "kind": "stacked", "level": "N5",
+  "surfaces": ["には"], "components": ["に", "は"],
+  "tokenPos": ["助詞,格助詞", "助詞,係助詞", "助詞,副助詞"],
+  "unless": {"nextText": ["いかない"]},
+  "meanings": [
+    {"text": "to / at / in X (as topic or contrast)"},
+    {"text": "in order to (dictionary-form verb + には)", "when": {"prevPos": ["動詞"], "prevForm": ["基本形"]}, "mode": "override"}
+  ],
+  "tests": {"match": ["駅に行く【には】、バスが便利です。", "…"], "miss": ["日本に行く。"],
+            "meanings": [["駅に行く【には】、バスが便利です。", "in order to"], ["日本【には】四季がある。", "!in order to"]]}
+}
+```
+
+- `surfaces`: every written form, including conjugated variants (によって / による / により). The longest one that fits wins.
+- `if` / `unless`: conditions for the pattern to match at all. `tokenPos`: allowed POS for every token in the match (keeps 読んでも, which is 〜ても, from counting as でも).
+- Conditions:
+  - `prevPos`, `prevForm`, `prevSurface`, `prevBase`: the previous token's POS, conjugation form, surface or base form.
+  - `prevQuestionWord`: the previous token is in the top-level `questionWords` list.
+  - `prevNumber`: the previous token is a number or counter.
+  - `sentenceStart`: the pattern opens the sentence.
+  - `nextText`: what immediately follows starts with one of the given strings.
+  - `nextBase` + `nextWindow`: a token with one of these base forms appears within the next few tokens.
+  - `not`, `any`: negation and OR.
+- `meanings`:
+  - An entry without `when` is a default.
+  - `mode: "override"`: replaces the defaults when its condition holds.
+  - `mode: "also"`: is shown alongside them.
+  - When nothing decides the case (e.g. 愛とは何か: contrast or definition?), all plausible meanings are shown rather than a guess.
+- `replacesRules`: numbered points this pattern took over. Those rules are kept as `"supported": false, "movedTo": "<id>"` stubs, and existing marks on them are carried over to the pattern.
+- `npm run demo:patterns` prints any sentence's detected patterns and chosen meanings:
+
+```bash
+npm run demo:patterns -- "私には分からない。"
+```
+
+Seed patterns:
+
+- **Compound:** について, に対して, によって, によると, として, にとって, に関して, において, にしては, をめぐって, に基づいて, にわたって, に沿って, を通じて, に応じて, に従って, にかけて, とともに, に加えて, に反して, をもとに, に向けて.
+- **Stacked:** には, にも, では, でも, とは, とも, からは, からも, までは, までも, へは, へも.
+
+Single particles keep separate entries by subtype: から #11 from / #35 because, が #2 subject / #36 but, の #9 possessive / #142 nominalizer / #411 sentence-final, と #7 with / #94 conditional / #412 quotation.
+
+---
+
 ## Unsupported stub IDs
 
 These IDs exist as `"supported": false`. In the current inventory they can't be told apart from
@@ -212,7 +281,8 @@ an identical-looking structure without understanding meaning:
 | 355 | 〜ところを | same tokens as plain object marking (見たところを話す) |
 | 404 | 〜にして | same tokens as 〜にする in て-form (休みにして) |
 
-All other 405 rows (#1–212 N5–N3 and the remaining N2/N1 rows) have rules, each with ≥ 3
+23 more IDs are `"supported": false` with `"movedTo"`: their grammar point is now a particle
+pattern (e.g. #156 → `ni-tsuite`), see above. All other rows have rules, each with ≥ 3
 matching examples (including a conjugated or casual form) and ≥ 1 near-miss.
 
 ---

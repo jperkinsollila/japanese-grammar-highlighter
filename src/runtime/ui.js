@@ -46,6 +46,9 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
 .switch:checked { background: var(--accent); }
 .switch:checked::after { left: 21px; }
 .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.means { margin: 4px 0 0; padding-left: 18px; }
+.means li { margin: 1px 0; }
+.other, .comp { margin-top: 4px; color: var(--muted); font-size: 12.5px; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex: none; }
 .seg button { font: inherit; font-size: 12.5px; padding: 5px 9px; border: 0; background: var(--btn); color: var(--fg); cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--line); }
@@ -135,10 +138,13 @@ export class UI {
       box.append(el('div', { class: 'item' },
         el('div', { class: 'head' },
           el('span', { class: 'dot', style: `background:${color}` }),
-          el('span', { class: 'id', text: '#' + it.id }),
+          el('span', { class: 'id', text: (/^\d+$/.test(it.id) ? '#' : '') + it.id }),
           el('span', { class: 'pat', text: it.pattern }),
           el('span', { class: 'stage', text: STAGE_LABEL[it.stage] || '' })),
         it.meaning ? el('div', { class: 'mean', text: it.meaning }) : null,
+        it.meanings ? el('ul', { class: 'means' }, ...it.meanings.map((t) => el('li', { text: t }))) : null,
+        it.otherMeanings && it.otherMeanings.length ? el('div', { class: 'other' }, 'Other uses: ', ...it.otherMeanings.map((t, k) => (k ? ' · ' : '') + t)) : null,
+        it.components ? el('div', { class: 'comp', text: 'Parts: ' + it.components.join(' + ') }) : null,
         el('div', { class: 'span' }, '「', el('b', { text: it.text }), '」'),
         this.stageButtons(it.id, it.stage, () => this.closePopup())));
     }
@@ -264,7 +270,7 @@ export class UI {
         } else if (level.value !== 'all' && r.level !== level.value) continue;
         rows.push(el('div', { class: 'gp', 'data-id': r.supported ? r.id : '' },
           el('div', { class: 'txt' },
-            el('div', {}, el('span', { class: 'meta', text: `#${r.id} · ${r.level} ` }), el('span', { class: 'p', text: r.pattern })),
+            el('div', {}, el('span', { class: 'meta', text: `${r.particle ? 'particle' : '#' + r.id} · ${r.level} ` }), el('span', { class: 'p', text: r.pattern })),
             el('div', { class: 'm', text: r.supported ? r.meaning : r.meaning + ' (not detectable yet)' })),
           this.stageButtons(r.id, stage, () => { renderTop(); if ((level.value === 'mine' || level.value === 'known') && !q) renderList(); }, !r.supported)));
         if (rows.length >= 450) break;

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Japanese Grammar Highlighter
 // @namespace    jgh-local
-// @version      1.3.0
+// @version      1.4.0
 // @description  Highlights the Japanese grammar points you are studying while you read (ttsu reader and Japanese web pages).
 // @match        https://reader.ttsu.app/*
 // @match        https://*.jgrpg-sakura.com/*
@@ -25,7 +25,7 @@
 // @noframes
 // ==/UserScript==
 
-// Built 2026-11-30 from src/ (see README.md). Rules: 410 entries.
+// Built 2026-12-05 from src/ (see README.md). Rules: 412 entries.
 // Bundles kuromoji.js (Apache-2.0, https://github.com/takuyaa/kuromoji.js).
 (() => {
   var __create = Object.create;
@@ -5134,27 +5134,17 @@
         level: "N4",
         pattern: "〜でも",
         meaning: "even / …or something",
-        supported: true,
-        alts: [
-          ["~p:名詞", "s:でも&p:助詞,副助詞"],
-          ["~p:名詞", "s:で&p:助詞,格助詞", "s:も&p:助詞,係助詞", "?=p:動詞|名詞"]
-        ],
-        tests: {
-          match: ["お茶【でも】飲みませんか。", "子供【でも】分かる。", "日曜日【でも】働く。"],
-          miss: ["でも、行きたい。"]
-        }
+        supported: false,
+        movedTo: "de-mo",
+        note: 'Handled by particle pattern "de-mo" in src/particle-patterns.json (tests moved there).'
       },
       "121": {
         level: "N4",
         pattern: "疑問詞 + でも",
         meaning: "any- / every- (誰でも, 何でも, いつでも)",
-        supported: true,
-        subsumes: ["120"],
-        seq: ["s:誰|だれ|何|なん|なに|いつ|どこ|どれ|どちら|どっち|どんな", "s:でも&p:助詞"],
-        tests: {
-          match: ["【何でも】食べる。", "【いつでも】来てください。", "【どこでも】行ける。"],
-          miss: ["お茶でも飲もう。"]
-        }
+        supported: false,
+        movedTo: "de-mo",
+        note: 'Handled by particle pattern "de-mo" in src/particle-patterns.json (tests moved there).'
       },
       "122": {
         level: "N4",
@@ -5568,72 +5558,49 @@
         level: "N3",
         pattern: "〜によって / 〜による",
         meaning: "by / depending on / due to",
-        supported: true,
-        subsumes: ["4"],
-        seq: ["T:によって|によっては|による|により|によります"],
-        tests: {
-          match: ["人【によって】考え方が違う。", "地震【による】被害が大きい。", "この絵はピカソ【によって】描かれた。"],
-          miss: ["コンビニに寄って帰る。"]
-        }
+        supported: false,
+        movedTo: "ni-yotte",
+        note: 'Handled by particle pattern "ni-yotte" in src/particle-patterns.json (tests moved there).'
       },
       "156": {
         level: "N3",
         pattern: "〜について",
         meaning: "about / concerning",
-        supported: true,
-        subsumes: ["4"],
-        seq: ["T:について|につき|につきまして"],
-        tests: {
-          match: ["日本の歴史【について】調べる。", "この問題【について】話しましょう。", "将来【について】考えた。"],
-          miss: ["駅に着いて電話した。"]
-        }
+        supported: false,
+        movedTo: "ni-tsuite",
+        note: 'Handled by particle pattern "ni-tsuite" in src/particle-patterns.json (tests moved there).'
       },
       "157": {
         level: "N3",
         pattern: "〜に対して",
         meaning: "towards / against / in contrast to",
-        supported: true,
-        subsumes: ["4"],
-        seq: ["T:に対して|に対する|に対し|にたいして"],
-        tests: {
-          match: ["先生【に対して】失礼だ。", "質問【に対する】答え。", "兄は背が高いの【に対して】、弟は低い。"],
-          miss: ["その案に反対した。"]
-        }
+        supported: false,
+        movedTo: "ni-taishite",
+        note: 'Handled by particle pattern "ni-taishite" in src/particle-patterns.json (tests moved there).'
       },
       "158": {
         level: "N3",
         pattern: "〜にとって",
         meaning: "for / to (from the viewpoint of)",
-        supported: true,
-        subsumes: ["4"],
-        seq: ["T:にとって"],
-        tests: {
-          match: ["私【にとって】家族が一番大切だ。", "子供【にとって】難しい問題だ。", "学生【にとって】は高い。"],
-          miss: ["本を手に取って読んだ。"]
-        }
+        supported: false,
+        movedTo: "ni-totte",
+        note: 'Handled by particle pattern "ni-totte" in src/particle-patterns.json (tests moved there).'
       },
       "159": {
         level: "N3",
         pattern: "〜として",
         meaning: "as (in the role of)",
-        supported: true,
-        seq: ["~p:名詞", "T:として|としては|としても"],
-        tests: {
-          match: ["留学生【として】日本に来た。", "趣味【として】絵を描く。", "親【としては】心配だ。"],
-          miss: ["寝ようとしていた。"]
-        }
+        supported: false,
+        movedTo: "to-shite",
+        note: 'Handled by particle pattern "to-shite" in src/particle-patterns.json (tests moved there).'
       },
       "160": {
         level: "N3",
         pattern: "〜によると / 〜によれば",
         meaning: "according to",
-        supported: true,
-        subsumes: ["155", "4", "94", "93"],
-        seq: ["T:によると|によれば|によりますと"],
-        tests: {
-          match: ["天気予報【によると】明日は雨だ。", "ニュース【によれば】、事故があったらしい。", "先生の話【によると】試験は難しいそうだ。"],
-          miss: ["人によって違う。"]
-        }
+        supported: false,
+        movedTo: "ni-yoru-to",
+        note: 'Handled by particle pattern "ni-yoru-to" in src/particle-patterns.json (tests moved there).'
       },
       "161": {
         level: "N3",
@@ -5651,13 +5618,9 @@
         level: "N3",
         pattern: "〜に関して",
         meaning: "regarding / in relation to",
-        supported: true,
-        subsumes: ["4"],
-        seq: ["T:に関して|に関する|に関し|に関しては|にかんして"],
-        tests: {
-          match: ["この件【に関して】質問がある。", "環境【に関する】本を読んだ。", "その問題【に関しては】後で話す。"],
-          miss: ["この件に関係している。"]
-        }
+        supported: false,
+        movedTo: "ni-kanshite",
+        note: 'Handled by particle pattern "ni-kanshite" in src/particle-patterns.json (tests moved there).'
       },
       "163": {
         level: "N3",
@@ -6249,13 +6212,9 @@
         level: "N3",
         pattern: "〜にしたがって",
         meaning: "in accordance with / as",
-        supported: true,
-        subsumes: ["4"],
-        seq: ["T:にしたがって|に従って|に従い|にしたがい"],
-        tests: {
-          match: ["規則【に従って】行動する。", "年をとる【にしたがって】体が弱る。", "先生の指示【に従い】、避難した。"],
-          miss: ["ルールに従う。"]
-        }
+        supported: false,
+        movedTo: "ni-shitagatte",
+        note: 'Handled by particle pattern "ni-shitagatte" in src/particle-patterns.json (tests moved there).'
       },
       "210": {
         level: "N3",
@@ -6776,37 +6735,25 @@
         level: "N2",
         pattern: "〜に沿って",
         meaning: "along / in line with",
-        supported: true,
-        subsumes: ["4"],
-        seq: ["T:に沿って|にそって|に沿った|に沿い|に沿う"],
-        tests: {
-          match: ["川【に沿って】歩く。", "計画【に沿って】進める。", "お客様の希望【に沿った】商品。"],
-          miss: ["そって行く。"]
-        }
+        supported: false,
+        movedTo: "ni-sotte",
+        note: 'Handled by particle pattern "ni-sotte" in src/particle-patterns.json (tests moved there).'
       },
       "254": {
         level: "N2",
         pattern: "〜に基づいて",
         meaning: "based on",
-        supported: true,
-        subsumes: ["4"],
-        seq: ["T:に基づいて|にもとづいて|に基づく|に基づき|に基づいた"],
-        tests: {
-          match: ["データ【に基づいて】判断する。", "事実【に基づく】話。", "法律【に基づき】処理する。"],
-          miss: ["基本が大切だ。"]
-        }
+        supported: false,
+        movedTo: "ni-motozuite",
+        note: 'Handled by particle pattern "ni-motozuite" in src/particle-patterns.json (tests moved there).'
       },
       "255": {
         level: "N2",
         pattern: "〜をもとに(して)",
         meaning: "based on / using as a basis",
-        supported: true,
-        subsumes: ["3", "4"],
-        seq: ["T:をもとに|を元に|を基に|をもとにして|を元にして|を基にして"],
-        tests: {
-          match: ["事実【をもとに】映画を作った。", "アンケート【を基にして】報告書を書く。", "経験【を元に】小説を書いた。"],
-          miss: ["元に戻す。"]
-        }
+        supported: false,
+        movedTo: "wo-moto-ni",
+        note: 'Handled by particle pattern "wo-moto-ni" in src/particle-patterns.json (tests moved there).'
       },
       "256": {
         level: "N2",
@@ -6824,25 +6771,17 @@
         level: "N2",
         pattern: "〜を通じて / 〜を通して",
         meaning: "through / throughout",
-        supported: true,
-        subsumes: ["3"],
-        seq: ["T:を通じて|を通して|をとおして|をつうじて|を通じ|を通し"],
-        tests: {
-          match: ["友人【を通じて】彼と知り合った。", "一年【を通して】暖かい。", "インターネット【を通じ】、情報を集める。"],
-          miss: ["糸を針に通した。"]
-        }
+        supported: false,
+        movedTo: "wo-tsuujite",
+        note: 'Handled by particle pattern "wo-tsuujite" in src/particle-patterns.json (tests moved there).'
       },
       "258": {
         level: "N2",
         pattern: "〜をめぐって",
         meaning: "concerning / over (dispute)",
-        supported: true,
-        subsumes: ["3"],
-        seq: ["T:をめぐって|を巡って|をめぐる|を巡る|をめぐり|を巡り"],
-        tests: {
-          match: ["遺産【をめぐって】争いが起きた。", "この問題【を巡る】議論。", "新しい法律【をめぐり】、意見が分かれた。"],
-          miss: ["お寺を巡った。"]
-        }
+        supported: false,
+        movedTo: "wo-megutte",
+        note: 'Handled by particle pattern "wo-megutte" in src/particle-patterns.json (tests moved there).'
       },
       "259": {
         level: "N2",
@@ -6920,49 +6859,33 @@
         level: "N2",
         pattern: "〜に応じて",
         meaning: "according to / in response to",
-        supported: true,
-        subsumes: ["4"],
-        seq: ["T:に応じて|におうじて|に応じた|に応じ"],
-        tests: {
-          match: ["収入【に応じて】税金が変わる。", "レベル【に応じた】授業。", "必要【に応じ】、連絡します。"],
-          miss: ["電話に出なかった。"]
-        }
+        supported: false,
+        movedTo: "ni-oujite",
+        note: 'Handled by particle pattern "ni-oujite" in src/particle-patterns.json (tests moved there).'
       },
       "266": {
         level: "N2",
         pattern: "〜に反して",
         meaning: "contrary to",
-        supported: true,
-        subsumes: ["4"],
-        seq: ["T:に反して|に反する|に反し|に反した|にはんして"],
-        tests: {
-          match: ["予想【に反して】、試合に負けた。", "親の期待【に反し】、彼は歌手になった。", "規則【に反する】行為。"],
-          miss: ["反対の意見を言った。"]
-        }
+        supported: false,
+        movedTo: "ni-hanshite",
+        note: 'Handled by particle pattern "ni-hanshite" in src/particle-patterns.json (tests moved there).'
       },
       "267": {
         level: "N2",
         pattern: "〜にわたって",
         meaning: "over / throughout (a span)",
-        supported: true,
-        subsumes: ["4"],
-        seq: ["T:にわたって|に渡って|にわたる|に渡る|にわたり|に渡り"],
-        tests: {
-          match: ["三日間【にわたって】会議が行われた。", "広い範囲【にわたる】被害。", "十年【にわたり】研究した。"],
-          miss: ["橋を渡って行く。"]
-        }
+        supported: false,
+        movedTo: "ni-watatte",
+        note: 'Handled by particle pattern "ni-watatte" in src/particle-patterns.json (tests moved there).'
       },
       "268": {
         level: "N2",
         pattern: "〜にかけて",
         meaning: "through / over (from … to)",
-        supported: true,
-        subsumes: ["4"],
-        seq: ["?<!s:気|心|手|鼻|腰|命|名誉|ハンガー|椅子|いす", "T:にかけて|にかけては", "?!b:いる|おく|ある"],
-        tests: {
-          match: ["夜から朝【にかけて】雨が降る。", "九州から関東【にかけて】晴れるでしょう。", "数学【にかけては】誰にも負けない。"],
-          miss: ["彼女のことを気にかけている。"]
-        }
+        supported: false,
+        movedTo: "ni-kakete",
+        note: 'Handled by particle pattern "ni-kakete" in src/particle-patterns.json (tests moved there).'
       },
       "269": {
         level: "N2",
@@ -6992,13 +6915,9 @@
         level: "N2",
         pattern: "〜において",
         meaning: "in / at (formal)",
-        supported: true,
-        subsumes: ["4"],
-        seq: ["T:において|に於いて|における|に於ける|においては|においても"],
-        tests: {
-          match: ["会議は東京【において】行われる。", "現代社会【における】問題。", "この点【においては】賛成だ。"],
-          miss: ["いいにおいがする。"]
-        }
+        supported: false,
+        movedTo: "ni-oite",
+        note: 'Handled by particle pattern "ni-oite" in src/particle-patterns.json (tests moved there).'
       },
       "272": {
         level: "N2",
@@ -7016,13 +6935,9 @@
         level: "N2",
         pattern: "〜に加えて",
         meaning: "in addition to",
-        supported: true,
-        subsumes: ["4"],
-        seq: ["T:に加えて|にくわえて|に加え"],
-        tests: {
-          match: ["雨【に加えて】風も強くなった。", "英語【に加え】、中国語も話せる。", "給料【に加えて】、ボーナスもある。"],
-          miss: ["塩を加えて混ぜる。"]
-        }
+        supported: false,
+        movedTo: "ni-kuwaete",
+        note: 'Handled by particle pattern "ni-kuwaete" in src/particle-patterns.json (tests moved there).'
       },
       "274": {
         level: "N2",
@@ -7040,13 +6955,9 @@
         level: "N2",
         pattern: "〜にしては",
         meaning: "for (unexpectedly)",
-        supported: true,
-        subsumes: ["4", "1"],
-        seq: ["T:にしては"],
-        tests: {
-          match: ["初めて【にしては】上手だ。", "子供【にしては】よく知っている。", "十月【にしては】暑い。"],
-          miss: ["それをしては駄目だ。"]
-        }
+        supported: false,
+        movedTo: "ni-shite-wa",
+        note: 'Handled by particle pattern "ni-shite-wa" in src/particle-patterns.json (tests moved there).'
       },
       "276": {
         level: "N2",
@@ -7065,7 +6976,7 @@
         pattern: "〜としても",
         meaning: "even if / even supposing",
         supported: true,
-        subsumes: ["159"],
+        subsumes: ["to-shite"],
         seq: ["~p:動詞|形容詞|助動詞", "T:としても|としたって"],
         tests: {
           match: ["雨が降った【としても】、行きます。", "失敗した【としても】、後悔しない。", "高い【としても】買いたい。"],
@@ -7087,13 +6998,9 @@
         level: "N2",
         pattern: "〜とともに",
         meaning: "together with / as",
-        supported: true,
-        subsumes: ["7"],
-        seq: ["T:とともに|と共に"],
-        tests: {
-          match: ["家族【とともに】暮らす。", "年をとる【と共に】体力が落ちる。", "経済の発展【とともに】、生活が変わった。"],
-          miss: ["友達と一緒に行く。"]
-        }
+        supported: false,
+        movedTo: "to-tomo-ni",
+        note: 'Handled by particle pattern "to-tomo-ni" in src/particle-patterns.json (tests moved there).'
       },
       "280": {
         level: "N2",
@@ -7147,7 +7054,7 @@
         pattern: "〜は別として",
         meaning: "apart from / except for",
         supported: true,
-        subsumes: ["1", "159"],
+        subsumes: ["1", "to-shite"],
         seq: ["T:は別として|は別にして|は別に"],
         tests: {
           match: ["値段【は別として】、デザインがいい。", "結果【は別にして】、参加することに意味がある。", "冗談【は別として】、本当に困っている。"],
@@ -8625,12 +8532,1600 @@
           match: ["食べ【放題】の店。", "言いたい【放題】言う。", "庭は荒れ【放題】だ。"],
           miss: ["問題を解く。"]
         }
+      },
+      "411": {
+        level: "N5",
+        pattern: "〜の (sentence-final)",
+        meaning: "sentence-final の: soft question / explanation (casual)",
+        supported: true,
+        weak: true,
+        seq: ["~$PRED", "s:の&p:助詞,終助詞"],
+        tests: {
+          match: ["どうした【の】？", "明日は行かない【の】？", "もう帰る【の】。"],
+          miss: ["私の本です。", "歌うのが好きだ。"]
+        }
+      },
+      "412": {
+        level: "N5",
+        pattern: "〜と (quotation)",
+        meaning: 'quotation marker: "…" と (said / thought / replied)',
+        supported: true,
+        weak: true,
+        seq: ["~$PRED || p:記号,括弧閉 || p:感動詞", "s:と&p:助詞,格助詞,引用"],
+        tests: {
+          match: ["「はい」【と】返事した。", "「行こう」【と】誘った。", "彼は来る【と】答えた。"],
+          miss: ["友達と映画を見た。", "春になると暖かくなる。"]
+        }
       }
     }
   };
 
-  // src/core/engine.js
+  // src/particle-patterns.json
+  var particle_patterns_default = {
+    version: 1,
+    note: 'Multi-token particle patterns, matched before single particles (longest first, non-overlapping). Toggle state is keyed by "id". See README "Particle patterns".',
+    questionWords: [
+      "何",
+      "なに",
+      "なん",
+      "いつ",
+      "どこ",
+      "誰",
+      "だれ",
+      "どれ",
+      "どちら",
+      "どっち",
+      "どんな",
+      "どう"
+    ],
+    particleRules: {
+      に: "4",
+      は: "1",
+      で: "6",
+      も: "8",
+      と: "7",
+      から: "11",
+      まで: "12",
+      へ: "5",
+      を: "3"
+    },
+    patterns: [
+      {
+        id: "ni-tsuite",
+        kind: "compound",
+        level: "N3",
+        surfaces: [
+          "について",
+          "についての",
+          "については",
+          "につき",
+          "につきまして"
+        ],
+        components: [
+          "に",
+          "ついて"
+        ],
+        meanings: [
+          {
+            text: "about, concerning"
+          }
+        ],
+        replacesRules: [
+          "156"
+        ],
+        tests: {
+          match: [
+            "日本の歴史【について】話しました。",
+            "日本の歴史【について】調べる。",
+            "この問題【について】話しましょう。",
+            "将来【について】考えた。"
+          ],
+          miss: [
+            "駅に着いて電話した。"
+          ]
+        }
+      },
+      {
+        id: "ni-taishite",
+        kind: "compound",
+        level: "N3",
+        surfaces: [
+          "に対して",
+          "に対する",
+          "に対し",
+          "に対しては",
+          "にたいして"
+        ],
+        components: [
+          "に",
+          "対して"
+        ],
+        meanings: [
+          {
+            text: "toward, against (a person / thing)"
+          },
+          {
+            text: "in contrast to"
+          }
+        ],
+        replacesRules: [
+          "157"
+        ],
+        tests: {
+          match: [
+            "先生【に対して】失礼です。",
+            "先生【に対して】失礼だ。",
+            "質問【に対する】答え。",
+            "兄は背が高いの【に対して】、弟は低い。"
+          ],
+          miss: [
+            "その案に反対した。"
+          ]
+        }
+      },
+      {
+        id: "ni-yotte",
+        kind: "compound",
+        level: "N3",
+        surfaces: [
+          "によって",
+          "によっては",
+          "による",
+          "により",
+          "によります"
+        ],
+        components: [
+          "に",
+          "よって"
+        ],
+        meanings: [
+          {
+            text: "by (agent / means)"
+          },
+          {
+            text: "depending on (によっては: in some cases)"
+          },
+          {
+            text: "due to, because of"
+          }
+        ],
+        replacesRules: [
+          "155"
+        ],
+        tests: {
+          match: [
+            "人【によって】考え方が違う。",
+            "地震【による】被害が大きい。",
+            "この絵はピカソ【によって】描かれた。"
+          ],
+          miss: [
+            "コンビニに寄って帰る。"
+          ]
+        }
+      },
+      {
+        id: "ni-yoru-to",
+        kind: "compound",
+        level: "N3",
+        surfaces: [
+          "によると",
+          "によれば",
+          "によりますと"
+        ],
+        components: [
+          "に",
+          "よる",
+          "と"
+        ],
+        meanings: [
+          {
+            text: "according to"
+          }
+        ],
+        replacesRules: [
+          "160"
+        ],
+        tests: {
+          match: [
+            "天気予報【によると】、明日は雨です。",
+            "天気予報【によると】明日は雨だ。",
+            "ニュース【によれば】、事故があったらしい。",
+            "先生の話【によると】試験は難しいそうだ。",
+            "ニュースによれば、事故があった。"
+          ],
+          miss: [
+            "人によって違う。"
+          ]
+        }
+      },
+      {
+        id: "to-shite",
+        kind: "compound",
+        level: "N3",
+        surfaces: [
+          "として",
+          "としては",
+          "としての",
+          "としても"
+        ],
+        components: [
+          "と",
+          "して"
+        ],
+        if: {
+          prevPos: [
+            "名詞",
+            "記号,括弧閉"
+          ]
+        },
+        meanings: [
+          {
+            text: "as, in the role / capacity of"
+          }
+        ],
+        replacesRules: [
+          "159"
+        ],
+        tests: {
+          match: [
+            "留学生【として】日本に来た。",
+            "趣味【として】絵を描く。",
+            "親【としては】心配だ。"
+          ],
+          miss: [
+            "寝ようとしていた。"
+          ]
+        }
+      },
+      {
+        id: "ni-totte",
+        kind: "compound",
+        level: "N3",
+        surfaces: [
+          "にとって",
+          "にとっては",
+          "にとっての",
+          "にとっても"
+        ],
+        components: [
+          "に",
+          "とって"
+        ],
+        meanings: [
+          {
+            text: "for, from the standpoint of"
+          }
+        ],
+        replacesRules: [
+          "158"
+        ],
+        tests: {
+          match: [
+            "私【にとって】家族が一番大切だ。",
+            "子供【にとって】難しい問題だ。",
+            "学生【にとっては】高い。"
+          ],
+          miss: [
+            "本を手に取って読んだ。"
+          ]
+        }
+      },
+      {
+        id: "ni-kanshite",
+        kind: "compound",
+        level: "N3",
+        surfaces: [
+          "に関して",
+          "に関する",
+          "に関し",
+          "に関しては",
+          "にかんして"
+        ],
+        components: [
+          "に",
+          "関して"
+        ],
+        meanings: [
+          {
+            text: "regarding, in relation to (formal)"
+          }
+        ],
+        replacesRules: [
+          "162"
+        ],
+        tests: {
+          match: [
+            "この件【に関して】質問がある。",
+            "環境【に関する】本を読んだ。",
+            "その問題【に関しては】後で話す。"
+          ],
+          miss: [
+            "この件に関係している。"
+          ]
+        }
+      },
+      {
+        id: "ni-oite",
+        kind: "compound",
+        level: "N2",
+        surfaces: [
+          "において",
+          "における",
+          "においては",
+          "においても",
+          "に於いて",
+          "に於ける"
+        ],
+        components: [
+          "に",
+          "おいて"
+        ],
+        meanings: [
+          {
+            text: "in, at (formal)"
+          }
+        ],
+        replacesRules: [
+          "271"
+        ],
+        tests: {
+          match: [
+            "会議は東京【において】行われる。",
+            "現代社会【における】問題。",
+            "この点【においては】賛成だ。"
+          ],
+          miss: [
+            "いいにおいがする。"
+          ]
+        }
+      },
+      {
+        id: "ni-shite-wa",
+        kind: "compound",
+        level: "N2",
+        surfaces: [
+          "にしては"
+        ],
+        components: [
+          "に",
+          "して",
+          "は"
+        ],
+        meanings: [
+          {
+            text: "for (considering that), unexpectedly for"
+          }
+        ],
+        replacesRules: [
+          "275"
+        ],
+        tests: {
+          match: [
+            "初めて【にしては】上手だ。",
+            "子供【にしては】よく知っている。",
+            "十月【にしては】暑い。"
+          ],
+          miss: [
+            "それをしては駄目だ。"
+          ]
+        }
+      },
+      {
+        id: "wo-megutte",
+        kind: "compound",
+        level: "N2",
+        surfaces: [
+          "をめぐって",
+          "をめぐる",
+          "をめぐり",
+          "を巡って",
+          "を巡る",
+          "を巡り"
+        ],
+        components: [
+          "を",
+          "めぐって"
+        ],
+        meanings: [
+          {
+            text: "over, surrounding (an issue / dispute)"
+          }
+        ],
+        replacesRules: [
+          "258"
+        ],
+        tests: {
+          match: [
+            "遺産【をめぐって】争いが起きた。",
+            "この問題【を巡る】議論。",
+            "新しい法律【をめぐり】、意見が分かれた。"
+          ],
+          miss: [
+            "お寺を巡った。"
+          ]
+        }
+      },
+      {
+        id: "ni-motozuite",
+        kind: "compound",
+        level: "N2",
+        surfaces: [
+          "に基づいて",
+          "に基づく",
+          "に基づき",
+          "に基づいた",
+          "にもとづいて"
+        ],
+        components: [
+          "に",
+          "基づいて"
+        ],
+        meanings: [
+          {
+            text: "based on"
+          }
+        ],
+        replacesRules: [
+          "254"
+        ],
+        tests: {
+          match: [
+            "データ【に基づいて】判断する。",
+            "事実【に基づく】話。",
+            "法律【に基づき】処理する。"
+          ],
+          miss: [
+            "基本が大切だ。"
+          ]
+        }
+      },
+      {
+        id: "ni-watatte",
+        kind: "compound",
+        level: "N2",
+        surfaces: [
+          "にわたって",
+          "にわたる",
+          "にわたり",
+          "に渡って",
+          "に渡る",
+          "に渡り"
+        ],
+        components: [
+          "に",
+          "わたって"
+        ],
+        meanings: [
+          {
+            text: "over, throughout (a span of time / space)"
+          }
+        ],
+        replacesRules: [
+          "267"
+        ],
+        tests: {
+          match: [
+            "三日間【にわたって】会議が行われた。",
+            "広い範囲【にわたる】被害。",
+            "十年【にわたり】研究した。"
+          ],
+          miss: [
+            "橋を渡って行く。"
+          ]
+        }
+      },
+      {
+        id: "ni-sotte",
+        kind: "compound",
+        level: "N2",
+        surfaces: [
+          "に沿って",
+          "に沿った",
+          "に沿い",
+          "に沿う",
+          "にそって"
+        ],
+        components: [
+          "に",
+          "沿って"
+        ],
+        meanings: [
+          {
+            text: "along"
+          },
+          {
+            text: "in line with"
+          }
+        ],
+        replacesRules: [
+          "253"
+        ],
+        tests: {
+          match: [
+            "川【に沿って】歩く。",
+            "計画【に沿って】進める。",
+            "お客様の希望【に沿った】商品。"
+          ],
+          miss: [
+            "そって行く。"
+          ]
+        }
+      },
+      {
+        id: "wo-tsuujite",
+        kind: "compound",
+        level: "N2",
+        surfaces: [
+          "を通じて",
+          "を通して",
+          "を通じ",
+          "を通し",
+          "をとおして",
+          "をつうじて"
+        ],
+        components: [
+          "を",
+          "通じて"
+        ],
+        meanings: [
+          {
+            text: "through, via"
+          },
+          {
+            text: "throughout (a period)"
+          }
+        ],
+        replacesRules: [
+          "257"
+        ],
+        tests: {
+          match: [
+            "友人【を通じて】彼と知り合った。",
+            "一年【を通して】暖かい。",
+            "インターネット【を通じ】、情報を集める。"
+          ],
+          miss: [
+            "糸を針に通した。"
+          ]
+        }
+      },
+      {
+        id: "ni-oujite",
+        kind: "compound",
+        level: "N2",
+        surfaces: [
+          "に応じて",
+          "に応じた",
+          "に応じ",
+          "におうじて"
+        ],
+        components: [
+          "に",
+          "応じて"
+        ],
+        meanings: [
+          {
+            text: "in response to"
+          },
+          {
+            text: "according to, in proportion to"
+          }
+        ],
+        replacesRules: [
+          "265"
+        ],
+        tests: {
+          match: [
+            "収入【に応じて】税金が変わる。",
+            "レベル【に応じた】授業。",
+            "必要【に応じ】、連絡します。"
+          ],
+          miss: [
+            "電話に出なかった。"
+          ]
+        }
+      },
+      {
+        id: "ni-shitagatte",
+        kind: "compound",
+        level: "N3",
+        surfaces: [
+          "に従って",
+          "に従い",
+          "にしたがって",
+          "にしたがい"
+        ],
+        components: [
+          "に",
+          "従って"
+        ],
+        meanings: [
+          {
+            text: "in accordance with"
+          },
+          {
+            text: "as X (changes), Y (changes)"
+          }
+        ],
+        replacesRules: [
+          "209"
+        ],
+        tests: {
+          match: [
+            "規則【に従って】行動する。",
+            "年をとる【にしたがって】体が弱る。",
+            "先生の指示【に従い】、避難した。"
+          ],
+          miss: [
+            "ルールに従う。"
+          ]
+        }
+      },
+      {
+        id: "ni-kakete",
+        kind: "compound",
+        level: "N2",
+        surfaces: [
+          "にかけて",
+          "にかけては"
+        ],
+        components: [
+          "に",
+          "かけて"
+        ],
+        unless: {
+          any: [
+            {
+              prevSurface: [
+                "気",
+                "心",
+                "手",
+                "鼻",
+                "腰",
+                "命",
+                "名誉",
+                "ハンガー",
+                "椅子",
+                "いす"
+              ]
+            },
+            {
+              nextBase: [
+                "いる",
+                "おく",
+                "ある"
+              ],
+              nextWindow: 1
+            }
+          ]
+        },
+        meanings: [
+          {
+            text: "over, through (from … to …)"
+          },
+          {
+            text: "when it comes to (にかけては)"
+          }
+        ],
+        replacesRules: [
+          "268"
+        ],
+        tests: {
+          match: [
+            "夜から朝【にかけて】雨が降る。",
+            "九州から関東【にかけて】晴れるでしょう。",
+            "数学【にかけては】誰にも負けない。"
+          ],
+          miss: [
+            "彼女のことを気にかけている。"
+          ]
+        }
+      },
+      {
+        id: "to-tomo-ni",
+        kind: "compound",
+        level: "N2",
+        surfaces: [
+          "とともに",
+          "と共に"
+        ],
+        components: [
+          "と",
+          "ともに"
+        ],
+        meanings: [
+          {
+            text: "together with"
+          },
+          {
+            text: "as X changes, Y changes; at the same time as"
+          }
+        ],
+        replacesRules: [
+          "279"
+        ],
+        tests: {
+          match: [
+            "家族【とともに】暮らす。",
+            "年をとる【と共に】体力が落ちる。",
+            "経済の発展【とともに】、生活が変わった。"
+          ],
+          miss: [
+            "友達と一緒に行く。"
+          ]
+        }
+      },
+      {
+        id: "ni-kuwaete",
+        kind: "compound",
+        level: "N2",
+        surfaces: [
+          "に加えて",
+          "に加え",
+          "にくわえて"
+        ],
+        components: [
+          "に",
+          "加えて"
+        ],
+        meanings: [
+          {
+            text: "in addition to"
+          }
+        ],
+        replacesRules: [
+          "273"
+        ],
+        tests: {
+          match: [
+            "雨【に加えて】風も強くなった。",
+            "英語【に加え】、中国語も話せる。",
+            "給料【に加えて】、ボーナスもある。"
+          ],
+          miss: [
+            "塩を加えて混ぜる。"
+          ]
+        }
+      },
+      {
+        id: "ni-hanshite",
+        kind: "compound",
+        level: "N2",
+        surfaces: [
+          "に反して",
+          "に反する",
+          "に反し",
+          "に反した",
+          "にはんして"
+        ],
+        components: [
+          "に",
+          "反して"
+        ],
+        meanings: [
+          {
+            text: "contrary to, against"
+          }
+        ],
+        replacesRules: [
+          "266"
+        ],
+        tests: {
+          match: [
+            "予想【に反して】、試合に負けた。",
+            "親の期待【に反し】、彼は歌手になった。",
+            "規則【に反する】行為。"
+          ],
+          miss: [
+            "反対の意見を言った。"
+          ]
+        }
+      },
+      {
+        id: "wo-moto-ni",
+        kind: "compound",
+        level: "N2",
+        surfaces: [
+          "をもとに",
+          "をもとにして",
+          "を元に",
+          "を元にして",
+          "を基に",
+          "を基にして"
+        ],
+        components: [
+          "を",
+          "もとに"
+        ],
+        meanings: [
+          {
+            text: "based on (source material)"
+          }
+        ],
+        replacesRules: [
+          "255"
+        ],
+        tests: {
+          match: [
+            "事実【をもとに】映画を作った。",
+            "アンケート【を基にして】報告書を書く。",
+            "経験【を元に】小説を書いた。"
+          ],
+          miss: [
+            "元に戻す。"
+          ]
+        }
+      },
+      {
+        id: "ni-mukete",
+        kind: "compound",
+        level: "N2",
+        surfaces: [
+          "に向けて",
+          "に向けた",
+          "に向け",
+          "にむけて"
+        ],
+        components: [
+          "に",
+          "向けて"
+        ],
+        meanings: [
+          {
+            text: "toward (a goal / event)"
+          },
+          {
+            text: "aimed at, for (an audience)"
+          }
+        ],
+        replacesRules: [],
+        tests: {
+          match: [
+            "目標【に向けて】頑張る。",
+            "大会【に向けた】練習をしている。",
+            "オリンピック【に向け】、準備が進む。"
+          ],
+          miss: [
+            "顔を向けて話す。"
+          ]
+        }
+      },
+      {
+        id: "ni-wa",
+        kind: "stacked",
+        level: "N5",
+        surfaces: [
+          "には"
+        ],
+        components: [
+          "に",
+          "は"
+        ],
+        tokenPos: [
+          "助詞,格助詞",
+          "助詞,係助詞",
+          "助詞,副助詞"
+        ],
+        meanings: [
+          {
+            text: "to / at / in X (as topic or contrast)"
+          },
+          {
+            text: "in order to, for doing (dictionary-form verb + には)",
+            when: {
+              prevPos: [
+                "動詞"
+              ],
+              prevForm: [
+                "基本形"
+              ]
+            },
+            mode: "override"
+          },
+          {
+            text: "for X, as far as X is concerned (with ability / evaluation: 私には分からない)",
+            when: {
+              nextBase: [
+                "分かる",
+                "わかる",
+                "できる",
+                "出来る",
+                "難しい",
+                "むずかしい",
+                "無理",
+                "易しい",
+                "やさしい",
+                "簡単",
+                "大変",
+                "必要",
+                "大切",
+                "重要",
+                "見える",
+                "聞こえる",
+                "理解",
+                "多すぎる",
+                "大きすぎる",
+                "十分",
+                "ふさわしい",
+                "合う"
+              ],
+              nextWindow: 5
+            },
+            mode: "override"
+          }
+        ],
+        replacesRules: [],
+        tests: {
+          match: [
+            "駅に行く【には】、バスが便利です。",
+            "私【には】分からない。",
+            "日本【には】四季がある。"
+          ],
+          miss: [
+            "日本に行く。",
+            "今日は休むわけにはいかない。"
+          ],
+          meanings: [
+            [
+              "駅に行く【には】、バスが便利です。",
+              "in order to"
+            ],
+            [
+              "私【には】分からない。",
+              "for X"
+            ],
+            [
+              "日本【には】四季がある。",
+              "to / at / in X"
+            ],
+            [
+              "日本【には】四季がある。",
+              "!in order to"
+            ]
+          ]
+        },
+        unless: {
+          nextText: [
+            "いかない",
+            "いきません",
+            "いかなかった"
+          ]
+        }
+      },
+      {
+        id: "ni-mo",
+        kind: "stacked",
+        level: "N5",
+        surfaces: [
+          "にも"
+        ],
+        components: [
+          "に",
+          "も"
+        ],
+        tokenPos: [
+          "助詞,格助詞",
+          "助詞,係助詞",
+          "助詞,副助詞"
+        ],
+        meanings: [
+          {
+            text: "also / even to, at, in X"
+          }
+        ],
+        replacesRules: [],
+        tests: {
+          match: [
+            "私【にも】分からない。",
+            "弟【にも】あげた。",
+            "京都【にも】行きました。"
+          ],
+          miss: [
+            "雨にもかかわらず出かけた。"
+          ]
+        },
+        unless: {
+          nextText: [
+            "かかわらず",
+            "関わらず",
+            "拘わらず",
+            "まして",
+            "増して",
+            "ほどが",
+            "程が"
+          ]
+        }
+      },
+      {
+        id: "de-wa",
+        kind: "stacked",
+        level: "N5",
+        surfaces: [
+          "では"
+        ],
+        components: [
+          "で",
+          "は"
+        ],
+        tokenPos: [
+          "助詞,格助詞",
+          "助詞,係助詞",
+          "助動詞",
+          "接続詞"
+        ],
+        meanings: [
+          {
+            text: "at / in / by X (as topic or contrast)"
+          },
+          {
+            text: "is not (copula negation: 学生ではない)",
+            when: {
+              nextText: [
+                "ない",
+                "なかっ",
+                "なく",
+                "ありません",
+                "ありませ",
+                "あるまい"
+              ]
+            },
+            mode: "override"
+          },
+          {
+            text: "well then, in that case (conjunction)",
+            when: {
+              sentenceStart: true
+            },
+            mode: "override"
+          }
+        ],
+        replacesRules: [],
+        tests: {
+          match: [
+            "学生【では】ありません。",
+            "東京【では】雪が降った。",
+            "日本【では】車は左を走る。",
+            "【では】、始めましょう。"
+          ],
+          miss: [
+            "本を読んではいけない。"
+          ],
+          meanings: [
+            [
+              "学生【では】ありません。",
+              "is not"
+            ],
+            [
+              "東京【では】雪が降った。",
+              "!is not"
+            ],
+            [
+              "東京【では】雪が降った。",
+              "at / in / by X"
+            ],
+            [
+              "【では】、始めましょう。",
+              "well then"
+            ],
+            [
+              "学生【では】ない。",
+              "is not"
+            ]
+          ]
+        }
+      },
+      {
+        id: "de-mo",
+        kind: "stacked",
+        level: "N4",
+        surfaces: [
+          "でも"
+        ],
+        components: [
+          "で",
+          "も"
+        ],
+        tokenPos: [
+          "助詞,格助詞",
+          "助詞,係助詞",
+          "助詞,副助詞",
+          "助動詞",
+          "接続詞"
+        ],
+        meanings: [
+          {
+            text: "even (at / with / in X); … or something (お茶でも)"
+          },
+          {
+            text: "but, however (sentence-initial conjunction)",
+            when: {
+              sentenceStart: true
+            },
+            mode: "override"
+          },
+          {
+            text: "any- (question word + でも: 何でも = anything, いつでも = any time)",
+            when: {
+              prevQuestionWord: true
+            },
+            mode: "override"
+          }
+        ],
+        replacesRules: [
+          "120",
+          "121"
+        ],
+        tests: {
+          match: [
+            "【でも】、行きたくない。",
+            "何【でも】食べます。",
+            "子供【でも】分かる。",
+            "お茶【でも】飲みませんか。",
+            "いつ【でも】来てください。"
+          ],
+          miss: [
+            "本を読んでも分からない。"
+          ],
+          meanings: [
+            [
+              "【でも】、行きたくない。",
+              "but"
+            ],
+            [
+              "何【でも】食べます。",
+              "any-"
+            ],
+            [
+              "子供【でも】分かる。",
+              "even"
+            ]
+          ]
+        }
+      },
+      {
+        id: "to-wa",
+        kind: "stacked",
+        level: "N3",
+        surfaces: [
+          "とは"
+        ],
+        components: [
+          "と",
+          "は"
+        ],
+        tokenPos: [
+          "助詞,格助詞",
+          "助詞,係助詞"
+        ],
+        meanings: [
+          {
+            text: "with X (contrast: 君とは話さない)"
+          },
+          {
+            text: 'X とは: defining X ("what is called X", "X means…")',
+            when: {
+              prevPos: [
+                "名詞"
+              ]
+            },
+            mode: "also"
+          },
+          {
+            text: 'clause + とは: surprise ("to think that…!")',
+            when: {
+              prevPos: [
+                "動詞",
+                "形容詞",
+                "助動詞"
+              ]
+            },
+            mode: "override"
+          }
+        ],
+        replacesRules: [],
+        tests: {
+          match: [
+            "愛【とは】何か。",
+            "君【とは】話さない。",
+            "彼が来る【とは】思わなかった。"
+          ],
+          miss: [
+            "友達と話した。",
+            "高い物がいいとは限らない。"
+          ],
+          meanings: [
+            [
+              "愛【とは】何か。",
+              "defining X"
+            ],
+            [
+              "愛【とは】何か。",
+              "with X"
+            ],
+            [
+              "彼が来る【とは】思わなかった。",
+              "surprise"
+            ],
+            [
+              "彼が来る【とは】思わなかった。",
+              "!with X"
+            ]
+          ]
+        },
+        unless: {
+          nextText: [
+            "限ら",
+            "限り",
+            "言え",
+            "いえ",
+            "言って",
+            "いって",
+            "いう",
+            "言う"
+          ]
+        }
+      },
+      {
+        id: "to-mo",
+        kind: "stacked",
+        level: "N4",
+        surfaces: [
+          "とも"
+        ],
+        components: [
+          "と",
+          "も"
+        ],
+        tokenPos: [
+          "助詞,格助詞",
+          "助詞,係助詞",
+          "助詞,副助詞"
+        ],
+        meanings: [
+          {
+            text: "with X too, also with X"
+          },
+          {
+            text: "both / all (number or counter + とも: 二人とも)",
+            when: {
+              prevNumber: true
+            },
+            mode: "override"
+          }
+        ],
+        replacesRules: [],
+        tests: {
+          match: [
+            "二人【とも】来た。",
+            "三つ【とも】おいしい。",
+            "彼【とも】話した。"
+          ],
+          miss: [
+            "少なくとも三人いる。"
+          ],
+          meanings: [
+            [
+              "二人【とも】来た。",
+              "both / all"
+            ],
+            [
+              "彼【とも】話した。",
+              "with X too"
+            ]
+          ]
+        }
+      },
+      {
+        id: "kara-wa",
+        kind: "stacked",
+        level: "N5",
+        surfaces: [
+          "からは"
+        ],
+        components: [
+          "から",
+          "は"
+        ],
+        tokenPos: [
+          "助詞,格助詞",
+          "助詞,係助詞",
+          "助詞,副助詞"
+        ],
+        meanings: [
+          {
+            text: "from X (as topic or contrast)"
+          }
+        ],
+        replacesRules: [],
+        tests: {
+          match: [
+            "東京【からは】遠い。",
+            "駅【からは】バスで行く。",
+            "ここ【からは】見えない。"
+          ],
+          miss: [
+            "暑いから、窓を開けた。"
+          ]
+        }
+      },
+      {
+        id: "kara-mo",
+        kind: "stacked",
+        level: "N5",
+        surfaces: [
+          "からも"
+        ],
+        components: [
+          "から",
+          "も"
+        ],
+        tokenPos: [
+          "助詞,格助詞",
+          "助詞,係助詞",
+          "助詞,副助詞"
+        ],
+        meanings: [
+          {
+            text: "from X too, even from X"
+          }
+        ],
+        replacesRules: [],
+        tests: {
+          match: [
+            "先生【からも】聞いた。",
+            "海外【からも】客が来る。",
+            "ここ【からも】見える。"
+          ],
+          miss: [
+            "暑いからもう帰る。"
+          ]
+        }
+      },
+      {
+        id: "made-wa",
+        kind: "stacked",
+        level: "N5",
+        surfaces: [
+          "までは"
+        ],
+        components: [
+          "まで",
+          "は"
+        ],
+        tokenPos: [
+          "助詞,格助詞",
+          "助詞,係助詞",
+          "助詞,副助詞"
+        ],
+        meanings: [
+          {
+            text: "up to / until X (as topic or contrast)"
+          }
+        ],
+        replacesRules: [],
+        tests: {
+          match: [
+            "駅【までは】歩く。",
+            "五時【までは】ここにいる。",
+            "昨日【までは】元気だった。"
+          ],
+          miss: [
+            "まだ来ない。"
+          ]
+        }
+      },
+      {
+        id: "made-mo",
+        kind: "stacked",
+        level: "N5",
+        surfaces: [
+          "までも"
+        ],
+        components: [
+          "まで",
+          "も"
+        ],
+        tokenPos: [
+          "助詞,格助詞",
+          "助詞,係助詞",
+          "助詞,副助詞"
+        ],
+        meanings: [
+          {
+            text: "even X, even up to X"
+          }
+        ],
+        replacesRules: [],
+        tests: {
+          match: [
+            "子供【までも】知っている。",
+            "昨日【までも】雨だった。",
+            "犬【までも】逃げた。"
+          ],
+          miss: [
+            "言うまでもない。"
+          ]
+        }
+      },
+      {
+        id: "e-wa",
+        kind: "stacked",
+        level: "N5",
+        surfaces: [
+          "へは"
+        ],
+        components: [
+          "へ",
+          "は"
+        ],
+        tokenPos: [
+          "助詞,格助詞",
+          "助詞,係助詞",
+          "助詞,副助詞"
+        ],
+        meanings: [
+          {
+            text: "to X (as topic or contrast)"
+          }
+        ],
+        replacesRules: [],
+        tests: {
+          match: [
+            "学校【へは】行かない。",
+            "東京【へは】新幹線で行く。",
+            "海【へは】行ったことがない。"
+          ],
+          miss: [
+            "へえ、そうなんだ。"
+          ]
+        }
+      },
+      {
+        id: "e-mo",
+        kind: "stacked",
+        level: "N5",
+        surfaces: [
+          "へも"
+        ],
+        components: [
+          "へ",
+          "も"
+        ],
+        tokenPos: [
+          "助詞,格助詞",
+          "助詞,係助詞",
+          "助詞,副助詞"
+        ],
+        meanings: [
+          {
+            text: "to X too"
+          }
+        ],
+        replacesRules: [],
+        tests: {
+          match: [
+            "大阪【へも】行った。",
+            "北海道【へも】行きたい。",
+            "そちら【へも】伺います。"
+          ],
+          miss: [
+            "へえ、すごい。"
+          ]
+        }
+      }
+    ]
+  };
+
+  // src/core/patterns.js
   var SENT_END = /^[。！？!?\n]$/;
+  function compilePatterns(data) {
+    const questionWords = new Set(data.questionWords || []);
+    const list = (data.patterns || []).map((p) => ({
+      ...p,
+      surfaces: [...p.surfaces].sort((a, b) => b.length - a.length),
+      weak: false,
+      // patterns nest with longer numbered points (では inside 〜ではない) rather than hide
+      subsumes: /* @__PURE__ */ new Set(),
+      isPattern: true
+    }));
+    return { list, byId: new Map(list.map((p) => [p.id, p])), questionWords, particleRules: data.particleRules || {} };
+  }
+  function isNumberTok(t) {
+    return t.p.startsWith("名詞,数") || t.p.startsWith("名詞,接尾,助数詞") || /^[0-9０-９一二三四五六七八九十百千万]+[人つ個本枚匹台回度]?$/.test(t.s);
+  }
+  function evalCond(c, ctx) {
+    if (!c) return true;
+    const { toks, i, j, qw, text, end } = ctx;
+    const prev = toks[i - 1];
+    if (c.any && !c.any.some((x) => evalCond(x, ctx))) return false;
+    if (c.not && evalCond(c.not, ctx)) return false;
+    if (c.prevPos && !(prev && c.prevPos.some((v) => prev.p.startsWith(v)))) return false;
+    if (c.prevForm && !(prev && c.prevForm.some((v) => prev.f.startsWith(v)))) return false;
+    if (c.prevSurface && !(prev && c.prevSurface.includes(prev.s))) return false;
+    if (c.prevBase && !(prev && c.prevBase.includes(prev.b))) return false;
+    if (c.prevQuestionWord && !(prev && (qw.has(prev.s) || qw.has(prev.b)))) return false;
+    if (c.prevNumber && !(prev && isNumberTok(prev))) return false;
+    if (c.sentenceStart) {
+      for (let k = 0; k < i; k++) if (!toks[k].p.startsWith("記号")) return false;
+    }
+    if (c.nextText) {
+      const after = text.slice(end);
+      if (!c.nextText.some((v) => after.startsWith(v))) return false;
+    }
+    if (c.nextBase) {
+      const win = c.nextWindow || 4;
+      let ok = false;
+      for (let k = j; k < toks.length && k < j + win; k++) {
+        if (SENT_END.test(toks[k].s)) break;
+        if (c.nextBase.includes(toks[k].b) || c.nextBase.includes(toks[k].s)) {
+          ok = true;
+          break;
+        }
+      }
+      if (!ok) return false;
+    }
+    return true;
+  }
+  function selectMeanings(p, ctx) {
+    const overrides = [];
+    const also = [];
+    const defaults = [];
+    p.meanings.forEach((m, k) => {
+      if (!m.when) defaults.push(k);
+      else if (evalCond(m.when, ctx)) (m.mode === "also" ? also : overrides).push(k);
+    });
+    return overrides.length ? overrides : [...defaults, ...also];
+  }
+  function matchPatterns(cp, toks, text) {
+    if (!cp || !cp.list.length) return [];
+    const cands = [];
+    for (let i = 0; i < toks.length; i++) {
+      for (const p of cp.list) {
+        for (const surf of p.surfaces) {
+          if (!text.startsWith(surf, toks[i].start)) continue;
+          let j = i;
+          let len = 0;
+          while (j < toks.length && len < surf.length) {
+            len += toks[j].s.length;
+            j++;
+          }
+          if (len !== surf.length) continue;
+          if (p.tokenPos) {
+            let ok = true;
+            for (let k = i; k < j; k++) if (!p.tokenPos.some((v) => toks[k].p.startsWith(v))) {
+              ok = false;
+              break;
+            }
+            if (!ok) continue;
+          }
+          const ctx = { toks, i, j, qw: cp.questionWords, text, end: toks[j - 1].end };
+          if (p.if && !evalCond(p.if, ctx)) continue;
+          if (p.unless && evalCond(p.unless, ctx)) continue;
+          cands.push({ p, i, j, len, ctx });
+          break;
+        }
+      }
+    }
+    cands.sort((a, b) => b.len - a.len || a.i - b.i);
+    const taken = new Uint8Array(toks.length);
+    const out = [];
+    for (const c of cands) {
+      let free = true;
+      for (let k = c.i; k < c.j; k++) if (taken[k]) {
+        free = false;
+        break;
+      }
+      if (!free) continue;
+      for (let k = c.i; k < c.j; k++) taken[k] = 1;
+      const start = toks[c.i].start;
+      const end = toks[c.j - 1].end;
+      out.push({ id: c.p.id, segs: [[start, end]], start, end, tokFrom: c.i, tokTo: c.j, meanings: selectMeanings(c.p, c.ctx), pattern: true });
+    }
+    return out.sort((a, b) => a.start - b.start);
+  }
+
+  // src/core/engine.js
+  var SENT_END2 = /^[。！？!?\n]$/;
   function compileRules(rulesFile) {
     const macros = rulesFile.macros || {};
     const compiled2 = [];
@@ -8822,7 +10317,7 @@
       return { s, b, p, f: k.conjugated_form || "*", t: k.conjugated_type || "*", r: k.reading || "", start, end: start + s.length };
     });
   }
-  function matchSentence(compiled2, toks, text) {
+  function matchSentence(compiled2, toks, text, patterns2) {
     const sentence = { text, words: /* @__PURE__ */ new Set() };
     for (const t of toks) {
       sentence.words.add(t.s);
@@ -8843,7 +10338,10 @@
         }
       }
     }
-    return dedupeSelf(raw);
+    const pms = patterns2 ? matchPatterns(patterns2, toks, text) : [];
+    if (!pms.length) return dedupeSelf(raw);
+    const kept = raw.filter((m) => !pms.some((pm) => m.start >= pm.start && m.end <= pm.end));
+    return [...dedupeSelf(kept), ...pms];
   }
   function matchAt(seq, toks, i) {
     let result = null;
@@ -8889,7 +10387,7 @@
         for (let c = 0; c <= el2.max; c++) {
           if (c > 0) {
             const t = toks[ti + c - 1];
-            if (!t || SENT_END.test(t.s)) return false;
+            if (!t || SENT_END2.test(t.s)) return false;
           }
           const add = [];
           for (let j = 0; j < c; j++) add.push([ti + j, false]);
@@ -9474,6 +10972,9 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
 .switch:checked { background: var(--accent); }
 .switch:checked::after { left: 21px; }
 .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.means { margin: 4px 0 0; padding-left: 18px; }
+.means li { margin: 1px 0; }
+.other, .comp { margin-top: 4px; color: var(--muted); font-size: 12.5px; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex: none; }
 .seg button { font: inherit; font-size: 12.5px; padding: 5px 9px; border: 0; background: var(--btn); color: var(--fg); cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--line); }
@@ -9558,11 +11059,14 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
             "div",
             { class: "head" },
             el("span", { class: "dot", style: `background:${color}` }),
-            el("span", { class: "id", text: "#" + it.id }),
+            el("span", { class: "id", text: (/^\d+$/.test(it.id) ? "#" : "") + it.id }),
             el("span", { class: "pat", text: it.pattern }),
             el("span", { class: "stage", text: STAGE_LABEL[it.stage] || "" })
           ),
           it.meaning ? el("div", { class: "mean", text: it.meaning }) : null,
+          it.meanings ? el("ul", { class: "means" }, ...it.meanings.map((t) => el("li", { text: t }))) : null,
+          it.otherMeanings && it.otherMeanings.length ? el("div", { class: "other" }, "Other uses: ", ...it.otherMeanings.map((t, k) => (k ? " · " : "") + t)) : null,
+          it.components ? el("div", { class: "comp", text: "Parts: " + it.components.join(" + ") }) : null,
           el("div", { class: "span" }, "「", el("b", { text: it.text }), "」"),
           this.stageButtons(it.id, it.stage, () => this.closePopup())
         ));
@@ -9726,7 +11230,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
             el(
               "div",
               { class: "txt" },
-              el("div", {}, el("span", { class: "meta", text: `#${r.id} · ${r.level} ` }), el("span", { class: "p", text: r.pattern })),
+              el("div", {}, el("span", { class: "meta", text: `${r.particle ? "particle" : "#" + r.id} · ${r.level} ` }), el("span", { class: "p", text: r.pattern })),
               el("div", { class: "m", text: r.supported ? r.meaning : r.meaning + " (not detectable yet)" })
             ),
             this.stageButtons(r.id, stage, () => {
@@ -9922,6 +11426,12 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     if (row.stage === "automatic") return KNOWN;
     return NONE;
   }
+  function colorIndex(id, n) {
+    if (/^\d+$/.test(id)) return Number(id) % n;
+    let h = 0;
+    for (const c of id) h = h * 31 + c.charCodeAt(0) >>> 0;
+    return h % n;
+  }
   function computeActive(settings2, paletteSize, allIds = []) {
     const strong = /* @__PURE__ */ new Set();
     const faint = /* @__PURE__ */ new Set();
@@ -9931,8 +11441,8 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       if (st === LEARN) strong.add(id);
       else if (st === FAINT && settings2.caughtUnderline) faint.add(id);
     }
-    const sorted = [...strong].sort((a, b) => a - b);
-    const colorOf = new Map(sorted.map((id) => [id, Number(id) % paletteSize]));
+    const sorted = [...strong].sort((a, b) => (+a || 1e9) - (+b || 1e9) || (a < b ? -1 : 1));
+    const colorOf = new Map(sorted.map((id) => [id, colorIndex(id, paletteSize)]));
     return { strong: sorted, faint, colorOf };
   }
   var DEFAULT_SETTINGS = {
@@ -9962,7 +11472,22 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
         raw = null;
       }
     }
-    return { ...DEFAULT_SETTINGS, ...raw || {} };
+    return migrateProgress({ ...DEFAULT_SETTINGS, ...raw || {} });
+  }
+  function migrateProgress(s) {
+    const progress = { ...s.progress || {} };
+    let changed = false;
+    for (const p of particle_patterns_default.patterns) {
+      if (progress[p.id]) continue;
+      for (const old of p.replacesRules || []) {
+        if (progress[old]) {
+          progress[p.id] = progress[old];
+          changed = true;
+          break;
+        }
+      }
+    }
+    return changed ? { ...s, progress } : s;
   }
   function storeSettings(s) {
     if (hasGM) GM_setValue("settings", s);
@@ -9995,7 +11520,9 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     }
   };
   var settings = loadSettings();
-  var ALL_IDS = Object.keys(grammar_rules_default.rules).filter((id) => grammar_rules_default.rules[id].supported);
+  var patterns = compilePatterns(particle_patterns_default);
+  var ALL_IDS = [...Object.keys(grammar_rules_default.rules).filter((id) => grammar_rules_default.rules[id].supported), ...patterns.list.map((p) => p.id)];
+  var isKnownId = (id) => grammar_rules_default.rules[id] && grammar_rules_default.rules[id].supported || patterns.byId.has(id);
   var active = computeActive(settings, PALETTE.length, ALL_IDS);
   var compiled = [];
   var byId = /* @__PURE__ */ new Map();
@@ -10042,7 +11569,10 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       applySettings();
     },
     stageOf: (id) => effectiveStage(settings, id),
-    listRules: () => Object.entries(grammar_rules_default.rules).map(([id, r]) => ({ id, level: r.level, pattern: r.pattern, meaning: r.meaning, supported: !!r.supported })),
+    listRules: () => [
+      ...Object.entries(grammar_rules_default.rules).filter(([, r]) => !r.movedTo).map(([id, r]) => ({ id, level: r.level, pattern: r.pattern, meaning: r.meaning, supported: !!r.supported })),
+      ...patterns.list.map((p) => ({ id: p.id, level: p.level, pattern: patternTitle(p), meaning: p.meanings.map((m) => m.text).join(" · "), supported: true, particle: true }))
+    ].sort((a, b) => levelRank(a.level) - levelRank(b.level) || orderKey(a) - orderKey(b)),
     importCsv: async (text, name) => {
       const { rows, warnings } = importGrammarCsv(text);
       settings = { ...settings, csvRows: rows, progress: {}, csvInfo: { name, importedAt: Date.now(), count: Object.keys(rows).length } };
@@ -10052,7 +11582,25 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     },
     status: () => statusInfo()
   });
+  var levelRank = (l) => ({ N5: 0, N4: 1, N3: 2, N2: 3, N1: 4 })[l] ?? 5;
+  var orderKey = (x) => /^\d+$/.test(x.id) ? +x.id : 1e4;
+  function patternTitle(p) {
+    return p.surfaces.slice(0, 3).map((x) => "〜" + x).join(" / ");
+  }
   function ruleInfo(id) {
+    const pat = patterns.byId.get(id);
+    if (pat) {
+      return {
+        pattern: patternTitle(pat),
+        meaning: "",
+        stage: effectiveStage(settings, id),
+        components: pat.components.map((c2) => {
+          const rid = particle_patterns_default.particleRules[c2];
+          const r2 = rid && grammar_rules_default.rules[rid];
+          return r2 ? `${c2} (#${rid} ${r2.meaning})` : c2;
+        })
+      };
+    }
     const r = grammar_rules_default.rules[id];
     const c = (settings.csvRows || {})[id];
     return {
@@ -10062,7 +11610,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     };
   }
   function statusInfo() {
-    const unsupported = [...active.strong, ...active.faint].filter((id) => !(grammar_rules_default.rules[id] && grammar_rules_default.rules[id].supported) && (settings.progress || {})[id]);
+    const unsupported = [...active.strong, ...active.faint].filter((id) => !isKnownId(id) && (settings.progress || {})[id]);
     const dict = { idle: "dictionary not loaded yet", loading: "loading dictionary…", downloading: `downloading dictionary… ${downloadPct}%`, ready: "dictionary ready (offline)", error: "dictionary error: " + tokenizerError }[tokenizerState];
     const mode = renderer instanceof HighlightRenderer ? "CSS highlights" : "span fallback";
     return {
@@ -10081,6 +11629,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     for (const id of ids) if (grammar_rules_default.rules[id]) subset[id] = grammar_rules_default.rules[id];
     compiled = compileRules({ macros: grammar_rules_default.macros, rules: subset });
     byId = new Map(compiled.map((r) => [r.id, r]));
+    for (const p of patterns.list) byId.set(p.id, p);
     rulesetVersion++;
     matchCache.clear();
     for (const st of states.values()) renderer.clear(st);
@@ -10241,10 +11790,10 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
             toks = normalizeTokens(tokenizer.tokenize(sent));
             tokenCache.set(sent, toks);
           }
-          ms = matchSentence(compiled, toks, sent);
+          ms = matchSentence(compiled, toks, sent, patterns);
           matchCache.set(sent, ms);
         }
-        for (const m of ms) job.acc.push({ id: m.id, segs: m.segs.map(([a, b]) => [a + s, b + s]), start: m.start + s, end: m.end + s });
+        for (const m of ms) job.acc.push({ ...m, segs: m.segs.map(([a, b]) => [a + s, b + s]), start: m.start + s, end: m.end + s });
       }
       if (job.i < sentences.length) return;
     }
@@ -10353,12 +11902,15 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     e.stopImmediatePropagation();
     const len = (m) => m.segs.reduce((a, s) => a + s[1] - s[0], 0);
     hits.sort((a, b) => len(a.p.match) - len(b.p.match));
-    const items = hits.map(({ p, st }) => ({
-      id: p.id,
-      style: p.style,
-      ...ruleInfo(p.id),
-      text: p.match.segs.map(([a, b]) => st.text.slice(a, b)).join("…")
-    }));
+    const items = hits.map(({ p, st }) => {
+      const item = { id: p.id, style: p.style, ...ruleInfo(p.id), text: p.match.segs.map(([a, b]) => st.text.slice(a, b)).join("…") };
+      const pat = patterns.byId.get(p.id);
+      if (pat) {
+        item.meanings = p.match.meanings.map((k) => pat.meanings[k].text);
+        item.otherMeanings = pat.meanings.map((m) => m.text).filter((t) => !item.meanings.includes(t));
+      }
+      return item;
+    });
     ui.showPopup(items, x, y, pageIsDark(e.target));
   }
   function boot() {

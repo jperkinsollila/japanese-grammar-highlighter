@@ -27,6 +27,7 @@
   // Stages the harness starts with (as if imported from grammar.csv).
   window.JGH_HARNESS_DEFAULTS = { settings: {
     enabled: true, caughtUnderline: true, showButton: true, defaultStage: 'none',
+    progress: { 'ni-wa': 'learn', '4': 'learn' },
     csvInfo: { name: 'sample', importedAt: 0, count: 9 },
     csvRows: {
       '29': { stage: 'confirmed', pattern: '〜ている', meaning: 'ongoing action / state' },
@@ -63,11 +64,13 @@
       <p data-expect="かもしれない">明日は雨が降るかもしれない。</p>
       <p data-expect="そう">この<ruby>果物<rt>くだもの</rt></ruby>はとてもおいしそうだ。</p>
       <p data-expect="ても">雨が降っても行く。</p>
-      <p data-expect="たら">家に<ruby>帰<rt>かえ</rt></ruby>ったら電話して。</p>
+      <p data-expect="に|たら">家に<ruby>帰<rt>かえ</rt></ruby>ったら電話して。</p>
       <p data-expect="でいる">彼は本を読ん
           でいる。</p>
       <p data-expect="てしまっ|てい">全部食べてしまっていた。</p>
-      <p data-expect="">ここには何もない。</p>
+      <p data-expect="には">ここには何もない。</p>
+      <p data-expect="には|に" id="niwa">私には分からないが、駅に行く。</p>
+      <p data-expect="">何もない。</p>
     </div></div>
   </div>
 </div>

@@ -1,6 +1,6 @@
 {
   "name": "grammar-highlighter",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Japanese grammar highlighter userscript",
   "scripts": {
     "build": "node src/build.js",
@@ -9,7 +9,8 @@
     "test:browser": "node tests/browser-check.mjs",
     "serve": "node tests/serve.js 8080",
     "remap": "node src/remap-ids.js",
-    "format-rules": "node src/rules-io.js"
+    "format-rules": "node src/rules-io.js",
+    "demo:patterns": "node tools/patterns-demo.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",

@@ -37,18 +37,20 @@
 
   const dicPath = window.KUROMOJI_LOCAL ? '../node_modules/kuromoji/dict/' : 'https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/';
   const rules = await (await fetch('../src/grammar-rules.json')).json();
+  const patternsFile = await (await fetch('../src/particle-patterns.json')).json();
   const tokenizer = await new Promise((res, rej) => kuromoji.builder({ dicPath }).build((e, t) => (e ? rej(e) : res(t))));
   const t0 = performance.now();
-  const { results, problems } = runAllTests(rules, (s) => tokenizer.tokenize(s));
+  const { results, problems } = runAllTests(rules, (s) => tokenizer.tokenize(s), { patternsFile });
   if (problems.length) { const pre = document.createElement('pre'); pre.className = 'fail-detail'; pre.textContent = problems.join('\n'); document.getElementById('summary').after(pre); }
   const ms = performance.now() - t0;
 
   const tbody = document.querySelector('#results tbody');
-  let pass = 0, fail = 0, stub = 0;
+  let pass = 0, fail = 0, stub = 0, moved = 0;
   for (const r of results) {
     const tr = document.createElement('tr');
     tr.className = r.status;
     tr.dataset.id = r.id;
+    if (r.status === 'moved') { moved++; continue; }
     const cells = ['#' + r.id, r.rule.level, r.rule.pattern];
     for (const c of cells) { const td = document.createElement('td'); td.textContent = c; tr.append(td); }
     const td = document.createElement('td');
@@ -65,7 +67,7 @@
     if (r.status === 'pass') pass++; else if (r.status === 'fail') fail++; else stub++;
   }
   const summary = document.getElementById('summary');
-  summary.textContent = `${pass} passed, ${fail} failed, ${stub} unsupported stubs — ${results.length} rules in ${ms.toFixed(0)} ms`;
+  summary.textContent = `${pass} passed, ${fail} failed, ${stub} unsupported stubs, ${moved} moved to particle patterns — ${results.length} entries in ${ms.toFixed(0)} ms`;
   summary.style.color = fail || problems.length ? 'var(--fail)' : 'var(--pass)';
   document.documentElement.dataset.done = JSON.stringify({ pass, fail: fail + problems.length, stub });
 
@@ -75,6 +77,7 @@
     const m = /^(\d+)(?:-(\d+))?$/.exec(v);
     for (const tr of tbody.rows) {
       const id = +tr.dataset.id;
+      if (Number.isNaN(id)) { tr.style.display = m ? 'none' : ''; continue; }
       tr.style.display = !m ? '' : (id >= +m[1] && id <= +(m[2] || m[1]) ? '' : 'none');
     }
   };

@@ -102,6 +102,15 @@ export function effectiveStage(settings, id) {
   return NONE;
 }
 
+// Fixed colour per point: numbered points use # mod palette, particle patterns a hash of
+// their id, so marking other points never changes a point's colour.
+export function colorIndex(id, n) {
+  if (/^\d+$/.test(id)) return Number(id) % n;
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % n;
+}
+
 // Which rules to highlight and how. Returns { strong: [ids sorted], faint: Set, colorOf: Map }
 // allIds: every grammar point that exists (untouched ones take the default stage).
 export function computeActive(settings, paletteSize, allIds = []) {
@@ -113,9 +122,9 @@ export function computeActive(settings, paletteSize, allIds = []) {
     if (st === LEARN) strong.add(id);
     else if (st === FAINT && settings.caughtUnderline) faint.add(id);
   }
-  const sorted = [...strong].sort((a, b) => a - b);
+  const sorted = [...strong].sort((a, b) => (+a || 1e9) - (+b || 1e9) || (a < b ? -1 : 1));
   // Colour is tied to the # itself, so marking other points never changes a point's colour.
-  const colorOf = new Map(sorted.map((id) => [id, Number(id) % paletteSize]));
+  const colorOf = new Map(sorted.map((id) => [id, colorIndex(id, paletteSize)]));
   return { strong: sorted, faint, colorOf };
 }
 

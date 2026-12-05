@@ -101,6 +101,36 @@ try {
   await page.click('#edgeR');
   check(await page.evaluate(() => window.__lastLog.startsWith('page turn')), 'edge page-turn button still works');
 
+  // Particle pattern: tap には → popup shows the pattern, its meaning for this sentence and its parts.
+  const niwaPt = await page.evaluate(() => {
+    const p = document.getElementById('niwa');
+    const r = document.createRange(); r.setStart(p.firstChild, 1); r.setEnd(p.firstChild, 3);
+    const b = r.getClientRects()[0]; return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+  });
+  await page.mouse.click(niwaPt.x, niwaPt.y);
+  const niwaPopup = await page.evaluate(() => document.querySelector('div[data-jgh-ui]').shadowRoot.querySelector('.popup')?.innerText || '');
+  check(/には/.test(niwaPopup) && /for X/.test(niwaPopup) && /Parts: に/.test(niwaPopup) && !/#4 /.test(niwaPopup.split('Parts:')[0]),
+    `には popup shows pattern meaning + parts: ${JSON.stringify(niwaPopup)}`);
+  await page.mouse.click(600, 120);
+
+  const root = () => 'document.querySelector("div[data-jgh-ui]").shadowRoot';
+  // Independence: marking には Known leaves に highlighted (and the に inside には stays unpainted).
+  await page.evaluate(() => document.querySelector('.harness-menu').click());
+  await page.evaluate(`(() => { const r = ${root()}; const i = r.querySelector('.filters input'); i.value = 'には'; i.dispatchEvent(new Event('input')); })()`);
+  await page.evaluate(`(() => { const r = ${root()}; const row = [...r.querySelectorAll('.gp')].find((g) => g.textContent.includes('〜には')); [...row.querySelectorAll('.seg button')].find((b) => b.textContent.startsWith('Known')).click(); })()`);
+  await page.waitForTimeout(1500);
+  const niwaRanges = await page.evaluate(() => {
+    const p = document.getElementById('niwa'); const out = [];
+    for (const h of CSS.highlights.values()) for (const r of h) if (!r.collapsed && p.contains(r.startContainer)) out.push(r.toString());
+    return out.join('|');
+  });
+  await page.evaluate(`${root()}.querySelector('.actions .btn').click()`);
+  check(niwaRanges === 'に', `には Known → only the separate に stays highlighted (got [${niwaRanges}])`);
+  // put には back on Learn for the later layout checks
+  await page.evaluate(() => document.querySelector('.harness-menu').click());
+  await page.evaluate(`(() => { const r = ${root()}; const i = r.querySelector('.filters input'); i.value = 'には'; i.dispatchEvent(new Event('input')); const row = [...r.querySelectorAll('.gp')].find((g) => g.textContent.includes('〜には')); [...row.querySelectorAll('.seg button')].find((b) => b.textContent === 'Learn').click(); r.querySelector('.actions .btn').click(); })()`);
+  await page.waitForTimeout(1500);
+
   // Dark + sepia screenshots with popup.
   for (const theme of ['sepia', 'dark']) {
     await page.click(`[data-theme="${theme}"]`);
@@ -133,7 +163,6 @@ try {
   if (shots) await page.screenshot({ path: path.join(shots, 'panel.png') });
 
   // Grammar list: set #57 (〜ないで) to Learn from the list, via search.
-  const root = () => 'document.querySelector("div[data-jgh-ui]").shadowRoot';
   await page.evaluate(`(() => { const r = ${root()}; const i = r.querySelector('.filters input'); i.value = '57'; i.dispatchEvent(new Event('input')); })()`);
   await page.evaluate(`(() => { const r = ${root()}; const row = [...r.querySelectorAll('.gp')].find((g) => g.textContent.includes('#57 ')); [...row.querySelectorAll('.seg button')].find((b) => b.textContent === 'Learn').click(); })()`);
   check(await page.evaluate(`${root()}.querySelector('.legend').textContent.includes('#57')`), 'Learn from the grammar list adds the point to "Learning now"');
@@ -161,7 +190,7 @@ try {
   const countFor = () => page.evaluate((n) => { let k = 0; const h = CSS.highlights.get(n); if (h) for (const r of h) if (!r.collapsed) k++; return k; }, tapTarget.name);
   check(await countFor() === 0, `Known ✓ on #${markedId} removes its highlight`);
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('jgh-harness:settings')).progress);
-  check(stored[markedId] === 'known' && stored['57'] === 'learn', `progress saved: ${JSON.stringify(stored)}`);
+  check(stored[markedId] === 'known' && stored['57'] === 'learn' && stored['ni-wa'] === 'learn', `progress saved: ${JSON.stringify(stored)}`);
   await page.reload();
   await page.waitForFunction(() => +document.documentElement.dataset.jghPainted > 0, null, { timeout: 90000 });
   await page.waitForTimeout(1200);

@@ -22,6 +22,8 @@
 //   {"look": "!", "seq": ["gap:4", "b:かかる"]}  lookahead of a whole sequence ("=", "!")
 //   {"alt": [[...], [...]], "q": "?", "mark": false}   alternation group
 
+import { matchPatterns } from './patterns.js';
+
 const SENT_END = /^[。！？!?\n]$/;
 
 export function compileRules(rulesFile) {
@@ -199,7 +201,10 @@ export function normalizeTokens(kTokens) {
 
 // Run all rules over one tokenized sentence. Returns non-overlapping-resolved matches:
 // [{ id, segs: [[start, end], ...], start, end }] with character offsets into `text`.
-export function matchSentence(compiled, toks, text) {
+// `patterns` (optional): result of compilePatterns(). Particle patterns are matched first;
+// numbered matches lying inside a pattern (に and は inside には, と inside によると) are
+// dropped whether or not the pattern is active, so toggling に never affects には and vice versa.
+export function matchSentence(compiled, toks, text, patterns) {
   const sentence = { text, words: new Set() };
   for (const t of toks) { sentence.words.add(t.s); sentence.words.add(t.b); }
   const raw = [];
@@ -217,7 +222,11 @@ export function matchSentence(compiled, toks, text) {
       }
     }
   }
-  return dedupeSelf(raw);
+  const pms = patterns ? matchPatterns(patterns, toks, text) : [];
+  if (!pms.length) return dedupeSelf(raw);
+  // Anything lying entirely inside a pattern is a fragment of it (に・は in には, と in によると).
+  const kept = raw.filter((m) => !pms.some((pm) => m.start >= pm.start && m.end <= pm.end));
+  return [...dedupeSelf(kept), ...pms];
 }
 
 function matchAt(seq, toks, i) {
@@ -390,17 +399,17 @@ export function splitSentences(text, maxLen = 160) {
 }
 
 // Analyse a full text block with a tokenizer function (string -> kuromoji tokens).
-export function analyzeText(compiled, tokenize, text, cache) {
+export function analyzeText(compiled, tokenize, text, cache, patterns) {
   const all = [];
   for (const [s, e] of splitSentences(text)) {
     const sent = text.slice(s, e);
     if (!/[぀-ヿ㐀-鿿]/.test(sent)) continue;
     let ms = cache && cache.get(sent);
     if (!ms) {
-      ms = matchSentence(compiled, normalizeTokens(tokenize(sent)), sent);
+      ms = matchSentence(compiled, normalizeTokens(tokenize(sent)), sent, patterns);
       if (cache) cache.set(sent, ms);
     }
-    for (const m of ms) all.push({ id: m.id, segs: m.segs.map(([a, b]) => [a + s, b + s]), start: m.start + s, end: m.end + s });
+    for (const m of ms) all.push({ ...m, segs: m.segs.map(([a, b]) => [a + s, b + s]), start: m.start + s, end: m.end + s });
   }
   return all;
 }

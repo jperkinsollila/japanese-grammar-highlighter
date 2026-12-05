@@ -1,0 +1,1454 @@
+{
+  "version": 1,
+  "note": "Multi-token particle patterns, matched before single particles (longest first, non-overlapping). Toggle state is keyed by \"id\". See README \"Particle patterns\".",
+  "questionWords": [
+    "何",
+    "なに",
+    "なん",
+    "いつ",
+    "どこ",
+    "誰",
+    "だれ",
+    "どれ",
+    "どちら",
+    "どっち",
+    "どんな",
+    "どう"
+  ],
+  "particleRules": {
+    "に": "4",
+    "は": "1",
+    "で": "6",
+    "も": "8",
+    "と": "7",
+    "から": "11",
+    "まで": "12",
+    "へ": "5",
+    "を": "3"
+  },
+  "patterns": [
+    {
+      "id": "ni-tsuite",
+      "kind": "compound",
+      "level": "N3",
+      "surfaces": [
+        "について",
+        "についての",
+        "については",
+        "につき",
+        "につきまして"
+      ],
+      "components": [
+        "に",
+        "ついて"
+      ],
+      "meanings": [
+        {
+          "text": "about, concerning"
+        }
+      ],
+      "replacesRules": [
+        "156"
+      ],
+      "tests": {
+        "match": [
+          "日本の歴史【について】話しました。",
+          "日本の歴史【について】調べる。",
+          "この問題【について】話しましょう。",
+          "将来【について】考えた。"
+        ],
+        "miss": [
+          "駅に着いて電話した。"
+        ]
+      }
+    },
+    {
+      "id": "ni-taishite",
+      "kind": "compound",
+      "level": "N3",
+      "surfaces": [
+        "に対して",
+        "に対する",
+        "に対し",
+        "に対しては",
+        "にたいして"
+      ],
+      "components": [
+        "に",
+        "対して"
+      ],
+      "meanings": [
+        {
+          "text": "toward, against (a person / thing)"
+        },
+        {
+          "text": "in contrast to"
+        }
+      ],
+      "replacesRules": [
+        "157"
+      ],
+      "tests": {
+        "match": [
+          "先生【に対して】失礼です。",
+          "先生【に対して】失礼だ。",
+          "質問【に対する】答え。",
+          "兄は背が高いの【に対して】、弟は低い。"
+        ],
+        "miss": [
+          "その案に反対した。"
+        ]
+      }
+    },
+    {
+      "id": "ni-yotte",
+      "kind": "compound",
+      "level": "N3",
+      "surfaces": [
+        "によって",
+        "によっては",
+        "による",
+        "により",
+        "によります"
+      ],
+      "components": [
+        "に",
+        "よって"
+      ],
+      "meanings": [
+        {
+          "text": "by (agent / means)"
+        },
+        {
+          "text": "depending on (によっては: in some cases)"
+        },
+        {
+          "text": "due to, because of"
+        }
+      ],
+      "replacesRules": [
+        "155"
+      ],
+      "tests": {
+        "match": [
+          "人【によって】考え方が違う。",
+          "地震【による】被害が大きい。",
+          "この絵はピカソ【によって】描かれた。"
+        ],
+        "miss": [
+          "コンビニに寄って帰る。"
+        ]
+      }
+    },
+    {
+      "id": "ni-yoru-to",
+      "kind": "compound",
+      "level": "N3",
+      "surfaces": [
+        "によると",
+        "によれば",
+        "によりますと"
+      ],
+      "components": [
+        "に",
+        "よる",
+        "と"
+      ],
+      "meanings": [
+        {
+          "text": "according to"
+        }
+      ],
+      "replacesRules": [
+        "160"
+      ],
+      "tests": {
+        "match": [
+          "天気予報【によると】、明日は雨です。",
+          "天気予報【によると】明日は雨だ。",
+          "ニュース【によれば】、事故があったらしい。",
+          "先生の話【によると】試験は難しいそうだ。",
+          "ニュースによれば、事故があった。"
+        ],
+        "miss": [
+          "人によって違う。"
+        ]
+      }
+    },
+    {
+      "id": "to-shite",
+      "kind": "compound",
+      "level": "N3",
+      "surfaces": [
+        "として",
+        "としては",
+        "としての",
+        "としても"
+      ],
+      "components": [
+        "と",
+        "して"
+      ],
+      "if": {
+        "prevPos": [
+          "名詞",
+          "記号,括弧閉"
+        ]
+      },
+      "meanings": [
+        {
+          "text": "as, in the role / capacity of"
+        }
+      ],
+      "replacesRules": [
+        "159"
+      ],
+      "tests": {
+        "match": [
+          "留学生【として】日本に来た。",
+          "趣味【として】絵を描く。",
+          "親【としては】心配だ。"
+        ],
+        "miss": [
+          "寝ようとしていた。"
+        ]
+      }
+    },
+    {
+      "id": "ni-totte",
+      "kind": "compound",
+      "level": "N3",
+      "surfaces": [
+        "にとって",
+        "にとっては",
+        "にとっての",
+        "にとっても"
+      ],
+      "components": [
+        "に",
+        "とって"
+      ],
+      "meanings": [
+        {
+          "text": "for, from the standpoint of"
+        }
+      ],
+      "replacesRules": [
+        "158"
+      ],
+      "tests": {
+        "match": [
+          "私【にとって】家族が一番大切だ。",
+          "子供【にとって】難しい問題だ。",
+          "学生【にとっては】高い。"
+        ],
+        "miss": [
+          "本を手に取って読んだ。"
+        ]
+      }
+    },
+    {
+      "id": "ni-kanshite",
+      "kind": "compound",
+      "level": "N3",
+      "surfaces": [
+        "に関して",
+        "に関する",
+        "に関し",
+        "に関しては",
+        "にかんして"
+      ],
+      "components": [
+        "に",
+        "関して"
+      ],
+      "meanings": [
+        {
+          "text": "regarding, in relation to (formal)"
+        }
+      ],
+      "replacesRules": [
+        "162"
+      ],
+      "tests": {
+        "match": [
+          "この件【に関して】質問がある。",
+          "環境【に関する】本を読んだ。",
+          "その問題【に関しては】後で話す。"
+        ],
+        "miss": [
+          "この件に関係している。"
+        ]
+      }
+    },
+    {
+      "id": "ni-oite",
+      "kind": "compound",
+      "level": "N2",
+      "surfaces": [
+        "において",
+        "における",
+        "においては",
+        "においても",
+        "に於いて",
+        "に於ける"
+      ],
+      "components": [
+        "に",
+        "おいて"
+      ],
+      "meanings": [
+        {
+          "text": "in, at (formal)"
+        }
+      ],
+      "replacesRules": [
+        "271"
+      ],
+      "tests": {
+        "match": [
+          "会議は東京【において】行われる。",
+          "現代社会【における】問題。",
+          "この点【においては】賛成だ。"
+        ],
+        "miss": [
+          "いいにおいがする。"
+        ]
+      }
+    },
+    {
+      "id": "ni-shite-wa",
+      "kind": "compound",
+      "level": "N2",
+      "surfaces": [
+        "にしては"
+      ],
+      "components": [
+        "に",
+        "して",
+        "は"
+      ],
+      "meanings": [
+        {
+          "text": "for (considering that), unexpectedly for"
+        }
+      ],
+      "replacesRules": [
+        "275"
+      ],
+      "tests": {
+        "match": [
+          "初めて【にしては】上手だ。",
+          "子供【にしては】よく知っている。",
+          "十月【にしては】暑い。"
+        ],
+        "miss": [
+          "それをしては駄目だ。"
+        ]
+      }
+    },
+    {
+      "id": "wo-megutte",
+      "kind": "compound",
+      "level": "N2",
+      "surfaces": [
+        "をめぐって",
+        "をめぐる",
+        "をめぐり",
+        "を巡って",
+        "を巡る",
+        "を巡り"
+      ],
+      "components": [
+        "を",
+        "めぐって"
+      ],
+      "meanings": [
+        {
+          "text": "over, surrounding (an issue / dispute)"
+        }
+      ],
+      "replacesRules": [
+        "258"
+      ],
+      "tests": {
+        "match": [
+          "遺産【をめぐって】争いが起きた。",
+          "この問題【を巡る】議論。",
+          "新しい法律【をめぐり】、意見が分かれた。"
+        ],
+        "miss": [
+          "お寺を巡った。"
+        ]
+      }
+    },
+    {
+      "id": "ni-motozuite",
+      "kind": "compound",
+      "level": "N2",
+      "surfaces": [
+        "に基づいて",
+        "に基づく",
+        "に基づき",
+        "に基づいた",
+        "にもとづいて"
+      ],
+      "components": [
+        "に",
+        "基づいて"
+      ],
+      "meanings": [
+        {
+          "text": "based on"
+        }
+      ],
+      "replacesRules": [
+        "254"
+      ],
+      "tests": {
+        "match": [
+          "データ【に基づいて】判断する。",
+          "事実【に基づく】話。",
+          "法律【に基づき】処理する。"
+        ],
+        "miss": [
+          "基本が大切だ。"
+        ]
+      }
+    },
+    {
+      "id": "ni-watatte",
+      "kind": "compound",
+      "level": "N2",
+      "surfaces": [
+        "にわたって",
+        "にわたる",
+        "にわたり",
+        "に渡って",
+        "に渡る",
+        "に渡り"
+      ],
+      "components": [
+        "に",
+        "わたって"
+      ],
+      "meanings": [
+        {
+          "text": "over, throughout (a span of time / space)"
+        }
+      ],
+      "replacesRules": [
+        "267"
+      ],
+      "tests": {
+        "match": [
+          "三日間【にわたって】会議が行われた。",
+          "広い範囲【にわたる】被害。",
+          "十年【にわたり】研究した。"
+        ],
+        "miss": [
+          "橋を渡って行く。"
+        ]
+      }
+    },
+    {
+      "id": "ni-sotte",
+      "kind": "compound",
+      "level": "N2",
+      "surfaces": [
+        "に沿って",
+        "に沿った",
+        "に沿い",
+        "に沿う",
+        "にそって"
+      ],
+      "components": [
+        "に",
+        "沿って"
+      ],
+      "meanings": [
+        {
+          "text": "along"
+        },
+        {
+          "text": "in line with"
+        }
+      ],
+      "replacesRules": [
+        "253"
+      ],
+      "tests": {
+        "match": [
+          "川【に沿って】歩く。",
+          "計画【に沿って】進める。",
+          "お客様の希望【に沿った】商品。"
+        ],
+        "miss": [
+          "そって行く。"
+        ]
+      }
+    },
+    {
+      "id": "wo-tsuujite",
+      "kind": "compound",
+      "level": "N2",
+      "surfaces": [
+        "を通じて",
+        "を通して",
+        "を通じ",
+        "を通し",
+        "をとおして",
+        "をつうじて"
+      ],
+      "components": [
+        "を",
+        "通じて"
+      ],
+      "meanings": [
+        {
+          "text": "through, via"
+        },
+        {
+          "text": "throughout (a period)"
+        }
+      ],
+      "replacesRules": [
+        "257"
+      ],
+      "tests": {
+        "match": [
+          "友人【を通じて】彼と知り合った。",
+          "一年【を通して】暖かい。",
+          "インターネット【を通じ】、情報を集める。"
+        ],
+        "miss": [
+          "糸を針に通した。"
+        ]
+      }
+    },
+    {
+      "id": "ni-oujite",
+      "kind": "compound",
+      "level": "N2",
+      "surfaces": [
+        "に応じて",
+        "に応じた",
+        "に応じ",
+        "におうじて"
+      ],
+      "components": [
+        "に",
+        "応じて"
+      ],
+      "meanings": [
+        {
+          "text": "in response to"
+        },
+        {
+          "text": "according to, in proportion to"
+        }
+      ],
+      "replacesRules": [
+        "265"
+      ],
+      "tests": {
+        "match": [
+          "収入【に応じて】税金が変わる。",
+          "レベル【に応じた】授業。",
+          "必要【に応じ】、連絡します。"
+        ],
+        "miss": [
+          "電話に出なかった。"
+        ]
+      }
+    },
+    {
+      "id": "ni-shitagatte",
+      "kind": "compound",
+      "level": "N3",
+      "surfaces": [
+        "に従って",
+        "に従い",
+        "にしたがって",
+        "にしたがい"
+      ],
+      "components": [
+        "に",
+        "従って"
+      ],
+      "meanings": [
+        {
+          "text": "in accordance with"
+        },
+        {
+          "text": "as X (changes), Y (changes)"
+        }
+      ],
+      "replacesRules": [
+        "209"
+      ],
+      "tests": {
+        "match": [
+          "規則【に従って】行動する。",
+          "年をとる【にしたがって】体が弱る。",
+          "先生の指示【に従い】、避難した。"
+        ],
+        "miss": [
+          "ルールに従う。"
+        ]
+      }
+    },
+    {
+      "id": "ni-kakete",
+      "kind": "compound",
+      "level": "N2",
+      "surfaces": [
+        "にかけて",
+        "にかけては"
+      ],
+      "components": [
+        "に",
+        "かけて"
+      ],
+      "unless": {
+        "any": [
+          {
+            "prevSurface": [
+              "気",
+              "心",
+              "手",
+              "鼻",
+              "腰",
+              "命",
+              "名誉",
+              "ハンガー",
+              "椅子",
+              "いす"
+            ]
+          },
+          {
+            "nextBase": [
+              "いる",
+              "おく",
+              "ある"
+            ],
+            "nextWindow": 1
+          }
+        ]
+      },
+      "meanings": [
+        {
+          "text": "over, through (from … to …)"
+        },
+        {
+          "text": "when it comes to (にかけては)"
+        }
+      ],
+      "replacesRules": [
+        "268"
+      ],
+      "tests": {
+        "match": [
+          "夜から朝【にかけて】雨が降る。",
+          "九州から関東【にかけて】晴れるでしょう。",
+          "数学【にかけては】誰にも負けない。"
+        ],
+        "miss": [
+          "彼女のことを気にかけている。"
+        ]
+      }
+    },
+    {
+      "id": "to-tomo-ni",
+      "kind": "compound",
+      "level": "N2",
+      "surfaces": [
+        "とともに",
+        "と共に"
+      ],
+      "components": [
+        "と",
+        "ともに"
+      ],
+      "meanings": [
+        {
+          "text": "together with"
+        },
+        {
+          "text": "as X changes, Y changes; at the same time as"
+        }
+      ],
+      "replacesRules": [
+        "279"
+      ],
+      "tests": {
+        "match": [
+          "家族【とともに】暮らす。",
+          "年をとる【と共に】体力が落ちる。",
+          "経済の発展【とともに】、生活が変わった。"
+        ],
+        "miss": [
+          "友達と一緒に行く。"
+        ]
+      }
+    },
+    {
+      "id": "ni-kuwaete",
+      "kind": "compound",
+      "level": "N2",
+      "surfaces": [
+        "に加えて",
+        "に加え",
+        "にくわえて"
+      ],
+      "components": [
+        "に",
+        "加えて"
+      ],
+      "meanings": [
+        {
+          "text": "in addition to"
+        }
+      ],
+      "replacesRules": [
+        "273"
+      ],
+      "tests": {
+        "match": [
+          "雨【に加えて】風も強くなった。",
+          "英語【に加え】、中国語も話せる。",
+          "給料【に加えて】、ボーナスもある。"
+        ],
+        "miss": [
+          "塩を加えて混ぜる。"
+        ]
+      }
+    },
+    {
+      "id": "ni-hanshite",
+      "kind": "compound",
+      "level": "N2",
+      "surfaces": [
+        "に反して",
+        "に反する",
+        "に反し",
+        "に反した",
+        "にはんして"
+      ],
+      "components": [
+        "に",
+        "反して"
+      ],
+      "meanings": [
+        {
+          "text": "contrary to, against"
+        }
+      ],
+      "replacesRules": [
+        "266"
+      ],
+      "tests": {
+        "match": [
+          "予想【に反して】、試合に負けた。",
+          "親の期待【に反し】、彼は歌手になった。",
+          "規則【に反する】行為。"
+        ],
+        "miss": [
+          "反対の意見を言った。"
+        ]
+      }
+    },
+    {
+      "id": "wo-moto-ni",
+      "kind": "compound",
+      "level": "N2",
+      "surfaces": [
+        "をもとに",
+        "をもとにして",
+        "を元に",
+        "を元にして",
+        "を基に",
+        "を基にして"
+      ],
+      "components": [
+        "を",
+        "もとに"
+      ],
+      "meanings": [
+        {
+          "text": "based on (source material)"
+        }
+      ],
+      "replacesRules": [
+        "255"
+      ],
+      "tests": {
+        "match": [
+          "事実【をもとに】映画を作った。",
+          "アンケート【を基にして】報告書を書く。",
+          "経験【を元に】小説を書いた。"
+        ],
+        "miss": [
+          "元に戻す。"
+        ]
+      }
+    },
+    {
+      "id": "ni-mukete",
+      "kind": "compound",
+      "level": "N2",
+      "surfaces": [
+        "に向けて",
+        "に向けた",
+        "に向け",
+        "にむけて"
+      ],
+      "components": [
+        "に",
+        "向けて"
+      ],
+      "meanings": [
+        {
+          "text": "toward (a goal / event)"
+        },
+        {
+          "text": "aimed at, for (an audience)"
+        }
+      ],
+      "replacesRules": [],
+      "tests": {
+        "match": [
+          "目標【に向けて】頑張る。",
+          "大会【に向けた】練習をしている。",
+          "オリンピック【に向け】、準備が進む。"
+        ],
+        "miss": [
+          "顔を向けて話す。"
+        ]
+      }
+    },
+    {
+      "id": "ni-wa",
+      "kind": "stacked",
+      "level": "N5",
+      "surfaces": [
+        "には"
+      ],
+      "components": [
+        "に",
+        "は"
+      ],
+      "tokenPos": [
+        "助詞,格助詞",
+        "助詞,係助詞",
+        "助詞,副助詞"
+      ],
+      "meanings": [
+        {
+          "text": "to / at / in X (as topic or contrast)"
+        },
+        {
+          "text": "in order to, for doing (dictionary-form verb + には)",
+          "when": {
+            "prevPos": [
+              "動詞"
+            ],
+            "prevForm": [
+              "基本形"
+            ]
+          },
+          "mode": "override"
+        },
+        {
+          "text": "for X, as far as X is concerned (with ability / evaluation: 私には分からない)",
+          "when": {
+            "nextBase": [
+              "分かる",
+              "わかる",
+              "できる",
+              "出来る",
+              "難しい",
+              "むずかしい",
+              "無理",
+              "易しい",
+              "やさしい",
+              "簡単",
+              "大変",
+              "必要",
+              "大切",
+              "重要",
+              "見える",
+              "聞こえる",
+              "理解",
+              "多すぎる",
+              "大きすぎる",
+              "十分",
+              "ふさわしい",
+              "合う"
+            ],
+            "nextWindow": 5
+          },
+          "mode": "override"
+        }
+      ],
+      "replacesRules": [],
+      "tests": {
+        "match": [
+          "駅に行く【には】、バスが便利です。",
+          "私【には】分からない。",
+          "日本【には】四季がある。"
+        ],
+        "miss": [
+          "日本に行く。",
+          "今日は休むわけにはいかない。"
+        ],
+        "meanings": [
+          [
+            "駅に行く【には】、バスが便利です。",
+            "in order to"
+          ],
+          [
+            "私【には】分からない。",
+            "for X"
+          ],
+          [
+            "日本【には】四季がある。",
+            "to / at / in X"
+          ],
+          [
+            "日本【には】四季がある。",
+            "!in order to"
+          ]
+        ]
+      },
+      "unless": {
+        "nextText": [
+          "いかない",
+          "いきません",
+          "いかなかった"
+        ]
+      }
+    },
+    {
+      "id": "ni-mo",
+      "kind": "stacked",
+      "level": "N5",
+      "surfaces": [
+        "にも"
+      ],
+      "components": [
+        "に",
+        "も"
+      ],
+      "tokenPos": [
+        "助詞,格助詞",
+        "助詞,係助詞",
+        "助詞,副助詞"
+      ],
+      "meanings": [
+        {
+          "text": "also / even to, at, in X"
+        }
+      ],
+      "replacesRules": [],
+      "tests": {
+        "match": [
+          "私【にも】分からない。",
+          "弟【にも】あげた。",
+          "京都【にも】行きました。"
+        ],
+        "miss": [
+          "雨にもかかわらず出かけた。"
+        ]
+      },
+      "unless": {
+        "nextText": [
+          "かかわらず",
+          "関わらず",
+          "拘わらず",
+          "まして",
+          "増して",
+          "ほどが",
+          "程が"
+        ]
+      }
+    },
+    {
+      "id": "de-wa",
+      "kind": "stacked",
+      "level": "N5",
+      "surfaces": [
+        "では"
+      ],
+      "components": [
+        "で",
+        "は"
+      ],
+      "tokenPos": [
+        "助詞,格助詞",
+        "助詞,係助詞",
+        "助動詞",
+        "接続詞"
+      ],
+      "meanings": [
+        {
+          "text": "at / in / by X (as topic or contrast)"
+        },
+        {
+          "text": "is not (copula negation: 学生ではない)",
+          "when": {
+            "nextText": [
+              "ない",
+              "なかっ",
+              "なく",
+              "ありません",
+              "ありませ",
+              "あるまい"
+            ]
+          },
+          "mode": "override"
+        },
+        {
+          "text": "well then, in that case (conjunction)",
+          "when": {
+            "sentenceStart": true
+          },
+          "mode": "override"
+        }
+      ],
+      "replacesRules": [],
+      "tests": {
+        "match": [
+          "学生【では】ありません。",
+          "東京【では】雪が降った。",
+          "日本【では】車は左を走る。",
+          "【では】、始めましょう。"
+        ],
+        "miss": [
+          "本を読んではいけない。"
+        ],
+        "meanings": [
+          [
+            "学生【では】ありません。",
+            "is not"
+          ],
+          [
+            "東京【では】雪が降った。",
+            "!is not"
+          ],
+          [
+            "東京【では】雪が降った。",
+            "at / in / by X"
+          ],
+          [
+            "【では】、始めましょう。",
+            "well then"
+          ],
+          [
+            "学生【では】ない。",
+            "is not"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "de-mo",
+      "kind": "stacked",
+      "level": "N4",
+      "surfaces": [
+        "でも"
+      ],
+      "components": [
+        "で",
+        "も"
+      ],
+      "tokenPos": [
+        "助詞,格助詞",
+        "助詞,係助詞",
+        "助詞,副助詞",
+        "助動詞",
+        "接続詞"
+      ],
+      "meanings": [
+        {
+          "text": "even (at / with / in X); … or something (お茶でも)"
+        },
+        {
+          "text": "but, however (sentence-initial conjunction)",
+          "when": {
+            "sentenceStart": true
+          },
+          "mode": "override"
+        },
+        {
+          "text": "any- (question word + でも: 何でも = anything, いつでも = any time)",
+          "when": {
+            "prevQuestionWord": true
+          },
+          "mode": "override"
+        }
+      ],
+      "replacesRules": [
+        "120",
+        "121"
+      ],
+      "tests": {
+        "match": [
+          "【でも】、行きたくない。",
+          "何【でも】食べます。",
+          "子供【でも】分かる。",
+          "お茶【でも】飲みませんか。",
+          "いつ【でも】来てください。"
+        ],
+        "miss": [
+          "本を読んでも分からない。"
+        ],
+        "meanings": [
+          [
+            "【でも】、行きたくない。",
+            "but"
+          ],
+          [
+            "何【でも】食べます。",
+            "any-"
+          ],
+          [
+            "子供【でも】分かる。",
+            "even"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "to-wa",
+      "kind": "stacked",
+      "level": "N3",
+      "surfaces": [
+        "とは"
+      ],
+      "components": [
+        "と",
+        "は"
+      ],
+      "tokenPos": [
+        "助詞,格助詞",
+        "助詞,係助詞"
+      ],
+      "meanings": [
+        {
+          "text": "with X (contrast: 君とは話さない)"
+        },
+        {
+          "text": "X とは: defining X (\"what is called X\", \"X means…\")",
+          "when": {
+            "prevPos": [
+              "名詞"
+            ]
+          },
+          "mode": "also"
+        },
+        {
+          "text": "clause + とは: surprise (\"to think that…!\")",
+          "when": {
+            "prevPos": [
+              "動詞",
+              "形容詞",
+              "助動詞"
+            ]
+          },
+          "mode": "override"
+        }
+      ],
+      "replacesRules": [],
+      "tests": {
+        "match": [
+          "愛【とは】何か。",
+          "君【とは】話さない。",
+          "彼が来る【とは】思わなかった。"
+        ],
+        "miss": [
+          "友達と話した。",
+          "高い物がいいとは限らない。"
+        ],
+        "meanings": [
+          [
+            "愛【とは】何か。",
+            "defining X"
+          ],
+          [
+            "愛【とは】何か。",
+            "with X"
+          ],
+          [
+            "彼が来る【とは】思わなかった。",
+            "surprise"
+          ],
+          [
+            "彼が来る【とは】思わなかった。",
+            "!with X"
+          ]
+        ]
+      },
+      "unless": {
+        "nextText": [
+          "限ら",
+          "限り",
+          "言え",
+          "いえ",
+          "言って",
+          "いって",
+          "いう",
+          "言う"
+        ]
+      }
+    },
+    {
+      "id": "to-mo",
+      "kind": "stacked",
+      "level": "N4",
+      "surfaces": [
+        "とも"
+      ],
+      "components": [
+        "と",
+        "も"
+      ],
+      "tokenPos": [
+        "助詞,格助詞",
+        "助詞,係助詞",
+        "助詞,副助詞"
+      ],
+      "meanings": [
+        {
+          "text": "with X too, also with X"
+        },
+        {
+          "text": "both / all (number or counter + とも: 二人とも)",
+          "when": {
+            "prevNumber": true
+          },
+          "mode": "override"
+        }
+      ],
+      "replacesRules": [],
+      "tests": {
+        "match": [
+          "二人【とも】来た。",
+          "三つ【とも】おいしい。",
+          "彼【とも】話した。"
+        ],
+        "miss": [
+          "少なくとも三人いる。"
+        ],
+        "meanings": [
+          [
+            "二人【とも】来た。",
+            "both / all"
+          ],
+          [
+            "彼【とも】話した。",
+            "with X too"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "kara-wa",
+      "kind": "stacked",
+      "level": "N5",
+      "surfaces": [
+        "からは"
+      ],
+      "components": [
+        "から",
+        "は"
+      ],
+      "tokenPos": [
+        "助詞,格助詞",
+        "助詞,係助詞",
+        "助詞,副助詞"
+      ],
+      "meanings": [
+        {
+          "text": "from X (as topic or contrast)"
+        }
+      ],
+      "replacesRules": [],
+      "tests": {
+        "match": [
+          "東京【からは】遠い。",
+          "駅【からは】バスで行く。",
+          "ここ【からは】見えない。"
+        ],
+        "miss": [
+          "暑いから、窓を開けた。"
+        ]
+      }
+    },
+    {
+      "id": "kara-mo",
+      "kind": "stacked",
+      "level": "N5",
+      "surfaces": [
+        "からも"
+      ],
+      "components": [
+        "から",
+        "も"
+      ],
+      "tokenPos": [
+        "助詞,格助詞",
+        "助詞,係助詞",
+        "助詞,副助詞"
+      ],
+      "meanings": [
+        {
+          "text": "from X too, even from X"
+        }
+      ],
+      "replacesRules": [],
+      "tests": {
+        "match": [
+          "先生【からも】聞いた。",
+          "海外【からも】客が来る。",
+          "ここ【からも】見える。"
+        ],
+        "miss": [
+          "暑いからもう帰る。"
+        ]
+      }
+    },
+    {
+      "id": "made-wa",
+      "kind": "stacked",
+      "level": "N5",
+      "surfaces": [
+        "までは"
+      ],
+      "components": [
+        "まで",
+        "は"
+      ],
+      "tokenPos": [
+        "助詞,格助詞",
+        "助詞,係助詞",
+        "助詞,副助詞"
+      ],
+      "meanings": [
+        {
+          "text": "up to / until X (as topic or contrast)"
+        }
+      ],
+      "replacesRules": [],
+      "tests": {
+        "match": [
+          "駅【までは】歩く。",
+          "五時【までは】ここにいる。",
+          "昨日【までは】元気だった。"
+        ],
+        "miss": [
+          "まだ来ない。"
+        ]
+      }
+    },
+    {
+      "id": "made-mo",
+      "kind": "stacked",
+      "level": "N5",
+      "surfaces": [
+        "までも"
+      ],
+      "components": [
+        "まで",
+        "も"
+      ],
+      "tokenPos": [
+        "助詞,格助詞",
+        "助詞,係助詞",
+        "助詞,副助詞"
+      ],
+      "meanings": [
+        {
+          "text": "even X, even up to X"
+        }
+      ],
+      "replacesRules": [],
+      "tests": {
+        "match": [
+          "子供【までも】知っている。",
+          "昨日【までも】雨だった。",
+          "犬【までも】逃げた。"
+        ],
+        "miss": [
+          "言うまでもない。"
+        ]
+      }
+    },
+    {
+      "id": "e-wa",
+      "kind": "stacked",
+      "level": "N5",
+      "surfaces": [
+        "へは"
+      ],
+      "components": [
+        "へ",
+        "は"
+      ],
+      "tokenPos": [
+        "助詞,格助詞",
+        "助詞,係助詞",
+        "助詞,副助詞"
+      ],
+      "meanings": [
+        {
+          "text": "to X (as topic or contrast)"
+        }
+      ],
+      "replacesRules": [],
+      "tests": {
+        "match": [
+          "学校【へは】行かない。",
+          "東京【へは】新幹線で行く。",
+          "海【へは】行ったことがない。"
+        ],
+        "miss": [
+          "へえ、そうなんだ。"
+        ]
+      }
+    },
+    {
+      "id": "e-mo",
+      "kind": "stacked",
+      "level": "N5",
+      "surfaces": [
+        "へも"
+      ],
+      "components": [
+        "へ",
+        "も"
+      ],
+      "tokenPos": [
+        "助詞,格助詞",
+        "助詞,係助詞",
+        "助詞,副助詞"
+      ],
+      "meanings": [
+        {
+          "text": "to X too"
+        }
+      ],
+      "replacesRules": [],
+      "tests": {
+        "match": [
+          "大阪【へも】行った。",
+          "北海道【へも】行きたい。",
+          "そちら【へも】伺います。"
+        ],
+        "miss": [
+          "へえ、すごい。"
+        ]
+      }
+    }
+  ]
+}

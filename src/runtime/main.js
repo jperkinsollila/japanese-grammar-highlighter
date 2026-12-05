@@ -5,7 +5,9 @@
 // (requestIdleCallback) → paint with the CSS Highlight API. Nothing runs on the page-turn path.
 
 import rulesFile from '../grammar-rules.json';
+import patternsFile from '../particle-patterns.json';
 import { compileRules, normalizeTokens, matchSentence, splitSentences, resolveMatches } from '../core/engine.js';
+import { compilePatterns } from '../core/patterns.js';
 import { loadTokenizer } from './dict.js';
 import { collectBlock, findBlock, looksJapanese, isBlockEl, UI_ATTR } from './textmap.js';
 import { HighlightRenderer, WrapRenderer, PALETTE, paletteCss } from './render.js';
@@ -20,7 +22,20 @@ const hasGM = typeof GM_getValue === 'function';
 function loadSettings() {
   let raw = hasGM ? GM_getValue('settings', null) : null;
   if (!hasGM) { try { raw = JSON.parse(localStorage.getItem('jgh-settings')); } catch (e) { raw = null; } }
-  return { ...DEFAULT_SETTINGS, ...(raw || {}) };
+  return migrateProgress({ ...DEFAULT_SETTINGS, ...(raw || {}) });
+}
+
+// Numbered points that became particle patterns (e.g. #156 → "ni-tsuite"): carry over marks once.
+function migrateProgress(s) {
+  const progress = { ...(s.progress || {}) };
+  let changed = false;
+  for (const p of patternsFile.patterns) {
+    if (progress[p.id]) continue;
+    for (const old of p.replacesRules || []) {
+      if (progress[old]) { progress[p.id] = progress[old]; changed = true; break; }
+    }
+  }
+  return changed ? { ...s, progress } : s;
 }
 function storeSettings(s) {
   if (hasGM) GM_setValue('settings', s);
@@ -36,7 +51,9 @@ class LRU {
 
 // ---------------------------------------------------------------- state
 let settings = loadSettings();
-const ALL_IDS = Object.keys(rulesFile.rules).filter((id) => rulesFile.rules[id].supported);
+const patterns = compilePatterns(patternsFile); // always matched in full: they consume single particles
+const ALL_IDS = [...Object.keys(rulesFile.rules).filter((id) => rulesFile.rules[id].supported), ...patterns.list.map((p) => p.id)];
+const isKnownId = (id) => (rulesFile.rules[id] && rulesFile.rules[id].supported) || patterns.byId.has(id);
 let active = computeActive(settings, PALETTE.length, ALL_IDS);
 let compiled = [];
 let byId = new Map();
@@ -84,7 +101,10 @@ const ui = new UI({
     applySettings();
   },
   stageOf: (id) => effectiveStage(settings, id),
-  listRules: () => Object.entries(rulesFile.rules).map(([id, r]) => ({ id, level: r.level, pattern: r.pattern, meaning: r.meaning, supported: !!r.supported })),
+  listRules: () => [
+    ...Object.entries(rulesFile.rules).filter(([, r]) => !r.movedTo).map(([id, r]) => ({ id, level: r.level, pattern: r.pattern, meaning: r.meaning, supported: !!r.supported })),
+    ...patterns.list.map((p) => ({ id: p.id, level: p.level, pattern: patternTitle(p), meaning: p.meanings.map((m) => m.text).join(' · '), supported: true, particle: true })),
+  ].sort((a, b) => levelRank(a.level) - levelRank(b.level) || orderKey(a) - orderKey(b)),
   importCsv: async (text, name) => {
     const { rows, warnings } = importGrammarCsv(text);
     // A CSV import replaces all stages, including marks made in the script.
@@ -96,7 +116,28 @@ const ui = new UI({
   status: () => statusInfo(),
 });
 
+const levelRank = (l) => ({ N5: 0, N4: 1, N3: 2, N2: 3, N1: 4 }[l] ?? 5);
+// numbered points by #, particle patterns after the numbered points of their level
+const orderKey = (x) => (/^\d+$/.test(x.id) ? +x.id : 10000);
+
+function patternTitle(p) {
+  return p.surfaces.slice(0, 3).map((x) => '〜' + x).join(' / ');
+}
+
 function ruleInfo(id) {
+  const pat = patterns.byId.get(id);
+  if (pat) {
+    return {
+      pattern: patternTitle(pat),
+      meaning: '',
+      stage: effectiveStage(settings, id),
+      components: pat.components.map((c) => {
+        const rid = patternsFile.particleRules[c];
+        const r = rid && rulesFile.rules[rid];
+        return r ? `${c} (#${rid} ${r.meaning})` : c;
+      }),
+    };
+  }
   const r = rulesFile.rules[id];
   const c = (settings.csvRows || {})[id];
   return {
@@ -107,7 +148,7 @@ function ruleInfo(id) {
 }
 
 function statusInfo() {
-  const unsupported = [...active.strong, ...active.faint].filter((id) => !(rulesFile.rules[id] && rulesFile.rules[id].supported) && (settings.progress || {})[id]);
+  const unsupported = [...active.strong, ...active.faint].filter((id) => !isKnownId(id) && (settings.progress || {})[id]);
   const dict = { idle: 'dictionary not loaded yet', loading: 'loading dictionary…', downloading: `downloading dictionary… ${downloadPct}%`, ready: 'dictionary ready (offline)', error: 'dictionary error: ' + tokenizerError }[tokenizerState];
   const mode = renderer instanceof HighlightRenderer ? 'CSS highlights' : 'span fallback';
   return {
@@ -129,6 +170,7 @@ function applySettings() {
   for (const id of ids) if (rulesFile.rules[id]) subset[id] = rulesFile.rules[id];
   compiled = compileRules({ macros: rulesFile.macros, rules: subset });
   byId = new Map(compiled.map((r) => [r.id, r]));
+  for (const p of patterns.list) byId.set(p.id, p);
   rulesetVersion++;
   matchCache.clear();
   for (const st of states.values()) renderer.clear(st);
@@ -268,10 +310,10 @@ function analysisStep() {
       if (!ms) {
         let toks = tokenCache.get(sent);
         if (!toks) { toks = normalizeTokens(tokenizer.tokenize(sent)); tokenCache.set(sent, toks); }
-        ms = matchSentence(compiled, toks, sent);
+        ms = matchSentence(compiled, toks, sent, patterns);
         matchCache.set(sent, ms);
       }
-      for (const m of ms) job.acc.push({ id: m.id, segs: m.segs.map(([a, b]) => [a + s, b + s]), start: m.start + s, end: m.end + s });
+      for (const m of ms) job.acc.push({ ...m, segs: m.segs.map(([a, b]) => [a + s, b + s]), start: m.start + s, end: m.end + s });
     }
     if (job.i < sentences.length) return;
   }
@@ -376,10 +418,16 @@ function onClick(e) {
   e.stopImmediatePropagation();
   const len = (m) => m.segs.reduce((a, s) => a + s[1] - s[0], 0);
   hits.sort((a, b) => len(a.p.match) - len(b.p.match));
-  const items = hits.map(({ p, st }) => ({
-    id: p.id, style: p.style, ...ruleInfo(p.id),
-    text: p.match.segs.map(([a, b]) => st.text.slice(a, b)).join('…'),
-  }));
+  const items = hits.map(({ p, st }) => {
+    const item = { id: p.id, style: p.style, ...ruleInfo(p.id), text: p.match.segs.map(([a, b]) => st.text.slice(a, b)).join('…') };
+    const pat = patterns.byId.get(p.id);
+    if (pat) {
+      // meanings chosen for this occurrence first, the pattern's other uses after
+      item.meanings = p.match.meanings.map((k) => pat.meanings[k].text);
+      item.otherMeanings = pat.meanings.map((m) => m.text).filter((t) => !item.meanings.includes(t));
+    }
+    return item;
+  });
   ui.showPopup(items, x, y, pageIsDark(e.target));
 }
 

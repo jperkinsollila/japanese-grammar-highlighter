@@ -1543,27 +1543,17 @@
       "level": "N4",
       "pattern": "〜でも",
       "meaning": "even / …or something",
-      "supported": true,
-      "alts": [
-        ["~p:名詞", "s:でも&p:助詞,副助詞"],
-        ["~p:名詞", "s:で&p:助詞,格助詞", "s:も&p:助詞,係助詞", "?=p:動詞|名詞"]
-      ],
-      "tests": {
-        "match": ["お茶【でも】飲みませんか。", "子供【でも】分かる。", "日曜日【でも】働く。"],
-        "miss": ["でも、行きたい。"]
-      }
+      "supported": false,
+      "movedTo": "de-mo",
+      "note": "Handled by particle pattern \"de-mo\" in src/particle-patterns.json (tests moved there)."
     },
     "121": {
       "level": "N4",
       "pattern": "疑問詞 + でも",
       "meaning": "any- / every- (誰でも, 何でも, いつでも)",
-      "supported": true,
-      "subsumes": ["120"],
-      "seq": ["s:誰|だれ|何|なん|なに|いつ|どこ|どれ|どちら|どっち|どんな", "s:でも&p:助詞"],
-      "tests": {
-        "match": ["【何でも】食べる。", "【いつでも】来てください。", "【どこでも】行ける。"],
-        "miss": ["お茶でも飲もう。"]
-      }
+      "supported": false,
+      "movedTo": "de-mo",
+      "note": "Handled by particle pattern \"de-mo\" in src/particle-patterns.json (tests moved there)."
     },
     "122": {
       "level": "N4",
@@ -1977,72 +1967,49 @@
       "level": "N3",
       "pattern": "〜によって / 〜による",
       "meaning": "by / depending on / due to",
-      "supported": true,
-      "subsumes": ["4"],
-      "seq": ["T:によって|によっては|による|により|によります"],
-      "tests": {
-        "match": ["人【によって】考え方が違う。", "地震【による】被害が大きい。", "この絵はピカソ【によって】描かれた。"],
-        "miss": ["コンビニに寄って帰る。"]
-      }
+      "supported": false,
+      "movedTo": "ni-yotte",
+      "note": "Handled by particle pattern \"ni-yotte\" in src/particle-patterns.json (tests moved there)."
     },
     "156": {
       "level": "N3",
       "pattern": "〜について",
       "meaning": "about / concerning",
-      "supported": true,
-      "subsumes": ["4"],
-      "seq": ["T:について|につき|につきまして"],
-      "tests": {
-        "match": ["日本の歴史【について】調べる。", "この問題【について】話しましょう。", "将来【について】考えた。"],
-        "miss": ["駅に着いて電話した。"]
-      }
+      "supported": false,
+      "movedTo": "ni-tsuite",
+      "note": "Handled by particle pattern \"ni-tsuite\" in src/particle-patterns.json (tests moved there)."
     },
     "157": {
       "level": "N3",
       "pattern": "〜に対して",
       "meaning": "towards / against / in contrast to",
-      "supported": true,
-      "subsumes": ["4"],
-      "seq": ["T:に対して|に対する|に対し|にたいして"],
-      "tests": {
-        "match": ["先生【に対して】失礼だ。", "質問【に対する】答え。", "兄は背が高いの【に対して】、弟は低い。"],
-        "miss": ["その案に反対した。"]
-      }
+      "supported": false,
+      "movedTo": "ni-taishite",
+      "note": "Handled by particle pattern \"ni-taishite\" in src/particle-patterns.json (tests moved there)."
     },
     "158": {
       "level": "N3",
       "pattern": "〜にとって",
       "meaning": "for / to (from the viewpoint of)",
-      "supported": true,
-      "subsumes": ["4"],
-      "seq": ["T:にとって"],
-      "tests": {
-        "match": ["私【にとって】家族が一番大切だ。", "子供【にとって】難しい問題だ。", "学生【にとって】は高い。"],
-        "miss": ["本を手に取って読んだ。"]
-      }
+      "supported": false,
+      "movedTo": "ni-totte",
+      "note": "Handled by particle pattern \"ni-totte\" in src/particle-patterns.json (tests moved there)."
     },
     "159": {
       "level": "N3",
       "pattern": "〜として",
       "meaning": "as (in the role of)",
-      "supported": true,
-      "seq": ["~p:名詞", "T:として|としては|としても"],
-      "tests": {
-        "match": ["留学生【として】日本に来た。", "趣味【として】絵を描く。", "親【としては】心配だ。"],
-        "miss": ["寝ようとしていた。"]
-      }
+      "supported": false,
+      "movedTo": "to-shite",
+      "note": "Handled by particle pattern \"to-shite\" in src/particle-patterns.json (tests moved there)."
     },
     "160": {
       "level": "N3",
       "pattern": "〜によると / 〜によれば",
       "meaning": "according to",
-      "supported": true,
-      "subsumes": ["155", "4", "94", "93"],
-      "seq": ["T:によると|によれば|によりますと"],
-      "tests": {
-        "match": ["天気予報【によると】明日は雨だ。", "ニュース【によれば】、事故があったらしい。", "先生の話【によると】試験は難しいそうだ。"],
-        "miss": ["人によって違う。"]
-      }
+      "supported": false,
+      "movedTo": "ni-yoru-to",
+      "note": "Handled by particle pattern \"ni-yoru-to\" in src/particle-patterns.json (tests moved there)."
     },
     "161": {
       "level": "N3",
@@ -2060,13 +2027,9 @@
       "level": "N3",
       "pattern": "〜に関して",
       "meaning": "regarding / in relation to",
-      "supported": true,
-      "subsumes": ["4"],
-      "seq": ["T:に関して|に関する|に関し|に関しては|にかんして"],
-      "tests": {
-        "match": ["この件【に関して】質問がある。", "環境【に関する】本を読んだ。", "その問題【に関しては】後で話す。"],
-        "miss": ["この件に関係している。"]
-      }
+      "supported": false,
+      "movedTo": "ni-kanshite",
+      "note": "Handled by particle pattern \"ni-kanshite\" in src/particle-patterns.json (tests moved there)."
     },
     "163": {
       "level": "N3",
@@ -2658,13 +2621,9 @@
       "level": "N3",
       "pattern": "〜にしたがって",
       "meaning": "in accordance with / as",
-      "supported": true,
-      "subsumes": ["4"],
-      "seq": ["T:にしたがって|に従って|に従い|にしたがい"],
-      "tests": {
-        "match": ["規則【に従って】行動する。", "年をとる【にしたがって】体が弱る。", "先生の指示【に従い】、避難した。"],
-        "miss": ["ルールに従う。"]
-      }
+      "supported": false,
+      "movedTo": "ni-shitagatte",
+      "note": "Handled by particle pattern \"ni-shitagatte\" in src/particle-patterns.json (tests moved there)."
     },
     "210": {
       "level": "N3",
@@ -3185,37 +3144,25 @@
       "level": "N2",
       "pattern": "〜に沿って",
       "meaning": "along / in line with",
-      "supported": true,
-      "subsumes": ["4"],
-      "seq": ["T:に沿って|にそって|に沿った|に沿い|に沿う"],
-      "tests": {
-        "match": ["川【に沿って】歩く。", "計画【に沿って】進める。", "お客様の希望【に沿った】商品。"],
-        "miss": ["そって行く。"]
-      }
+      "supported": false,
+      "movedTo": "ni-sotte",
+      "note": "Handled by particle pattern \"ni-sotte\" in src/particle-patterns.json (tests moved there)."
     },
     "254": {
       "level": "N2",
       "pattern": "〜に基づいて",
       "meaning": "based on",
-      "supported": true,
-      "subsumes": ["4"],
-      "seq": ["T:に基づいて|にもとづいて|に基づく|に基づき|に基づいた"],
-      "tests": {
-        "match": ["データ【に基づいて】判断する。", "事実【に基づく】話。", "法律【に基づき】処理する。"],
-        "miss": ["基本が大切だ。"]
-      }
+      "supported": false,
+      "movedTo": "ni-motozuite",
+      "note": "Handled by particle pattern \"ni-motozuite\" in src/particle-patterns.json (tests moved there)."
     },
     "255": {
       "level": "N2",
       "pattern": "〜をもとに(して)",
       "meaning": "based on / using as a basis",
-      "supported": true,
-      "subsumes": ["3", "4"],
-      "seq": ["T:をもとに|を元に|を基に|をもとにして|を元にして|を基にして"],
-      "tests": {
-        "match": ["事実【をもとに】映画を作った。", "アンケート【を基にして】報告書を書く。", "経験【を元に】小説を書いた。"],
-        "miss": ["元に戻す。"]
-      }
+      "supported": false,
+      "movedTo": "wo-moto-ni",
+      "note": "Handled by particle pattern \"wo-moto-ni\" in src/particle-patterns.json (tests moved there)."
     },
     "256": {
       "level": "N2",
@@ -3233,25 +3180,17 @@
       "level": "N2",
       "pattern": "〜を通じて / 〜を通して",
       "meaning": "through / throughout",
-      "supported": true,
-      "subsumes": ["3"],
-      "seq": ["T:を通じて|を通して|をとおして|をつうじて|を通じ|を通し"],
-      "tests": {
-        "match": ["友人【を通じて】彼と知り合った。", "一年【を通して】暖かい。", "インターネット【を通じ】、情報を集める。"],
-        "miss": ["糸を針に通した。"]
-      }
+      "supported": false,
+      "movedTo": "wo-tsuujite",
+      "note": "Handled by particle pattern \"wo-tsuujite\" in src/particle-patterns.json (tests moved there)."
     },
     "258": {
       "level": "N2",
       "pattern": "〜をめぐって",
       "meaning": "concerning / over (dispute)",
-      "supported": true,
-      "subsumes": ["3"],
-      "seq": ["T:をめぐって|を巡って|をめぐる|を巡る|をめぐり|を巡り"],
-      "tests": {
-        "match": ["遺産【をめぐって】争いが起きた。", "この問題【を巡る】議論。", "新しい法律【をめぐり】、意見が分かれた。"],
-        "miss": ["お寺を巡った。"]
-      }
+      "supported": false,
+      "movedTo": "wo-megutte",
+      "note": "Handled by particle pattern \"wo-megutte\" in src/particle-patterns.json (tests moved there)."
     },
     "259": {
       "level": "N2",
@@ -3329,49 +3268,33 @@
       "level": "N2",
       "pattern": "〜に応じて",
       "meaning": "according to / in response to",
-      "supported": true,
-      "subsumes": ["4"],
-      "seq": ["T:に応じて|におうじて|に応じた|に応じ"],
-      "tests": {
-        "match": ["収入【に応じて】税金が変わる。", "レベル【に応じた】授業。", "必要【に応じ】、連絡します。"],
-        "miss": ["電話に出なかった。"]
-      }
+      "supported": false,
+      "movedTo": "ni-oujite",
+      "note": "Handled by particle pattern \"ni-oujite\" in src/particle-patterns.json (tests moved there)."
     },
     "266": {
       "level": "N2",
       "pattern": "〜に反して",
       "meaning": "contrary to",
-      "supported": true,
-      "subsumes": ["4"],
-      "seq": ["T:に反して|に反する|に反し|に反した|にはんして"],
-      "tests": {
-        "match": ["予想【に反して】、試合に負けた。", "親の期待【に反し】、彼は歌手になった。", "規則【に反する】行為。"],
-        "miss": ["反対の意見を言った。"]
-      }
+      "supported": false,
+      "movedTo": "ni-hanshite",
+      "note": "Handled by particle pattern \"ni-hanshite\" in src/particle-patterns.json (tests moved there)."
     },
     "267": {
       "level": "N2",
       "pattern": "〜にわたって",
       "meaning": "over / throughout (a span)",
-      "supported": true,
-      "subsumes": ["4"],
-      "seq": ["T:にわたって|に渡って|にわたる|に渡る|にわたり|に渡り"],
-      "tests": {
-        "match": ["三日間【にわたって】会議が行われた。", "広い範囲【にわたる】被害。", "十年【にわたり】研究した。"],
-        "miss": ["橋を渡って行く。"]
-      }
+      "supported": false,
+      "movedTo": "ni-watatte",
+      "note": "Handled by particle pattern \"ni-watatte\" in src/particle-patterns.json (tests moved there)."
     },
     "268": {
       "level": "N2",
       "pattern": "〜にかけて",
       "meaning": "through / over (from … to)",
-      "supported": true,
-      "subsumes": ["4"],
-      "seq": ["?<!s:気|心|手|鼻|腰|命|名誉|ハンガー|椅子|いす", "T:にかけて|にかけては", "?!b:いる|おく|ある"],
-      "tests": {
-        "match": ["夜から朝【にかけて】雨が降る。", "九州から関東【にかけて】晴れるでしょう。", "数学【にかけては】誰にも負けない。"],
-        "miss": ["彼女のことを気にかけている。"]
-      }
+      "supported": false,
+      "movedTo": "ni-kakete",
+      "note": "Handled by particle pattern \"ni-kakete\" in src/particle-patterns.json (tests moved there)."
     },
     "269": {
       "level": "N2",
@@ -3401,13 +3324,9 @@
       "level": "N2",
       "pattern": "〜において",
       "meaning": "in / at (formal)",
-      "supported": true,
-      "subsumes": ["4"],
-      "seq": ["T:において|に於いて|における|に於ける|においては|においても"],
-      "tests": {
-        "match": ["会議は東京【において】行われる。", "現代社会【における】問題。", "この点【においては】賛成だ。"],
-        "miss": ["いいにおいがする。"]
-      }
+      "supported": false,
+      "movedTo": "ni-oite",
+      "note": "Handled by particle pattern \"ni-oite\" in src/particle-patterns.json (tests moved there)."
     },
     "272": {
       "level": "N2",
@@ -3425,13 +3344,9 @@
       "level": "N2",
       "pattern": "〜に加えて",
       "meaning": "in addition to",
-      "supported": true,
-      "subsumes": ["4"],
-      "seq": ["T:に加えて|にくわえて|に加え"],
-      "tests": {
-        "match": ["雨【に加えて】風も強くなった。", "英語【に加え】、中国語も話せる。", "給料【に加えて】、ボーナスもある。"],
-        "miss": ["塩を加えて混ぜる。"]
-      }
+      "supported": false,
+      "movedTo": "ni-kuwaete",
+      "note": "Handled by particle pattern \"ni-kuwaete\" in src/particle-patterns.json (tests moved there)."
     },
     "274": {
       "level": "N2",
@@ -3449,13 +3364,9 @@
       "level": "N2",
       "pattern": "〜にしては",
       "meaning": "for (unexpectedly)",
-      "supported": true,
-      "subsumes": ["4", "1"],
-      "seq": ["T:にしては"],
-      "tests": {
-        "match": ["初めて【にしては】上手だ。", "子供【にしては】よく知っている。", "十月【にしては】暑い。"],
-        "miss": ["それをしては駄目だ。"]
-      }
+      "supported": false,
+      "movedTo": "ni-shite-wa",
+      "note": "Handled by particle pattern \"ni-shite-wa\" in src/particle-patterns.json (tests moved there)."
     },
     "276": {
       "level": "N2",
@@ -3474,7 +3385,7 @@
       "pattern": "〜としても",
       "meaning": "even if / even supposing",
       "supported": true,
-      "subsumes": ["159"],
+      "subsumes": ["to-shite"],
       "seq": ["~p:動詞|形容詞|助動詞", "T:としても|としたって"],
       "tests": {
         "match": ["雨が降った【としても】、行きます。", "失敗した【としても】、後悔しない。", "高い【としても】買いたい。"],
@@ -3496,13 +3407,9 @@
       "level": "N2",
       "pattern": "〜とともに",
       "meaning": "together with / as",
-      "supported": true,
-      "subsumes": ["7"],
-      "seq": ["T:とともに|と共に"],
-      "tests": {
-        "match": ["家族【とともに】暮らす。", "年をとる【と共に】体力が落ちる。", "経済の発展【とともに】、生活が変わった。"],
-        "miss": ["友達と一緒に行く。"]
-      }
+      "supported": false,
+      "movedTo": "to-tomo-ni",
+      "note": "Handled by particle pattern \"to-tomo-ni\" in src/particle-patterns.json (tests moved there)."
     },
     "280": {
       "level": "N2",
@@ -3556,7 +3463,7 @@
       "pattern": "〜は別として",
       "meaning": "apart from / except for",
       "supported": true,
-      "subsumes": ["1", "159"],
+      "subsumes": ["1", "to-shite"],
       "seq": ["T:は別として|は別にして|は別に"],
       "tests": {
         "match": ["値段【は別として】、デザインがいい。", "結果【は別にして】、参加することに意味がある。", "冗談【は別として】、本当に困っている。"],
@@ -5033,6 +4940,30 @@
       "tests": {
         "match": ["食べ【放題】の店。", "言いたい【放題】言う。", "庭は荒れ【放題】だ。"],
         "miss": ["問題を解く。"]
+      }
+    },
+    "411": {
+      "level": "N5",
+      "pattern": "〜の (sentence-final)",
+      "meaning": "sentence-final の: soft question / explanation (casual)",
+      "supported": true,
+      "weak": true,
+      "seq": ["~$PRED", "s:の&p:助詞,終助詞"],
+      "tests": {
+        "match": ["どうした【の】？", "明日は行かない【の】？", "もう帰る【の】。"],
+        "miss": ["私の本です。", "歌うのが好きだ。"]
+      }
+    },
+    "412": {
+      "level": "N5",
+      "pattern": "〜と (quotation)",
+      "meaning": "quotation marker: \"…\" と (said / thought / replied)",
+      "supported": true,
+      "weak": true,
+      "seq": ["~$PRED || p:記号,括弧閉 || p:感動詞", "s:と&p:助詞,格助詞,引用"],
+      "tests": {
+        "match": ["「はい」【と】返事した。", "「行こう」【と】誘った。", "彼は来る【と】答えた。"],
+        "miss": ["友達と映画を見た。", "春になると暖かくなる。"]
       }
     }
   }
