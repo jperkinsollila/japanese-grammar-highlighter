@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Japanese Grammar Highlighter
 // @namespace    jgh-local
-// @version      1.4.0
+// @version      1.5.0
 // @description  Highlights the Japanese grammar points you are studying while you read (ttsu reader and Japanese web pages).
 // @match        https://reader.ttsu.app/*
 // @match        https://*.jgrpg-sakura.com/*
@@ -21,6 +21,8 @@
 // @grant        GM_registerMenuCommand
 // @grant        GM_xmlhttpRequest
 // @connect      cdn.jsdelivr.net
+// @connect      workers.dev
+// @connect      *
 // @run-at       document-idle
 // @noframes
 // ==/UserScript==
@@ -11182,7 +11184,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
                 "span",
                 { class: "chip", title: p.meaning || "" },
                 el("span", { class: "dot", style: `background:${swatch(p.color)}` }),
-                `#${p.id} ${p.pattern}`
+                `${/^\d+$/.test(p.id) ? "#" + p.id : ""} ${p.pattern}`.trim()
               ));
             }
             if (st.strong.length > 30) legend.append(el("span", { class: "note", text: "Use the list filter below to see them." }));
@@ -11302,6 +11304,10 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
             return el("div", { class: "row" }, el("label", {}, "Highlight points you haven't marked", el("div", { class: "note", text: "On: everything starts on Learn and you mark what you know. Off: only points you set to Learn or Faint show." })), input);
           })(),
           toggle("showButton", "Show floating 文 button", "Settings stay reachable from the Violentmonkey menu."),
+          this.syncSection(() => {
+            renderTop();
+            renderList();
+          }),
           el(
             "details",
             {},
@@ -11325,6 +11331,91 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       );
       this.root.append(this.panelEl);
     }
+    // Cloud sync (optional) + manual JSON backup.
+    syncSection(refresh) {
+      const box = el("details", {});
+      const render = (msg) => {
+        const info = this.h.syncInfo();
+        const configured = !!(info.url && info.token);
+        box.open = configured || box.open;
+        const status = el("div", { class: info.lastError && !msg ? "warn" : "note", text: msg || (info.lastError ? `Last sync failed: ${info.lastError}` : info.lastSyncAt ? `Last synced ${new Date(info.lastSyncAt).toLocaleString()}` : configured ? "Not synced yet." : "Not set up. Fill in the Worker URL and token to enable the Sync button.") });
+        const url = el("input", { type: "url", placeholder: "https://grammar-sync.<you>.workers.dev", "aria-label": "Sync URL", value: info.url || "" });
+        const token = el("input", { type: "password", placeholder: "Sync token", "aria-label": "Sync token", value: info.token || "", autocomplete: "off" });
+        const syncBtn = configured ? el("button", { class: "btn primary", text: "Sync now", onclick: async () => {
+          syncBtn.disabled = true;
+          syncBtn.textContent = "Syncing…";
+          try {
+            const r = await this.h.syncNow();
+            refresh();
+            render(`Synced just now: sent ${r.sent}, ${r.changed} change(s) received.`);
+          } catch (e) {
+            render();
+          }
+        } }) : null;
+        const claimN = info.unclaimed;
+        const claim = claimN ? el(
+          "div",
+          {},
+          el("div", { class: "note", text: `${claimN} selection(s) on this device date from before sync and have no timestamp, so they are never uploaded. Claim them once to push them on the next sync. Only do this on the device whose selections you want to keep.` }),
+          el("button", { class: "btn", text: `Claim existing selections (${claimN})`, onclick: () => {
+            this.h.claimExisting();
+            render();
+          } })
+        ) : null;
+        const fileInput = el("input", { type: "file", accept: ".json,application/json", style: "display:none" });
+        const backupMsg = el("div", { class: "note" });
+        fileInput.addEventListener("change", async () => {
+          const f = fileInput.files && fileInput.files[0];
+          if (!f) return;
+          try {
+            const n = this.h.importBackup(await f.text());
+            backupMsg.className = "note";
+            backupMsg.textContent = `Imported: ${n} item(s) updated (newer local changes kept).`;
+            refresh();
+          } catch (e) {
+            backupMsg.className = "warn";
+            backupMsg.textContent = "Import failed: " + e.message;
+          }
+        });
+        const exportBtn = el("button", { class: "btn", text: "Export JSON", onclick: () => {
+          const blob = new Blob([this.h.exportBackup()], { type: "application/json" });
+          const a = el("a", { href: URL.createObjectURL(blob), download: `grammar-progress-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json` });
+          this.root.append(a);
+          a.click();
+          setTimeout(() => {
+            URL.revokeObjectURL(a.href);
+            a.remove();
+          }, 1e3);
+        } });
+        box.replaceChildren(...[
+          el("summary", { text: configured ? "Sync & backup" : "Optional: sync & backup" }),
+          el("div", { class: "row" }, status, syncBtn),
+          claim,
+          el("div", { class: "filters" }, url),
+          el(
+            "div",
+            { class: "filters" },
+            token,
+            el("button", { class: "btn", text: "Save", onclick: () => {
+              this.h.saveSync(url.value, token.value);
+              render();
+            } })
+          ),
+          el("div", { class: "note", text: "Your marks stay on this device. Sync merges them with your own Cloudflare Worker: the newest change to each point wins. A device with nothing marked only receives." }),
+          el(
+            "div",
+            { class: "row" },
+            el("span", { class: "note", text: "Backup file:" }),
+            exportBtn,
+            el("button", { class: "btn", text: "Import JSON…", onclick: () => fileInput.click() })
+          ),
+          fileInput,
+          backupMsg
+        ].filter(Boolean));
+      };
+      render();
+      return box;
+    }
     closePanel() {
       if (this.panelEl) {
         this.panelEl.remove();
@@ -11332,6 +11423,78 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       }
     }
   };
+
+  // src/core/sync.js
+  var RANK = { known: 3, faint: 2, learn: 1, none: 0 };
+  function entryOf(v) {
+    if (v == null) return null;
+    if (typeof v === "string") return { stage: v === "off" ? "known" : v, updated_at: null };
+    return { stage: v.stage, updated_at: typeof v.updated_at === "number" ? v.updated_at : null };
+  }
+  function stageOfEntry(v) {
+    const e = entryOf(v);
+    return e ? e.stage : null;
+  }
+  function ts(e) {
+    if (!e) return -2;
+    return e.updated_at == null ? -1 : e.updated_at;
+  }
+  function mergeEntry(local, incoming) {
+    const a = entryOf(local);
+    const b = entryOf(incoming);
+    const ta = ts(a);
+    const tb = ts(b);
+    if (tb > ta) return b;
+    if (tb < ta) return a;
+    if (!a) return b;
+    if (b && a.updated_at != null && (RANK[b.stage] || 0) > (RANK[a.stage] || 0)) return b;
+    return a;
+  }
+  function mergeInto(progress, items) {
+    const out = { ...progress };
+    let changed = 0;
+    for (const it of items) {
+      if (!it || typeof it.id !== "string" || !it.id) continue;
+      const inc = fromWire(it);
+      const before = entryOf(out[it.id]);
+      const win = mergeEntry(out[it.id], inc);
+      if (win && (!before || win.stage !== before.stage || win.updated_at !== before.updated_at)) {
+        out[it.id] = win;
+        changed++;
+      }
+    }
+    return { progress: out, changed };
+  }
+  function toWire(progress) {
+    const items = [];
+    for (const [id, v] of Object.entries(progress || {})) {
+      const e = entryOf(v);
+      if (!e || e.updated_at == null) continue;
+      items.push({ id, known: e.stage === "known" ? 1 : 0, stage: e.stage, updated_at: e.updated_at });
+    }
+    return items;
+  }
+  function fromWire(it) {
+    const stage = it.stage && RANK[it.stage] !== void 0 ? it.stage : it.known ? "known" : "learn";
+    const t = Number(it.updated_at);
+    return { stage, updated_at: Number.isFinite(t) && t > 0 ? t : null };
+  }
+  function stamp(stage, now = Date.now()) {
+    return { stage, updated_at: now };
+  }
+  function unclaimed(progress) {
+    return Object.entries(progress || {}).filter(([, v]) => entryOf(v).updated_at == null).map(([id]) => id);
+  }
+  function exportBackup(progress, now = Date.now()) {
+    const items = Object.entries(progress || {}).map(([id, v]) => ({ id, ...entryOf(v) }));
+    return { format: "jgh-progress", version: 1, exportedAt: now, items };
+  }
+  function importBackup(progress, json) {
+    const data = typeof json === "string" ? JSON.parse(json) : json;
+    if (!data || data.format !== "jgh-progress" || !Array.isArray(data.items)) throw new Error("Not a grammar highlighter backup file.");
+    const items = data.items.map((it) => ({ id: it.id, stage: it.stage, known: it.stage === "known" ? 1 : 0, updated_at: it.updated_at ?? null }));
+    return mergeInto(progress, items);
+  }
 
   // src/runtime/stages.js
   function parseCsv(text) {
@@ -11416,8 +11579,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
   var KNOWN = "known";
   var NONE = "none";
   function effectiveStage(settings2, id) {
-    const p = (settings2.progress || {})[id];
-    if (p === "off") return KNOWN;
+    const p = stageOfEntry((settings2.progress || {})[id]);
     if (p) return p;
     const row = (settings2.csvRows || {})[id];
     if (!row) return settings2.defaultStage || LEARN;
@@ -11452,7 +11614,9 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     defaultStage: "learn",
     // stage of points you haven't marked: 'learn' or 'none'
     progress: {},
-    // { "29": "learn" | "faint" | "known" | "none" } — set by tapping in the script
+    // { "29": { stage: "known", updated_at: 1733… | null } } — only user actions stamp
+    sync: null,
+    // { url, token, lastSyncAt, lastError } — optional cloud sync
     csvRows: {},
     // optional CSV import
     csvInfo: null
@@ -11556,14 +11720,16 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       applySettings();
     },
     // Marking a point in the popup or the list: saved immediately in Violentmonkey storage.
+    // Every user change gets a fresh timestamp, un-marking included (see src/core/sync.js).
     setStage: (id, stage) => {
-      settings = { ...settings, progress: { ...settings.progress || {}, [id]: stage } };
+      settings = { ...settings, progress: { ...settings.progress || {}, [id]: stamp(stage) } };
       storeSettings(settings);
       applySettings();
     },
     setStages: (ids, stage) => {
       const progress = { ...settings.progress || {} };
-      for (const id of ids) progress[id] = stage;
+      const now = Date.now();
+      for (const id of ids) progress[id] = stamp(stage, now);
       settings = { ...settings, progress };
       storeSettings(settings);
       applySettings();
@@ -11575,13 +11741,120 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     ].sort((a, b) => levelRank(a.level) - levelRank(b.level) || orderKey(a) - orderKey(b)),
     importCsv: async (text, name) => {
       const { rows, warnings } = importGrammarCsv(text);
-      settings = { ...settings, csvRows: rows, progress: {}, csvInfo: { name, importedAt: Date.now(), count: Object.keys(rows).length } };
+      const now = Date.now();
+      const progress = { ...settings.progress || {} };
+      for (const [id, row] of Object.entries(rows)) progress[id] = stamp(csvStage(row.stage), now);
+      settings = { ...settings, csvRows: rows, progress, csvInfo: { name, importedAt: now, count: Object.keys(rows).length } };
       storeSettings(settings);
       applySettings();
       return { count: Object.keys(rows).length, strong: active.strong.length, caught: Object.values(rows).filter((r) => r.stage === "caught").length, warnings };
     },
-    status: () => statusInfo()
+    status: () => statusInfo(),
+    // ---- cloud sync + backup ----
+    syncInfo: () => ({ ...settings.sync || {}, unclaimed: unclaimedIds().length }),
+    saveSync: (url, token) => {
+      url = String(url || "").trim().replace(/\/+$/, "");
+      token = String(token || "").trim();
+      settings = { ...settings, sync: url && token ? { ...settings.sync || {}, url, token, lastError: null } : null };
+      storeSettings(settings);
+    },
+    syncNow: () => syncNow(),
+    exportBackup: () => JSON.stringify(exportBackup(settings.progress), null, 1),
+    importBackup: (text) => {
+      const { progress, changed } = importBackup(settings.progress, text);
+      settings = { ...settings, progress };
+      storeSettings(settings);
+      applySettings();
+      return changed;
+    },
+    // One-time, only on request: stamp selections made before timestamps existed.
+    claimExisting: () => {
+      const ids = unclaimedIds();
+      const now = Date.now();
+      const progress = { ...settings.progress || {} };
+      for (const id of ids) progress[id] = stamp(effectiveStage(settings, id), now);
+      settings = { ...settings, progress };
+      storeSettings(settings);
+      return ids.length;
+    }
   });
+  function csvStage(stage) {
+    if (stage === "confirmed" || stage === "heard") return "learn";
+    if (stage === "caught") return "faint";
+    if (stage === "automatic") return "known";
+    return "none";
+  }
+  function unclaimedIds() {
+    const ids = new Set(unclaimed(settings.progress));
+    for (const id of Object.keys(settings.csvRows || {})) if (!(settings.progress || {})[id]) ids.add(id);
+    return [...ids];
+  }
+  function syncEndpoint(url) {
+    return /\/sync$/.test(url) ? url : url + "/sync";
+  }
+  function httpJson(method, url, headers, body) {
+    return new Promise((resolve, reject) => {
+      const gm = typeof GM_xmlhttpRequest === "function" ? GM_xmlhttpRequest : null;
+      if (gm) {
+        gm({
+          method,
+          url,
+          headers,
+          data: body,
+          responseType: "json",
+          timeout: 2e4,
+          onload: (r) => {
+            let data = r.response;
+            if (typeof data === "string") {
+              try {
+                data = JSON.parse(data);
+              } catch (e) {
+                data = null;
+              }
+            }
+            if (data == null && r.responseText) {
+              try {
+                data = JSON.parse(r.responseText);
+              } catch (e) {
+                data = null;
+              }
+            }
+            resolve({ status: r.status, data });
+          },
+          onerror: () => reject(new Error("network error")),
+          ontimeout: () => reject(new Error("timed out"))
+        });
+      } else {
+        fetch(url, { method, headers, body }).then(async (r) => resolve({ status: r.status, data: await r.json().catch(() => null) }), () => reject(new Error("network error")));
+      }
+    });
+  }
+  var syncing = null;
+  function syncNow() {
+    if (syncing) return syncing;
+    const cfg = settings.sync;
+    if (!cfg || !cfg.url || !cfg.token) return Promise.reject(new Error("Sync is not set up."));
+    syncing = (async () => {
+      try {
+        const sent = toWire(settings.progress);
+        const r = await httpJson("POST", syncEndpoint(cfg.url), { Authorization: `Bearer ${cfg.token}`, "Content-Type": "application/json" }, JSON.stringify({ items: sent }));
+        if (r.status === 401) throw new Error("wrong sync token (401)");
+        if (r.status !== 200 || !r.data || !Array.isArray(r.data.items)) throw new Error(`server answered ${r.status}${r.data && r.data.error ? ": " + r.data.error : ""}`);
+        const { progress, changed } = mergeInto(settings.progress, r.data.items);
+        settings = { ...settings, progress, sync: { ...settings.sync, lastSyncAt: Date.now(), lastError: null } };
+        storeSettings(settings);
+        applySettings();
+        return { sent: sent.length, received: r.data.items.length, changed };
+      } catch (e) {
+        settings = { ...settings, sync: { ...settings.sync, lastError: e && e.message || String(e) } };
+        storeSettings(settings);
+        throw e;
+      } finally {
+        syncing = null;
+      }
+    })();
+    return syncing;
+  }
   var levelRank = (l) => ({ N5: 0, N4: 1, N3: 2, N2: 3, N1: 4 })[l] ?? 5;
   var orderKey = (x) => /^\d+$/.test(x.id) ? +x.id : 1e4;
   function patternTitle(p) {
@@ -11957,6 +12230,14 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     if (typeof GM_registerMenuCommand === "function") {
       GM_registerMenuCommand("Grammar highlighter settings", () => ui.openPanel());
       GM_registerMenuCommand("Toggle highlighting on/off", () => ui.h.saveSettings({ enabled: !settings.enabled }));
+      GM_registerMenuCommand("Sync progress now", () => {
+        if (!settings.sync) {
+          ui.openPanel();
+          return;
+        }
+        ui.notice("Syncing…");
+        syncNow().then((r) => ui.notice(`Synced: ${r.changed} change(s) received.`), (e) => ui.notice("Sync failed: " + e.message)).finally(() => setTimeout(() => ui.notice(null), 4e3));
+      });
     }
     if (typeof GM_addValueChangeListener === "function") {
       GM_addValueChangeListener("settings", (k, oldV, newV, remote) => {

@@ -23,7 +23,14 @@
   window.GM_xmlhttpRequest = (o) => {
     let url = o.url;
     if (localDict) url = url.replace('https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/', new URL('../node_modules/kuromoji/dict/', location.href).href);
-    fetch(url).then(async (r) => {
+    window.__gmRequests = (window.__gmRequests || 0) + 1;
+    fetch(url, { method: o.method || 'GET', headers: o.headers, body: o.data }).then(async (r) => {
+      if (o.responseType === 'json') {
+        const text = await r.text();
+        let data = null; try { data = JSON.parse(text); } catch (e) { /* not JSON */ }
+        o.onload({ status: r.status, response: data, responseText: text });
+        return;
+      }
       const buf = await r.arrayBuffer();
       o.onprogress && o.onprogress({ loaded: buf.byteLength });
       o.onload({ status: r.status, response: buf });

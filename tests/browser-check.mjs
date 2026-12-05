@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -190,7 +190,7 @@ try {
   const countFor = () => page.evaluate((n) => { let k = 0; const h = CSS.highlights.get(n); if (h) for (const r of h) if (!r.collapsed) k++; return k; }, tapTarget.name);
   check(await countFor() === 0, `Known ✓ on #${markedId} removes its highlight`);
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('jgh-harness:settings')).progress);
-  check(stored[markedId] === 'known' && stored['57'] === 'learn' && stored['ni-wa'] === 'learn', `progress saved: ${JSON.stringify(stored)}`);
+  check(stored[markedId].stage === 'known' && typeof stored[markedId].updated_at === 'number' && stored['57'].stage === 'learn' && stored['ni-wa'].stage === 'learn', `progress saved: ${JSON.stringify(stored)}`);
   await page.reload();
   await page.waitForFunction(() => +document.documentElement.dataset.jghPainted > 0, null, { timeout: 90000 });
   await page.waitForTimeout(1200);
@@ -198,7 +198,65 @@ try {
     const ids = []; for (const p of document.querySelectorAll('#chapter p')) ids.push(p.textContent); return ids.length; });
   check(stillPainted > 0, 'page reloaded');
   const reloadedProgress = await page.evaluate(() => JSON.parse(localStorage.getItem('jgh-harness:settings')).progress);
-  check(reloadedProgress[markedId] === 'known', 'marks survive a reload');
+  check(reloadedProgress[markedId].stage === 'known', 'marks survive a reload');
+
+  // ---- Cloud sync against the Worker running locally (in-memory SQLite) ----
+  const syncSrv = spawn(process.execPath, ['--no-warnings', path.join(here, 'sync-server.mjs'), '8790', 'tok'], { stdio: 'ignore' });
+  await new Promise((r) => setTimeout(r, 600));
+  const server = async (items, token = 'tok') => (await fetch('http://localhost:8790/sync', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ items }) })).json();
+  const R = 'document.querySelector("div[data-jgh-ui]").shadowRoot';
+  const openSync = async () => {
+    await page.evaluate(() => document.querySelector('.harness-menu').click());
+    await page.evaluate(`(() => { const d = [...${R}.querySelectorAll('details')].find((x) => /sync/i.test(x.querySelector('summary').textContent)); d.open = true; })()`);
+  };
+  const clickBtn = (label) => page.evaluate(`[...${R}.querySelectorAll('details button')].find((b) => b.textContent.startsWith(${JSON.stringify(label)})).click()`);
+  const syncStatus = () => page.evaluate(`[...${R}.querySelectorAll('details')].find((x) => /sync/i.test(x.querySelector('summary').textContent)).querySelector('.row div').textContent`);
+  try {
+    await openSync();
+    check(await page.evaluate(`![...${R}.querySelectorAll('details button')].some((b) => b.textContent === 'Sync now')`), 'Sync button hidden until URL + token are set');
+    await page.evaluate(`(() => { const d = ${R}; d.querySelector('input[type=url]').value = 'http://localhost:8790'; d.querySelector('input[type=password]').value = 'tok'; })()`);
+    await clickBtn('Save');
+    await clickBtn('Sync now');
+    await page.waitForFunction(`/Synced just now|failed/.test([...${R}.querySelectorAll('details')].find((x) => /sync/i.test(x.querySelector('summary').textContent)).querySelector('.row div').textContent)`, null, { timeout: 10000 });
+    check(/Synced just now/.test(await syncStatus()), `sync succeeds: ${await syncStatus()}`);
+    let rows = (await server([])).items;
+    const ids = rows.map((r) => r.id);
+    check(ids.includes('29') && rows.find((r) => r.id === '29').known === 1 && ids.includes('ni-wa'), `stamped marks reach the server: ${JSON.stringify(rows)}`);
+    check(!ids.includes('4') && !ids.includes('81'), 'unclaimed (pre-sync) selections are not uploaded');
+
+    // another device: a newer change (63 → Known) and an older one (29 → Learn, ignored)
+    const t29 = rows.find((r) => r.id === '29').updated_at;
+    await server([{ id: '63', known: 1, stage: 'known', updated_at: Date.now() + 5000 }, { id: '29', known: 0, stage: 'learn', updated_at: t29 - 1 }]);
+    await clickBtn('Sync now');
+    await page.waitForTimeout(800);
+    const local = await page.evaluate(() => JSON.parse(localStorage.getItem('jgh-harness:settings')).progress);
+    check(local['63'] && local['63'].stage === 'known', 'a newer change from another device arrives');
+    check(local['29'] && local['29'].stage === 'known' && local['29'].updated_at === t29, 'an older change from another device is ignored');
+
+    // claim old selections → they upload on the next sync
+    await clickBtn('Claim existing selections');
+    await clickBtn('Sync now');
+    await page.waitForTimeout(800);
+    rows = (await server([])).items;
+    check(rows.some((r) => r.id === '4') && rows.some((r) => r.id === '81'), 'after "Claim existing selections", old selections upload');
+
+    // wrong token → error shown
+    await page.evaluate(`(() => { ${R}.querySelector('input[type=password]').value = 'nope'; })()`);
+    await clickBtn('Save');
+    await clickBtn('Sync now');
+    await page.waitForTimeout(800);
+    check(/401/.test(await syncStatus()), `wrong token shows the error: ${await syncStatus()}`);
+
+    // export backup
+    const [dl] = await Promise.all([page.waitForEvent('download'), clickBtn('Export JSON')]);
+    const file = JSON.parse(readFileSync(await dl.path(), 'utf8'));
+    check(file.format === 'jgh-progress' && file.items.some((i) => i.id === '63' && i.stage === 'known'), 'Export JSON downloads a backup with the marks');
+    await page.evaluate(`[...${R}.querySelectorAll('details')].find((x) => /sync/i.test(x.querySelector('summary').textContent)).scrollIntoView()`);
+    if (shots) await page.screenshot({ path: path.join(shots, 'sync.png') });
+    await page.evaluate(`${R}.querySelector('.actions .btn').click()`);
+  } finally {
+    syncSrv.kill();
+  }
 
   // Browser test page.
   const tp = await browser.newPage();

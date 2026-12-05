@@ -30,6 +30,8 @@ const meta = [
   '// @grant        GM_registerMenuCommand',
   '// @grant        GM_xmlhttpRequest',
   '// @connect      cdn.jsdelivr.net',
+  '// @connect      workers.dev',
+  '// @connect      *',
   '// @run-at       document-idle',
   '// @noframes',
   '// ==/UserScript==',

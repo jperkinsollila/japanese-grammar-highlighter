@@ -13,6 +13,7 @@ import { collectBlock, findBlock, looksJapanese, isBlockEl, UI_ATTR } from './te
 import { HighlightRenderer, WrapRenderer, PALETTE, paletteCss } from './render.js';
 import { UI, pageIsDark } from './ui.js';
 import { DEFAULT_SETTINGS, computeActive, importGrammarCsv, effectiveStage } from './stages.js';
+import { stamp, toWire, mergeInto, unclaimed, exportBackup, importBackup } from '../core/sync.js';
 
 const PREFIX = 'jgh-';
 const LOOKAHEAD = 12; // sibling blocks prepared ahead of the visible ones (next page in paginated mode)
@@ -88,14 +89,16 @@ const ui = new UI({
   getSettings: () => settings,
   saveSettings: (patch) => { settings = { ...settings, ...patch }; storeSettings(settings); applySettings(); },
   // Marking a point in the popup or the list: saved immediately in Violentmonkey storage.
+  // Every user change gets a fresh timestamp, un-marking included (see src/core/sync.js).
   setStage: (id, stage) => {
-    settings = { ...settings, progress: { ...(settings.progress || {}), [id]: stage } };
+    settings = { ...settings, progress: { ...(settings.progress || {}), [id]: stamp(stage) } };
     storeSettings(settings);
     applySettings();
   },
   setStages: (ids, stage) => {
     const progress = { ...(settings.progress || {}) };
-    for (const id of ids) progress[id] = stage;
+    const now = Date.now();
+    for (const id of ids) progress[id] = stamp(stage, now);
     settings = { ...settings, progress };
     storeSettings(settings);
     applySettings();
@@ -107,14 +110,114 @@ const ui = new UI({
   ].sort((a, b) => levelRank(a.level) - levelRank(b.level) || orderKey(a) - orderKey(b)),
   importCsv: async (text, name) => {
     const { rows, warnings } = importGrammarCsv(text);
-    // A CSV import replaces all stages, including marks made in the script.
-    settings = { ...settings, csvRows: rows, progress: {}, csvInfo: { name, importedAt: Date.now(), count: Object.keys(rows).length } };
+    // Importing is a user action: each CSV row becomes a stamped mark (never a deletion), so it
+    // syncs like any other change. csvRows is kept for the CSV's Pattern/Meaning text.
+    const now = Date.now();
+    const progress = { ...(settings.progress || {}) };
+    for (const [id, row] of Object.entries(rows)) progress[id] = stamp(csvStage(row.stage), now);
+    settings = { ...settings, csvRows: rows, progress, csvInfo: { name, importedAt: now, count: Object.keys(rows).length } };
     storeSettings(settings);
     applySettings();
     return { count: Object.keys(rows).length, strong: active.strong.length, caught: Object.values(rows).filter((r) => r.stage === 'caught').length, warnings };
   },
   status: () => statusInfo(),
+  // ---- cloud sync + backup ----
+  syncInfo: () => ({ ...(settings.sync || {}), unclaimed: unclaimedIds().length }),
+  saveSync: (url, token) => {
+    url = String(url || '').trim().replace(/\/+$/, '');
+    token = String(token || '').trim();
+    settings = { ...settings, sync: url && token ? { ...(settings.sync || {}), url, token, lastError: null } : null };
+    storeSettings(settings);
+  },
+  syncNow: () => syncNow(),
+  exportBackup: () => JSON.stringify(exportBackup(settings.progress), null, 1),
+  importBackup: (text) => {
+    const { progress, changed } = importBackup(settings.progress, text);
+    settings = { ...settings, progress };
+    storeSettings(settings);
+    applySettings();
+    return changed;
+  },
+  // One-time, only on request: stamp selections made before timestamps existed.
+  claimExisting: () => {
+    const ids = unclaimedIds();
+    const now = Date.now();
+    const progress = { ...(settings.progress || {}) };
+    for (const id of ids) progress[id] = stamp(effectiveStage(settings, id), now);
+    settings = { ...settings, progress };
+    storeSettings(settings);
+    return ids.length;
+  },
 });
+
+function csvStage(stage) {
+  if (stage === 'confirmed' || stage === 'heard') return 'learn';
+  if (stage === 'caught') return 'faint';
+  if (stage === 'automatic') return 'known';
+  return 'none';
+}
+
+// Selections without a timestamp: old in-script marks, and stages from a CSV imported before
+// v1.5 that no mark overrides. Only "Claim existing selections" ever stamps these.
+function unclaimedIds() {
+  const ids = new Set(unclaimed(settings.progress));
+  for (const id of Object.keys(settings.csvRows || {})) if (!(settings.progress || {})[id]) ids.add(id);
+  return [...ids];
+}
+
+function syncEndpoint(url) {
+  return /\/sync$/.test(url) ? url : url + '/sync';
+}
+
+// GM_xmlhttpRequest is not subject to page CSP / CORS; fetch is the fallback (the Worker sends CORS headers).
+function httpJson(method, url, headers, body) {
+  return new Promise((resolve, reject) => {
+    const gm = typeof GM_xmlhttpRequest === 'function' ? GM_xmlhttpRequest : null;
+    if (gm) {
+      gm({
+        method, url, headers, data: body, responseType: 'json', timeout: 20000,
+        onload: (r) => {
+          let data = r.response;
+          if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { data = null; } }
+          if (data == null && r.responseText) { try { data = JSON.parse(r.responseText); } catch (e) { data = null; } }
+          resolve({ status: r.status, data });
+        },
+        onerror: () => reject(new Error('network error')),
+        ontimeout: () => reject(new Error('timed out')),
+      });
+    } else {
+      fetch(url, { method, headers, body }).then(async (r) => resolve({ status: r.status, data: await r.json().catch(() => null) }), () => reject(new Error('network error')));
+    }
+  });
+}
+
+let syncing = null;
+function syncNow() {
+  if (syncing) return syncing;
+  const cfg = settings.sync;
+  if (!cfg || !cfg.url || !cfg.token) return Promise.reject(new Error('Sync is not set up.'));
+  syncing = (async () => {
+    try {
+      const sent = toWire(settings.progress);
+      const r = await httpJson('POST', syncEndpoint(cfg.url), { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' }, JSON.stringify({ items: sent }));
+      if (r.status === 401) throw new Error('wrong sync token (401)');
+      if (r.status !== 200 || !r.data || !Array.isArray(r.data.items)) throw new Error(`server answered ${r.status}${r.data && r.data.error ? ': ' + r.data.error : ''}`);
+      // re-read settings: the user may have toggled something while the request was in flight
+      const { progress, changed } = mergeInto(settings.progress, r.data.items);
+      settings = { ...settings, progress, sync: { ...settings.sync, lastSyncAt: Date.now(), lastError: null } };
+      storeSettings(settings);
+      applySettings();
+      return { sent: sent.length, received: r.data.items.length, changed };
+    } catch (e) {
+      settings = { ...settings, sync: { ...settings.sync, lastError: (e && e.message) || String(e) } };
+      storeSettings(settings);
+      throw e;
+    } finally {
+      syncing = null;
+    }
+  })();
+  return syncing;
+}
 
 const levelRank = (l) => ({ N5: 0, N4: 1, N3: 2, N2: 3, N1: 4 }[l] ?? 5);
 // numbered points by #, particle patterns after the numbered points of their level
@@ -468,6 +571,11 @@ function boot() {
   if (typeof GM_registerMenuCommand === 'function') {
     GM_registerMenuCommand('Grammar highlighter settings', () => ui.openPanel());
     GM_registerMenuCommand('Toggle highlighting on/off', () => ui.h.saveSettings({ enabled: !settings.enabled }));
+    GM_registerMenuCommand('Sync progress now', () => {
+      if (!settings.sync) { ui.openPanel(); return; }
+      ui.notice('Syncing…');
+      syncNow().then((r) => ui.notice(`Synced: ${r.changed} change(s) received.`), (e) => ui.notice('Sync failed: ' + e.message)).finally(() => setTimeout(() => ui.notice(null), 4000));
+    });
   }
   if (typeof GM_addValueChangeListener === 'function') {
     GM_addValueChangeListener('settings', (k, oldV, newV, remote) => {

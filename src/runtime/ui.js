@@ -231,7 +231,7 @@ export class UI {
           const legend = el('div', { class: 'legend' });
           for (const p of st.strong.length > 30 ? [] : st.strong) {
             legend.append(el('span', { class: 'chip', title: p.meaning || '' },
-              el('span', { class: 'dot', style: `background:${swatch(p.color)}` }), `#${p.id} ${p.pattern}`));
+              el('span', { class: 'dot', style: `background:${swatch(p.color)}` }), `${/^\d+$/.test(p.id) ? '#' + p.id : ''} ${p.pattern}`.trim()));
           }
           if (st.strong.length > 30) legend.append(el('span', { class: 'note', text: 'Use the list filter below to see them.' }));
           if (!st.strong.length) legend.append(el('span', { class: 'note', text: 'Nothing yet. Set a few points to Learn in the list below. While reading, tap a highlight and press Known ✓ once you have it.' }));
@@ -326,6 +326,7 @@ export class UI {
           return el('div', { class: 'row' }, el('label', {}, 'Highlight points you haven\'t marked', el('div', { class: 'note', text: 'On: everything starts on Learn and you mark what you know. Off: only points you set to Learn or Faint show.' })), input);
         })(),
         toggle('showButton', 'Show floating 文 button', 'Settings stay reachable from the Violentmonkey menu.'),
+        this.syncSection(() => { renderTop(); renderList(); }),
         el('details', {},
           el('summary', { text: 'Optional: import stages from a tracker CSV' }),
           el('div', { class: 'note', text: 'Not needed for normal use. A CSV with "#" and "Stage" columns sets many points at once (Confirmed/Heard → Learn, Caught → Faint) and replaces your current marks.' }),
@@ -335,6 +336,68 @@ export class UI {
         el('div', { class: 'actions' },
           el('button', { class: 'btn primary', text: 'Done', onclick: () => this.closePanel() }))));
     this.root.append(this.panelEl);
+  }
+
+  // Cloud sync (optional) + manual JSON backup.
+  syncSection(refresh) {
+    const box = el('details', {});
+    const render = (msg) => {
+      const info = this.h.syncInfo();
+      const configured = !!(info.url && info.token);
+      box.open = configured || box.open;
+      const status = el('div', { class: info.lastError && !msg ? 'warn' : 'note', text: msg ||
+        (info.lastError ? `Last sync failed: ${info.lastError}`
+          : info.lastSyncAt ? `Last synced ${new Date(info.lastSyncAt).toLocaleString()}`
+            : configured ? 'Not synced yet.' : 'Not set up. Fill in the Worker URL and token to enable the Sync button.') });
+      const url = el('input', { type: 'url', placeholder: 'https://grammar-sync.<you>.workers.dev', 'aria-label': 'Sync URL', value: info.url || '' });
+      const token = el('input', { type: 'password', placeholder: 'Sync token', 'aria-label': 'Sync token', value: info.token || '', autocomplete: 'off' });
+      const syncBtn = configured ? el('button', { class: 'btn primary', text: 'Sync now', onclick: async () => {
+        syncBtn.disabled = true; syncBtn.textContent = 'Syncing…';
+        try {
+          const r = await this.h.syncNow();
+          refresh();
+          render(`Synced just now: sent ${r.sent}, ${r.changed} change(s) received.`);
+        } catch (e) { render(); }
+      } }) : null;
+      const claimN = info.unclaimed;
+      const claim = claimN ? el('div', {},
+        el('div', { class: 'note', text: `${claimN} selection(s) on this device date from before sync and have no timestamp, so they are never uploaded. Claim them once to push them on the next sync. Only do this on the device whose selections you want to keep.` }),
+        el('button', { class: 'btn', text: `Claim existing selections (${claimN})`, onclick: () => { this.h.claimExisting(); render(); } })) : null;
+
+      // backup
+      const fileInput = el('input', { type: 'file', accept: '.json,application/json', style: 'display:none' });
+      const backupMsg = el('div', { class: 'note' });
+      fileInput.addEventListener('change', async () => {
+        const f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        try {
+          const n = this.h.importBackup(await f.text());
+          backupMsg.className = 'note';
+          backupMsg.textContent = `Imported: ${n} item(s) updated (newer local changes kept).`;
+          refresh();
+        } catch (e) { backupMsg.className = 'warn'; backupMsg.textContent = 'Import failed: ' + e.message; }
+      });
+      const exportBtn = el('button', { class: 'btn', text: 'Export JSON', onclick: () => {
+        const blob = new Blob([this.h.exportBackup()], { type: 'application/json' });
+        const a = el('a', { href: URL.createObjectURL(blob), download: `grammar-progress-${new Date().toISOString().slice(0, 10)}.json` });
+        this.root.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      } });
+
+      box.replaceChildren(...[
+        el('summary', { text: configured ? 'Sync & backup' : 'Optional: sync & backup' }),
+        el('div', { class: 'row' }, status, syncBtn),
+        claim,
+        el('div', { class: 'filters' }, url),
+        el('div', { class: 'filters' }, token,
+          el('button', { class: 'btn', text: 'Save', onclick: () => { this.h.saveSync(url.value, token.value); render(); } })),
+        el('div', { class: 'note', text: 'Your marks stay on this device. Sync merges them with your own Cloudflare Worker: the newest change to each point wins. A device with nothing marked only receives.' }),
+        el('div', { class: 'row' }, el('span', { class: 'note', text: 'Backup file:' }), exportBtn,
+          el('button', { class: 'btn', text: 'Import JSON…', onclick: () => fileInput.click() })),
+        fileInput, backupMsg,
+      ].filter(Boolean));
+    };
+    render();
+    return box;
   }
 
   closePanel() {

@@ -1,3 +1,5 @@
+import { stageOfEntry } from '../core/sync.js';
+
 // CSV import and stage → highlight mapping. Pure functions (unit-tested in Node).
 
 // RFC 4180-style CSV: quoted fields, "" escapes, CRLF/LF, optional BOM.
@@ -91,8 +93,7 @@ export const NONE = 'none';     // not studying: no highlight
 // optional CSV stage (Confirmed/Heard → learn, Caught → faint, Automatic → known);
 // otherwise the default for untouched points (settings.defaultStage, normally Learn).
 export function effectiveStage(settings, id) {
-  const p = (settings.progress || {})[id];
-  if (p === 'off') return KNOWN; // stored by v1.1.0
+  const p = stageOfEntry((settings.progress || {})[id]); // { stage, updated_at } or legacy string
   if (p) return p;
   const row = (settings.csvRows || {})[id];
   if (!row) return settings.defaultStage || LEARN;
@@ -133,7 +134,8 @@ export const DEFAULT_SETTINGS = {
   caughtUnderline: true,
   showButton: true,
   defaultStage: 'learn', // stage of points you haven't marked: 'learn' or 'none'
-  progress: {}, // { "29": "learn" | "faint" | "known" | "none" } — set by tapping in the script
+  progress: {}, // { "29": { stage: "known", updated_at: 1733… | null } } — only user actions stamp
+  sync: null, // { url, token, lastSyncAt, lastError } — optional cloud sync
   csvRows: {}, // optional CSV import
   csvInfo: null, // { name, importedAt, count }
 };

@@ -1,0 +1,9 @@
+{
+  "name": "grammar-sync-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "schema": "wrangler d1 execute grammar-sync --remote --file=schema.sql"
+  }
+}

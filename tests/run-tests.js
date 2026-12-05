@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { runAllTests } from './test-core.js';
 import { runStageTests } from './stages-test.js';
+import { runSyncTests } from './sync-test.js';
 
 const require = createRequire(import.meta.url);
 const kuromoji = require('kuromoji');
@@ -30,6 +31,8 @@ function expandRange(x) {
 const dicPath = path.join(path.dirname(require.resolve('kuromoji/package.json')), 'dict');
 const stageFails = runStageTests();
 console.log(stageFails.length ? 'FAIL CSV/stage tests\n     ' + stageFails.join('\n     ') : 'PASS CSV/stage tests');
+const syncFails = await runSyncTests();
+console.log(syncFails.length ? 'FAIL sync tests\n     ' + syncFails.join('\n     ') : 'PASS sync tests (merge rule + Worker against SQLite)');
 
 kuromoji.builder({ dicPath }).build((err, tokenizer) => {
   if (err) throw err;
@@ -48,5 +51,5 @@ kuromoji.builder({ dicPath }).build((err, tokenizer) => {
     }
   }
   console.log(`\n${pass} passed, ${fail} failed, ${stub} unsupported stubs, ${moved} moved to particle patterns (of ${results.length})`);
-  process.exit(fail || stageFails.length || problems.length ? 1 : 0);
+  process.exit(fail || stageFails.length || syncFails.length || problems.length ? 1 : 0);
 });

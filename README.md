@@ -83,12 +83,35 @@ Your marks are stored by Violentmonkey (`GM_setValue`). They survive reloads and
 restarts and apply on every site the script runs on. They're lost only if you uninstall the
 script or Violentmonkey.
 
+### Optional: cloud sync between devices
+
+Marks are stored on each device. To share them between devices (tablet, phone, desktop),
+deploy the small Cloudflare Worker in [`sync-worker/`](sync-worker/README.md). It runs on the
+free plan and setup takes about five commands. Then open **文 → Sync & backup**, enter the
+Worker URL and token, and tap **Sync now** on each device. The Violentmonkey menu also has
+*Sync progress now*.
+
+- **Only your own changes carry a time.** A mark gets a timestamp only when you set it (Learn,
+  Faint or Known; un-marking too). Installs, defaults and updates never create timestamps. A
+  fresh install with nothing marked therefore can't overwrite anything; it only receives.
+- **Merge rule:** for each point the newest change wins. A point with no timestamp loses to any
+  real one. On an exact tie Known wins.
+- **Marks from before sync** (v1.4 and earlier) have no timestamp, so they are not uploaded.
+  The Sync section shows a one-time **Claim existing selections** button that stamps them.
+  Press it only on the device whose marks you want to keep.
+- **Backup:** *Export JSON* downloads your marks with their timestamps. *Import JSON…* merges a
+  backup with the same rule. It keeps the file's timestamps and never overrides a newer change
+  on this device.
+- **Status:** the section shows the last sync time or the last error, e.g. a wrong token.
+- **Off by default.** Without a URL and token, the Sync button is hidden and nothing is sent.
+
 ### Optional: bulk-set stages from a CSV
 
 If you keep a study tracker, the settings panel has a collapsed **Optional: import stages
 from a tracker CSV** section. It needs a header row with **`#`** and **`Stage`**:
-Confirmed/Heard → Learn, Caught → Faint, Automatic → Known, anything else → not set. Importing replaces all current
-marks. You never need this for normal use.
+Confirmed/Heard → Learn, Caught → Faint, Automatic → Known, anything else → not set.
+Importing counts as your own change: every row in the file is set (and timestamped, so it
+syncs). Points not in the file keep their marks. You never need this for normal use.
 
 The built-in list uses its own `#` numbers (#1–70 N5, #71–145 N4, #146–212 N3, #213–310 N2,
 #311–410 N1). If your tracker numbers things differently and you want to use the CSV import,
