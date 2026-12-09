@@ -93,14 +93,42 @@ export const NONE = 'none';     // not studying: no highlight
 // optional CSV stage (Confirmed/Heard → learn, Caught → faint, Automatic → known);
 // otherwise the default for untouched points (settings.defaultStage, normally Learn).
 export function effectiveStage(settings, id) {
+  return chosenStage(settings, id) || settings.defaultStage || LEARN;
+}
+
+// The stage the user actually chose (in the script or via the CSV), or null when the point is
+// untouched and just follows the default.
+export function chosenStage(settings, id) {
   const p = stageOfEntry((settings.progress || {})[id]); // { stage, updated_at } or legacy string
   if (p) return p;
   const row = (settings.csvRows || {})[id];
-  if (!row) return settings.defaultStage || LEARN;
+  if (!row) return null;
   if (row.stage === 'confirmed' || row.stage === 'heard') return LEARN;
   if (row.stage === 'caught') return FAINT;
   if (row.stage === 'automatic') return KNOWN;
   return NONE;
+}
+
+// Per-level progress table for the settings panel, worked out from the rule list itself
+// (listRules() rows: { id, level, supported, particle }), so new points are counted as added.
+// Rows N5…N1, particle patterns, Total. Only detectable points count; the rest are reported
+// as `notDetectable`. Columns count the chosen stage: known / faint / learn, and "not set"
+// for untouched points (and ones set to off), so each row adds up to its total.
+export const PROGRESS_ROWS = ['N5', 'N4', 'N3', 'N2', 'N1', 'particles'];
+export function levelProgress(settings, rules) {
+  const blank = () => ({ total: 0, known: 0, faint: 0, learn: 0, unset: 0 });
+  const rows = new Map(PROGRESS_ROWS.map((k) => [k, blank()]));
+  const total = blank();
+  let notDetectable = 0;
+  for (const r of rules) {
+    if (!r.supported) { notDetectable++; continue; }
+    const row = rows.get(r.particle ? 'particles' : r.level);
+    if (!row) continue;
+    const st = chosenStage(settings, r.id);
+    const col = st === KNOWN ? 'known' : st === FAINT ? 'faint' : st === LEARN ? 'learn' : 'unset';
+    for (const x of [row, total]) { x.total++; x[col]++; }
+  }
+  return { rows: PROGRESS_ROWS.map((key) => ({ key, ...rows.get(key) })), total, notDetectable };
 }
 
 // Fixed colour per point: numbered points use # mod palette, particle patterns a hash of

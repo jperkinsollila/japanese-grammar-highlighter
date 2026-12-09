@@ -161,6 +161,17 @@ try {
   const panel = await page.evaluate(() => document.querySelector('div[data-jgh-ui]').shadowRoot.querySelector('.panel')?.innerText || '');
   check(/grammar list/i.test(panel) && /learning/i.test(panel), 'settings panel opens from menu command');
   if (shots) await page.screenshot({ path: path.join(shots, 'panel.png') });
+  // Per-level table: N5…N1 + Particles + Total, and it fits the panel at tablet-portrait width.
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const prog = await page.evaluate(() => {
+    const r = document.querySelector('div[data-jgh-ui]').shadowRoot;
+    const t = r.querySelector('table.prog');
+    const p = r.querySelector('.panel');
+    return t && { rows: [...t.querySelectorAll('tbody tr')].map((tr) => tr.cells[0].textContent), fits: t.scrollWidth <= p.clientWidth, text: t.parentElement.innerText };
+  });
+  check(prog && prog.rows.join() === 'N5,N4,N3,N2,N1,Particles,Total' && prog.fits && /Not detectable: \d+/.test(prog.text), 'per-level progress table renders and fits: ' + (prog && prog.rows.join()));
+  if (shots) await page.screenshot({ path: path.join(shots, 'panel-tablet.png') });
+  await page.setViewportSize({ width: 1100, height: 760 });
 
   // Grammar list: set #57 (〜ないで) to Learn from the list, via search.
   await page.evaluate(`(() => { const r = ${root()}; const i = r.querySelector('.filters input'); i.value = '57'; i.dispatchEvent(new Event('input')); })()`);

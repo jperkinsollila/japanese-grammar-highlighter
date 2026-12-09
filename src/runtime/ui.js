@@ -40,6 +40,12 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
 .warn { color: #c0392b; font-size: 12.5px; }
 .dark .warn { color: #f08070; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.prog { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.prog th, .prog td { padding: 2px 4px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.prog th { color: var(--muted); font-weight: 500; }
+.prog th:first-child, .prog td:first-child { text-align: left; }
+.prog .pct { color: var(--muted); }
+.prog tr.tot td { font-weight: 600; border-bottom: none; }
 .chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; font-size: 12.5px; }
 .switch { width: 42px; height: 24px; flex: none; appearance: none; -webkit-appearance: none; background: var(--line); border-radius: 12px; position: relative; cursor: pointer; margin: 0; }
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; }
@@ -190,6 +196,21 @@ export class UI {
 
   // Learn / Faint / Known segmented control. Nothing pressed = not set (the default).
   // Tapping the pressed button again clears it. Saves immediately.
+  // Per-level table under the status line: Known / total (%), Faint, Learn, Not set.
+  progressTable(p) {
+    if (!p) return null;
+    const label = { particles: 'Particles' };
+    const row = (name, r, cls) => el('tr', { class: cls || '' },
+      el('td', { text: name }),
+      el('td', {}, `${r.known}/${r.total} `, el('span', { class: 'pct', text: `${r.total ? Math.round((100 * r.known) / r.total) : 0}%` })),
+      el('td', { text: String(r.faint) }), el('td', { text: String(r.learn) }), el('td', { text: String(r.unset) }));
+    return el('div', {},
+      el('table', { class: 'prog' },
+        el('thead', {}, el('tr', {}, ...['', 'Known', 'Faint', 'Learn', 'Not set'].map((t) => el('th', { text: t })))),
+        el('tbody', {}, ...p.rows.map((r) => row(label[r.key] || r.key, r)), row('Total', p.total, 'tot'))),
+      el('div', { class: 'note', text: `Known counts as done. Not set = untouched (follows the default). Not detectable: ${p.notDetectable}` }));
+  }
+
   stageButtons(id, current, after, disabled) {
     const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Stage for #' + id });
     let cur = current;
@@ -224,6 +245,7 @@ export class UI {
       const st = this.h.status();
       top.replaceChildren(...[
         el('div', { class: 'note', text: st.line }),
+        this.progressTable(st.progress),
         st.unsupported.length ? el('div', { class: 'warn', text: `Marked but not detectable yet: #${st.unsupported.join(', #')}` }) : null,
         st.strong.length > 30 ? el('div', { class: 'note', text: `${st.strong.length} points on Learn. Clear the ones you know with Known ✓, one by one while reading, or a whole level at once with "Set all shown" below.` }) : null,
         el('h3', { text: 'Learning now' }),
