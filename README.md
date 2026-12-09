@@ -6,8 +6,8 @@ read, so you learn to spot them in real text. It works in [ttsu reader](https://
 
 - **Reading only.** There's no audio and no LLM. The only network use is a one-time dictionary download.
 - **Morphological matching.** Rules match [kuromoji.js](https://github.com/takuyaa/kuromoji.js) tokens (surface, base form, part of speech, conjugation), not raw text. That means 〜ている also catches 食べてる / 待っていた / 読んでいます, and 〜てしまう catches 〜ちゃう / 〜じまった.
-- **Progress saved in the script.** Pick what you're studying from the built-in list of 410
-  grammar points. While reading, tap a highlight and mark it **Learn**, **Faint** or **Known ✓**.
+- **Progress saved in the script.** Pick what you're studying from the built-in list of 554
+  grammar points (507 numbered points plus 47 particle patterns). While reading, tap a highlight and mark it **Learn**, **Faint** or **Known ✓**.
   Known points stop highlighting. Everything is saved automatically in Violentmonkey; there's
   nothing to import.
 
@@ -47,6 +47,11 @@ read, so you learn to spot them in real text. It works in [ttsu reader](https://
 
 - **Settings:** tap the small **文** button (bottom-left), or use *Violentmonkey menu → Grammar
   highlighter settings*. The button can be hidden in settings; the menu entry always stays.
+- **Progress by level:** the top of the settings panel has a small table with one row per
+  level (N5–N1), particle patterns and a Total: Known / total (%), Faint, Learn and Not set
+  (untouched points, which follow the default). Known counts as done. It's worked out from the
+  rule list, so new points are counted as they're added; points that can't be detected yet are
+  left out of the totals and shown as "Not detectable: n".
 - **Tap a highlight** to open a popup with the `#`, Pattern, Meaning, the matched span and Learn / Faint / Known ✓ buttons.
   Tap anywhere else to close it. That closing tap is swallowed, so it never turns a page by accident.
 - **Taps on anything else go straight to the page.** That includes ttsu's tap-to-turn edge zones,
@@ -114,7 +119,9 @@ Importing counts as your own change: every row in the file is set (and timestamp
 syncs). Points not in the file keep their marks. You never need this for normal use.
 
 The built-in list uses its own `#` numbers (#1–70 N5, #71–145 N4, #146–212 N3, #213–310 N2,
-#311–410 N1). If your tracker numbers things differently and you want to use the CSV import,
+#311–410 N1), and points added later take the next free number whatever their level: #411–412,
+then #413–530 (v1.6.0: N5 #413–415, N4 #416–422, N3 #423–442, N2 #443–479, N1 #480–530).
+A `#` is never renumbered or reused. If your tracker numbers things differently and you want to use the CSV import,
 re-key the rules to your numbering first (next section).
 
 ---
@@ -158,13 +165,13 @@ With `--write`:
 
 ---
 
-## Adding a new grammar point later (e.g. #413)
+## Adding a new grammar point later (e.g. #531)
 
 1. Add the row to your tracker as usual (new `#`, never renumber).
 2. Add an entry to `src/grammar-rules.json` under `"rules"`:
 
    ```json
-   "413": {
+   "531": {
      "level": "N1", "pattern": "〜ずにはおれない", "meaning": "cannot help doing",
      "supported": true, "subsumes": ["125"],
      "seq": ["T:ずにはおれない|ずにはおれなかった|ずにはおれません"],
@@ -175,7 +182,7 @@ With `--write`:
    }
    ```
 
-3. Run `npm test` until #413 passes, then `npm run build`, and update the script in Violentmonkey
+3. Run `npm test` until #531 passes, then `npm run build`, and update the script in Violentmonkey
    (re-open the hosted URL, or paste the new file).
 
 If you can't (or don't want to) write a matcher yet, add `"supported": false` and the ID still
@@ -286,6 +293,8 @@ Seed patterns:
 
 - **Compound:** について, に対して, によって, によると, として, にとって, に関して, において, にしては, をめぐって, に基づいて, にわたって, に沿って, を通じて, に応じて, に従って, にかけて, とともに, に加えて, に反して, をもとに, に向けて.
 - **Stacked:** には, にも, では, でも, とは, とも, からは, からも, までは, までも, へは, へも.
+- **Added in v1.6.0 (noun + particle + verb):** に代わって, を除いて (N3); のもとで (N2); を前提として, を境に, を経て, を機に, にまつわる, に則って, に先駆けて, に照らして, を顧みず, を兼ねて (N1).
+  Close relatives that need more than the particle string stay numbered rules: にて #466 (one token), を押して #513 (only after 病気 / 反対 / 熱…, so ボタンを押して isn't caught), を控えて #530 (a time phrase sits inside it).
 
 Single particles keep separate entries by subtype: から #11 from / #35 because, が #2 subject / #36 but, の #9 possessive / #142 nominalizer / #411 sentence-final, と #7 with / #94 conditional / #412 quotation.
 
@@ -293,16 +302,17 @@ Single particles keep separate entries by subtype: から #11 from / #35 because
 
 ## Unsupported stub IDs
 
-These IDs exist as `"supported": false`. In the current inventory they can't be told apart from
-an identical-looking structure without understanding meaning:
+Rows with no rule are kept as `"supported": false` stubs and listed in the settings panel as
+"not detectable". There are none right now: the five that used to be stubs work through narrow
+heuristics, so they only fire in their typical contexts and can miss unusual ones:
 
-| # | Pattern | Why it isn't detected |
+| # | Pattern | Detected when |
 |---|---|---|
-| 305 | 〜ものがある | same tokens as literal "there is a thing that…" (食べるものがある) |
-| 335 | 〜にあって | same tokens as literal "is located at … and" (机の上にあって) |
-| 353 | 〜とは (surprise) | same tokens as definitional 〜とは ("X means…") |
-| 355 | 〜ところを | same tokens as plain object marking (見たところを話す) |
-| 404 | 〜にして | same tokens as 〜にする in て-form (休みにして) |
+| 305 | 〜ものがある | after an emotive phrase: 心を打つ / 胸に迫る / 目を見張る / 考えさせる / 感慨深い… (食べるものがある stays #53) |
+| 335 | 〜にあって | after a situation or time noun: 状況 / 立場 / 非常時 / 社会 / 逆境… (机の上にあって is not caught) |
+| 353 | 〜とは (surprise) | predicate + とは(ね) at the end of a sentence, before 。！… (とは思わなかった / 愛とは stay the と+は pattern) |
+| 355 | 〜ところを | お忙しい / お休みの / お疲れの / お急ぎの + ところ(を) (見たところを話す is not caught) |
+| 404 | 〜にして | after 一瞬 / 一夜 / 一日 / an age (二十歳) / 初めて, not にしては (休みにして is not caught) |
 
 23 more IDs are `"supported": false` with `"movedTo"`: their grammar point is now a particle
 pattern (e.g. #156 → `ni-tsuite`), see above. All other rows have rules, each with ≥ 3

@@ -12,7 +12,7 @@ import { loadTokenizer } from './dict.js';
 import { collectBlock, findBlock, looksJapanese, isBlockEl, UI_ATTR } from './textmap.js';
 import { HighlightRenderer, WrapRenderer, PALETTE, paletteCss } from './render.js';
 import { UI, pageIsDark } from './ui.js';
-import { DEFAULT_SETTINGS, computeActive, importGrammarCsv, effectiveStage } from './stages.js';
+import { DEFAULT_SETTINGS, computeActive, importGrammarCsv, effectiveStage, levelProgress } from './stages.js';
 import { stamp, toWire, mergeInto, unclaimed, exportBackup, importBackup } from '../core/sync.js';
 
 const PREFIX = 'jgh-';
@@ -104,10 +104,7 @@ const ui = new UI({
     applySettings();
   },
   stageOf: (id) => effectiveStage(settings, id),
-  listRules: () => [
-    ...Object.entries(rulesFile.rules).filter(([, r]) => !r.movedTo).map(([id, r]) => ({ id, level: r.level, pattern: r.pattern, meaning: r.meaning, supported: !!r.supported })),
-    ...patterns.list.map((p) => ({ id: p.id, level: p.level, pattern: patternTitle(p), meaning: p.meanings.map((m) => m.text).join(' · '), supported: true, particle: true })),
-  ].sort((a, b) => levelRank(a.level) - levelRank(b.level) || orderKey(a) - orderKey(b)),
+  listRules: () => allPoints(),
   importCsv: async (text, name) => {
     const { rows, warnings } = importGrammarCsv(text);
     // Importing is a user action: each CSV row becomes a stamped mark (never a deletion), so it
@@ -250,6 +247,15 @@ function ruleInfo(id) {
   };
 }
 
+// Every grammar point the list shows: numbered rules (not the ones moved to particle patterns)
+// and particle patterns.
+function allPoints() {
+  return [
+    ...Object.entries(rulesFile.rules).filter(([, r]) => !r.movedTo).map(([id, r]) => ({ id, level: r.level, pattern: r.pattern, meaning: r.meaning, supported: !!r.supported })),
+    ...patterns.list.map((p) => ({ id: p.id, level: p.level, pattern: patternTitle(p), meaning: p.meanings.map((m) => m.text).join(' · '), supported: true, particle: true })),
+  ].sort((a, b) => levelRank(a.level) - levelRank(b.level) || orderKey(a) - orderKey(b));
+}
+
 function statusInfo() {
   const unsupported = [...active.strong, ...active.faint].filter((id) => !isKnownId(id) && (settings.progress || {})[id]);
   const dict = { idle: 'dictionary not loaded yet', loading: 'loading dictionary…', downloading: `downloading dictionary… ${downloadPct}%`, ready: 'dictionary ready (offline)', error: 'dictionary error: ' + tokenizerError }[tokenizerState];
@@ -257,6 +263,7 @@ function statusInfo() {
   return {
     line: `${active.strong.length} learning · ${active.faint.size} faint · ${dict} · ${mode}`,
     unsupported: unsupported.sort((a, b) => a - b),
+    progress: levelProgress(settings, allPoints()),
     strong: active.strong.map((id) => ({ id, color: active.colorOf.get(id), ...ruleInfo(id) })),
   };
 }

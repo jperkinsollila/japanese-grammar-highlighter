@@ -224,8 +224,10 @@ export function matchSentence(compiled, toks, text, patterns) {
   }
   const pms = patterns ? matchPatterns(patterns, toks, text) : [];
   if (!pms.length) return dedupeSelf(raw);
-  // Anything lying entirely inside a pattern is a fragment of it (に・は in には, と in によると).
-  const kept = raw.filter((m) => !pms.some((pm) => m.start >= pm.start && m.end <= pm.end));
+  // Anything lying entirely inside a pattern is a fragment of it (に・は in には, と in によると),
+  // unless the rule names that pattern in `subsumes` (sentence-final 〜とは over the と+は pattern).
+  const sub = new Map(compiled.map((r) => [r.id, r.subsumes]));
+  const kept = raw.filter((m) => !pms.some((pm) => m.start >= pm.start && m.end <= pm.end && !sub.get(m.id)?.has(pm.id)));
   return [...dedupeSelf(kept), ...pms];
 }
 
