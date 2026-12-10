@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Japanese Grammar Highlighter
 // @namespace    jgh-local
-// @version      1.6.0
+// @version      1.6.1
 // @description  Highlights the Japanese grammar points you are studying while you read (ttsu reader and Japanese web pages).
 // @match        https://reader.ttsu.app/*
 // @match        https://*.jgrpg-sakura.com/*
@@ -27,7 +27,7 @@
 // @noframes
 // ==/UserScript==
 
-// Built 2026-12-09 from src/ (see README.md). Rules: 530 entries.
+// Built 2026-12-10 from src/ (see README.md). Rules: 530 entries.
 // Bundles kuromoji.js (Apache-2.0, https://github.com/takuyaa/kuromoji.js).
 (() => {
   var __create = Object.create;
@@ -13287,7 +13287,11 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
 .seg button:disabled { opacity: .45; cursor: default; }
 .popup .seg { margin-top: 8px; }
 .filters { display: flex; gap: 8px; margin-bottom: 8px; }
-.filters input, .filters select { font: inherit; color: var(--fg); background: var(--btn); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.filters input { flex: 1; }
+.fchips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.fchips button { font: inherit; font-size: 13px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--btn); color: var(--fg); cursor: pointer; }
+.fchips button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.filters input { font: inherit; color: var(--fg); background: var(--btn); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0; }
 .filters input { flex: 1; }
 .list { border: 1px solid var(--line); border-radius: 8px; max-height: 46vh; overflow: auto; }
 .gp { display: flex; align-items: center; gap: 10px; padding: 7px 10px; }
@@ -13332,6 +13336,11 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       this.host = document.createElement("div");
       this.host.setAttribute(UI_ATTR, "");
       this.shadow = this.host.attachShadow({ mode: "open" });
+      for (const type of ["keydown", "keyup", "keypress", "beforeinput", "input", "change", "wheel", "touchstart", "touchmove", "touchend", "pointerdown", "pointerup", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "focusin", "focusout"]) {
+        this.host.addEventListener(type, (e) => {
+          if (!(type === "keydown" && e.key === "Escape")) e.stopPropagation();
+        });
+      }
       this.shadow.append(el("style", { text: CSS2 }));
       this.root = el("div", { class: "root light" });
       this.shadow.append(this.root);
@@ -13525,9 +13534,24 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       renderTop();
       const rules = this.h.listRules();
       const search = el("input", { type: "search", placeholder: 'Search 〜ている, 57, "even if"…', "aria-label": "Search grammar" });
-      const level = el("select", { "aria-label": "Filter" });
-      for (const [v, t] of [["mine", "Learn + Faint"], ["known", "Known"], ["N5", "N5"], ["N4", "N4"], ["N3", "N3"], ["N2", "N2"], ["N1", "N1"], ["all", "All"]]) level.append(el("option", { value: v, text: t }));
-      level.value = this.lastFilter || "N5";
+      const level = { value: this.lastFilter || "N5" };
+      let lastQ = null;
+      const chips = el("div", { class: "fchips", role: "group", "aria-label": "Filter" });
+      for (const [v, t] of [["mine", "Learn + Faint"], ["known", "Known"], ["N5", "N5"], ["N4", "N4"], ["N3", "N3"], ["N2", "N2"], ["N1", "N1"], ["all", "All"]]) {
+        chips.append(el("button", { type: "button", "data-filter": v, text: t, onclick: () => {
+          level.value = v;
+          search.value = "";
+          lastQ = "";
+          renderList();
+        } }));
+      }
+      const markChips = () => {
+        for (const b of chips.children) {
+          const on = b.dataset.filter === level.value;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-pressed", String(on));
+        }
+      };
       const list = el("div", { class: "list" });
       let shownIds = [];
       const bulk = el(
@@ -13543,6 +13567,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       );
       const renderList = () => {
         this.lastFilter = level.value;
+        markChips();
         const q = search.value.trim().toLowerCase().replace(/^#/, "");
         const rows = [];
         for (const r of rules) {
@@ -13575,8 +13600,15 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
         if (!rows.length) rows.push(el("div", { class: "gp" }, el("div", { class: "note", text: level.value === "mine" && !q ? "Nothing on Learn or Faint yet. Pick a level above." : "No matches." })));
         list.replaceChildren(...rows);
       };
-      search.addEventListener("input", renderList);
-      level.addEventListener("change", renderList);
+      const onSearch = () => {
+        if (search.value === lastQ) return;
+        lastQ = search.value;
+        renderList();
+      };
+      for (const t of ["input", "keyup", "compositionend", "change", "search"]) search.addEventListener(t, onSearch);
+      search.addEventListener("click", () => {
+        if (this.shadow.activeElement !== search) search.focus();
+      });
       renderList();
       const toggle = (key, label, note) => {
         const input = el("input", { type: "checkbox", class: "switch", role: "switch" });
@@ -13615,7 +13647,8 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
           el("h2", { text: "Grammar highlighter" }),
           top,
           el("h3", { text: "Grammar list" }),
-          el("div", { class: "filters" }, search, level),
+          el("div", { class: "filters" }, search),
+          chips,
           list,
           bulk,
           el("div", { class: "note", text: "Learn = colour highlight · Faint = light underline · Known ✓ = you know it (no highlight). Saved automatically." }),
