@@ -1,6 +1,6 @@
 {
   "name": "grammar-highlighter",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "Japanese grammar highlighter userscript",
   "scripts": {
     "build": "node src/build.js",

@@ -30,6 +30,17 @@ const CSS = `
 .overlay { position: fixed; inset: 0; z-index: 2147483647; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .panel { background: var(--bg); color: var(--fg); border-radius: 12px; width: min(460px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
 .panel h2 { margin: 0 0 12px; font-size: 17px; }
+.panel.wide { width: min(940px, 100%); }
+.seen { margin-top: 4px; color: var(--muted); font-size: 12.5px; }
+.xscroll { overflow: auto; max-height: 62vh; border: 1px solid var(--line); border-radius: 8px; }
+.stats { border-collapse: collapse; font-size: 12.5px; width: 100%; font-variant-numeric: tabular-nums; }
+.stats th, .stats td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.stats th { position: sticky; top: 0; background: var(--bg); color: var(--muted); font-weight: 500; cursor: pointer; user-select: none; }
+.stats th.on { color: var(--fg); }
+.stats .l { text-align: left; }
+.stats td.pat { white-space: normal; min-width: 9em; }
+.stats tr.zero td { color: var(--muted); }
+.fchips .lbl { align-self: center; color: var(--muted); font-size: 12.5px; margin-right: 2px; }
 .panel h3 { margin: 16px 0 6px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
 .row label { flex: 1; }
@@ -162,6 +173,7 @@ export class UI {
         it.otherMeanings && it.otherMeanings.length ? el('div', { class: 'other' }, 'Other uses: ', ...it.otherMeanings.map((t, k) => (k ? ' · ' : '') + t)) : null,
         it.components ? el('div', { class: 'comp', text: 'Parts: ' + it.components.join(' + ') }) : null,
         el('div', { class: 'span' }, '「', el('b', { text: it.text }), '」'),
+        it.seen ? el('div', { class: 'seen', text: `Seen ${it.seen.total}× in total · ${it.seen.last30} in the last 30 days` }) : null,
         this.stageButtons(it.id, it.stage, () => this.closePopup())));
     }
     this.root.append(box);
@@ -353,6 +365,8 @@ export class UI {
     this.panelEl = el('div', { class: 'overlay', onclick: (e) => { if (e.target === this.panelEl) this.closePanel(); } },
       el('div', { class: 'panel', role: 'dialog', 'aria-label': 'Grammar highlighter settings' },
         el('h2', { text: 'Grammar highlighter' }),
+        el('div', { class: 'row' }, el('span', { class: 'note', text: 'How often each point turns up in what you read.' }),
+          el('button', { class: 'btn', text: 'Exposure stats', onclick: () => this.openStats() })),
         top,
         el('h3', { text: 'Grammar list' }),
         el('div', { class: 'filters' }, search),
@@ -400,7 +414,8 @@ export class UI {
         try {
           const r = await this.h.syncNow();
           refresh();
-          render(`Synced just now: sent ${r.sent}, ${r.changed} change(s) received.`);
+          const ex = r.exposure || {};
+          render(`Synced just now: sent ${r.sent}, ${r.changed} change(s) received.` + (ex.error ? ` (${ex.error})` : ` Exposure: ${ex.devices} device(s).`));
         } catch (e) { render(); }
       } }) : null;
       const claimN = info.unclaimed;
@@ -442,6 +457,80 @@ export class UI {
     };
     render();
     return box;
+  }
+
+  // ---------- exposure stats ----------
+  openStats() {
+    this.mount();
+    this.closePopup();
+    if (this.panelEl) this.panelEl.remove();
+    this.setTheme(pageIsDark(document.body));
+    const all = this.h.exposureRows();
+    const COLS = [
+      ['level', 'Level', 'l'], ['id', '#', 'l'], ['pattern', 'Pattern', 'l pat'], ['status', 'Status', 'l'],
+      ['total', 'Total', ''], ['last30', '30 days', ''], ['first', 'First seen', ''], ['last', 'Last seen', ''], ['pages', 'Pages', ''],
+    ];
+    const LEVELS = { N5: 0, N4: 1, N3: 2, N2: 3, N1: 4 };
+    const day = (d) => (d == null ? '–' : new Date(d * 86400000).toISOString().slice(0, 10));
+    const view = this.statsView || (this.statsView = { sort: 'total', dir: -1, status: 'all', level: 'all' });
+    const cmp = {
+      level: (a, b) => (LEVELS[a.level] ?? 9) - (LEVELS[b.level] ?? 9),
+      id: (a, b) => (/^\d+$/.test(a.id) ? +a.id : 1e6) - (/^\d+$/.test(b.id) ? +b.id : 1e6) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+      pattern: (a, b) => a.pattern.localeCompare(b.pattern, 'ja'),
+      status: (a, b) => a.status.localeCompare(b.status),
+      first: (a, b) => (a.first ?? 1e9) - (b.first ?? 1e9),
+      last: (a, b) => (a.last ?? -1) - (b.last ?? -1),
+    };
+    const summary = el('div', { class: 'note' });
+    const tbody = el('tbody');
+    const head = el('tr');
+    const chipRow = (label, key, opts) => {
+      const row = el('div', { class: 'fchips', role: 'group', 'aria-label': label }, el('span', { class: 'lbl', text: label }));
+      for (const [v, t] of opts) row.append(el('button', { type: 'button', 'data-v': v, text: t, onclick: () => { view[key] = v; render(); } }));
+      return row;
+    };
+    const statusChips = chipRow('Status', 'status', [['all', 'All'], ['learn', 'Learn'], ['faint', 'Faint'], ['known', 'Known'], ['not set', 'Not set']]);
+    const levelChips = chipRow('Level', 'level', [['all', 'All'], ['N5', 'N5'], ['N4', 'N4'], ['N3', 'N3'], ['N2', 'N2'], ['N1', 'N1'], ['particle', 'Particles']]);
+    const render = () => {
+      for (const [row, key] of [[statusChips, 'status'], [levelChips, 'level']]) {
+        for (const b of row.querySelectorAll('button')) { const on = b.dataset.v === view[key]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+      }
+      const rows = all.filter((r) => (view.status === 'all' || r.status === view.status) &&
+        (view.level === 'all' || (view.level === 'particle' ? !/^\d+$/.test(r.id) : r.level === view.level)));
+      const c = cmp[view.sort] || ((a, b) => (a[view.sort] || 0) - (b[view.sort] || 0));
+      rows.sort((a, b) => view.dir * c(a, b) || cmp.level(a, b) || cmp.id(a, b));
+      head.replaceChildren(...COLS.map(([k, t, cls]) => el('th', {
+        class: (cls.split(' ')[0] || '') + (view.sort === k ? ' on' : ''), scope: 'col', 'aria-sort': view.sort === k ? (view.dir > 0 ? 'ascending' : 'descending') : 'none',
+        text: t + (view.sort === k ? (view.dir > 0 ? ' ▲' : ' ▼') : ''),
+        onclick: () => { if (view.sort === k) view.dir = -view.dir; else { view.sort = k; view.dir = ['total', 'last30', 'pages', 'last'].includes(k) ? -1 : 1; } render(); },
+      })));
+      tbody.replaceChildren(...rows.map((r) => el('tr', { class: r.total ? '' : 'zero', title: r.examples.length ? r.examples.join('\n') : (r.detectable === false ? 'not detectable yet' : '') },
+        el('td', { class: 'l', text: r.level }), el('td', { class: 'l', text: /^\d+$/.test(r.id) ? '#' + r.id : 'particle' }),
+        el('td', { class: 'l pat', text: r.pattern }), el('td', { class: 'l', text: r.status }),
+        el('td', { text: String(r.total) }), el('td', { text: String(r.last30) }),
+        el('td', { text: day(r.first) }), el('td', { text: day(r.last) }), el('td', { text: String(r.pages) }))));
+      const seen = rows.filter((r) => r.total > 0).length;
+      summary.textContent = `${rows.length} point(s) shown · ${seen} seen at least once · ${rows.length - seen} never seen. Tap a column to sort.`;
+    };
+    const download = (text, type, ext) => {
+      const blob = new Blob([text], { type });
+      const a = el('a', { href: URL.createObjectURL(blob), download: `grammar-exposure-${new Date().toISOString().slice(0, 10)}.${ext}` });
+      this.root.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    };
+    const info = this.h.exposureInfo();
+    render();
+    this.panelEl = el('div', { class: 'overlay', onclick: (e) => { if (e.target === this.panelEl) this.closePanel(); } },
+      el('div', { class: 'panel wide', role: 'dialog', 'aria-label': 'Grammar exposure stats' },
+        el('div', { class: 'row' }, el('h2', { text: 'Exposure stats', style: 'margin:0' }),
+          el('div', { class: 'actions' },
+            el('button', { class: 'btn', text: 'CSV', title: 'Export CSV', onclick: () => download(this.h.exposureCsv(), 'text/csv', 'csv') }),
+            el('button', { class: 'btn', text: 'JSON', title: 'Export JSON', onclick: () => download(this.h.exposureJson(), 'application/json', 'json') }),
+            el('button', { class: 'btn', text: 'Settings', onclick: () => this.openPanel() }),
+            el('button', { class: 'btn', text: 'Close', onclick: () => this.closePanel() }))),
+        el('div', { class: 'note', text: `Counted on this device since v1.7.0${info.devices > 1 ? ` plus ${info.devices - 1} synced device(s)` : ''}. One encounter = one match in text near the screen, once per page and sentence per day, whatever the point's status. Hover a row (desktop) for recent example sentences; the CSV / JSON exports include them.` }),
+        statusChips, levelChips, summary,
+        el('div', { class: 'xscroll' }, el('table', { class: 'stats' }, el('thead', {}, head), tbody))));
+    this.root.append(this.panelEl);
   }
 
   closePanel() {

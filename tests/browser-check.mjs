@@ -118,7 +118,12 @@ try {
   await page.evaluate(() => document.querySelector('.harness-menu').click());
   await page.evaluate(`(() => { const r = ${root()}; const i = r.querySelector('.filters input'); i.value = 'には'; i.dispatchEvent(new Event('input')); })()`);
   await page.evaluate(`(() => { const r = ${root()}; const row = [...r.querySelectorAll('.gp')].find((g) => g.textContent.includes('〜には')); [...row.querySelectorAll('.seg button')].find((b) => b.textContent.startsWith('Known')).click(); })()`);
-  await page.waitForTimeout(1500);
+  // Repaint happens in idle time after the stage change: wait for it rather than a fixed delay.
+  await page.waitForFunction(() => {
+    const p = document.getElementById('niwa'); const out = [];
+    for (const h of CSS.highlights.values()) for (const r of h) if (!r.collapsed && p.contains(r.startContainer)) out.push(r.toString());
+    return out.join('|') === 'に';
+  }, null, { timeout: 5000 }).catch(() => {});
   const niwaRanges = await page.evaluate(() => {
     const p = document.getElementById('niwa'); const out = [];
     for (const h of CSS.highlights.values()) for (const r of h) if (!r.collapsed && p.contains(r.startContainer)) out.push(r.toString());
@@ -249,6 +254,70 @@ try {
   const reloadedProgress = await page.evaluate(() => JSON.parse(localStorage.getItem('jgh-harness:settings')).progress);
   check(reloadedProgress[markedId].stage === 'known', 'marks survive a reload');
 
+  // ---- Exposure counts ----
+  const flushExposure = () => page.evaluate(() => dispatchEvent(new Event('pagehide')));
+  const expLog = () => page.evaluate(() => JSON.parse(localStorage.getItem('jgh-harness:exposure') || 'null'));
+  const totalOf = (log) => Object.values((log && log.points) || {}).reduce((a, p) => a + p.t, 0);
+  await flushExposure();
+  const log1 = await expLog();
+  const t1 = totalOf(log1);
+  const shownIds = await page.evaluate(() => [...CSS.highlights.keys()].length);
+  check(t1 > 0 && log1.points[markedId] && log1.points[markedId].t > 0, `exposure counted, including the point just marked Known (#${markedId}: ${log1 && log1.points[markedId] && log1.points[markedId].t}, total ${t1})`);
+  check(Object.keys(log1.points).length > 9, `points that aren't highlighted are counted too (${Object.keys(log1.points).length} points seen, ${shownIds} highlight groups)`);
+  await page.reload();
+  await page.waitForFunction(() => +document.documentElement.dataset.jghPainted > 0, null, { timeout: 90000 });
+  await page.waitForTimeout(1500);
+  await flushExposure();
+  check(totalOf(await expLog()) === t1, `reloading the same page on the same day adds nothing (${t1} → ${totalOf(await expLog())})`);
+  // Popup shows the count.
+  const tap2 = await page.evaluate(() => {
+    for (const [name, hl] of CSS.highlights) if (name !== 'jgh-faint') for (const r of hl) {
+      const b = r.getClientRects()[0];
+      if (b && b.width && !r.collapsed) return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+    }
+    return null;
+  });
+  await page.mouse.click(tap2.x, tap2.y);
+  const seenLine = await page.evaluate(`${root()}.querySelector('.popup .seen')?.textContent || ''`);
+  check(/^Seen [1-9]\d*× in total · \d+ in the last 30 days$/.test(seenLine), `popup shows the encounter count: "${seenLine}"`);
+  await page.mouse.click(5, 5);
+  // Highlighting off: nothing painted, but new text is still counted.
+  await page.evaluate(() => [...document.querySelectorAll('.harness-menu')].find((b) => /Toggle highlighting/.test(b.textContent)).click());
+  await page.evaluate(() => { const p = document.createElement('p'); p.textContent = '彼は毎朝コーヒーを飲みながら新聞を読んでいる。'; document.querySelector('#chapter').append(p); });
+  await page.waitForTimeout(2500);
+  await flushExposure();
+  const log2 = await expLog();
+  const painted = await page.evaluate(() => { let k = 0; for (const h of CSS.highlights.values()) for (const r of h) if (!r.collapsed) k++; return k; });
+  check(painted === 0 && totalOf(log2) > t1, `highlighting off: nothing painted (${painted}) but new text is counted (${t1} → ${totalOf(log2)})`);
+  await page.evaluate(() => [...document.querySelectorAll('.harness-menu')].find((b) => /Toggle highlighting/.test(b.textContent)).click());
+  // Stats view: every point, sortable, filterable.
+  await page.evaluate(() => [...document.querySelectorAll('.harness-menu')].find((b) => /exposure stats/i.test(b.textContent)).click());
+  const stats = (q) => page.evaluate(`(() => { const r = ${root()}; ${q} })()`);
+  const nRows = await stats(`return r.querySelectorAll('table.stats tbody tr').length`);
+  check(nRows === 554, `stats view lists every point, zero-count ones included (${nRows})`);
+  const totals = await stats(`return [...r.querySelectorAll('table.stats tbody tr')].map((tr) => +tr.cells[4].textContent)`);
+  check(totals.every((v, i) => i === 0 || totals[i - 1] >= v) && totals[0] > 0, 'stats sorted by total (desc) by default');
+  await stats(`[...r.querySelectorAll('table.stats th')].find((th) => th.textContent.startsWith('Pattern')).click()`);
+  const pats = await stats(`return [...r.querySelectorAll('table.stats tbody tr')].slice(0, 30).map((tr) => tr.cells[2].textContent)`);
+  check(pats.every((v, i) => i === 0 || pats[i - 1].localeCompare(v, 'ja') <= 0), 'tapping a column header sorts by it');
+  await stats(`[...r.querySelectorAll('.fchips[aria-label="Level"] button')].find((b) => b.textContent === 'N4').click()`);
+  const lv = await stats(`return [...new Set([...r.querySelectorAll('table.stats tbody tr')].map((tr) => tr.cells[0].textContent))]`);
+  await stats(`[...r.querySelectorAll('.fchips[aria-label="Status"] button')].find((b) => b.textContent === 'Known').click()`);
+  await stats(`[...r.querySelectorAll('.fchips[aria-label="Level"] button')].find((b) => b.textContent === 'All').click()`);
+  const knownRows = await stats(`return [...r.querySelectorAll('table.stats tbody tr')].map((tr) => tr.cells[1].textContent + ':' + tr.cells[3].textContent)`);
+  check(lv.join() === 'N4' && knownRows.includes('#' + markedId + ':known') && knownRows.every((x) => x.endsWith(':known')), `level and status filters (${lv.join()}; known: ${knownRows.join(' ')})`);
+  if (shots) {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await stats(`[...r.querySelectorAll('.fchips[aria-label="Status"] button')].find((b) => b.textContent === 'All').click(); [...r.querySelectorAll('table.stats th')].find((th) => th.textContent.startsWith('Total')).click()`);
+    await page.screenshot({ path: path.join(shots, 'exposure-stats.png') });
+    await page.setViewportSize({ width: 1100, height: 760 });
+  }
+  const dl = page.waitForEvent('download');
+  await stats(`[...r.querySelectorAll('.panel.wide button')].find((b) => b.textContent === 'CSV').click()`);
+  const csvText = await (await dl).createReadStream().then((st) => new Promise((res) => { let d = ''; st.on('data', (c) => (d += c)); st.on('end', () => res(d)); }));
+  check(csvText.startsWith('id,level,pattern,status,total,last_30_days,first_seen,last_seen,distinct_pages,examples') && csvText.trim().split('\n').length === 555, `CSV export has a row per point (${csvText.trim().split('\n').length - 1})`);
+  await stats(`[...r.querySelectorAll('.panel.wide button')].find((b) => b.textContent === 'Close').click()`);
+
   // ---- Cloud sync against the Worker running locally (in-memory SQLite) ----
   const syncSrv = spawn(process.execPath, ['--no-warnings', path.join(here, 'sync-server.mjs'), '8790', 'tok'], { stdio: 'ignore' });
   await new Promise((r) => setTimeout(r, 600));
@@ -268,6 +337,8 @@ try {
     await clickBtn('Sync now');
     await page.waitForFunction(`/Synced just now|failed/.test([...${R}.querySelectorAll('details')].find((x) => /sync/i.test(x.querySelector('summary').textContent)).querySelector('.row div').textContent)`, null, { timeout: 10000 });
     check(/Synced just now/.test(await syncStatus()), `sync succeeds: ${await syncStatus()}`);
+    const exServer = await (await fetch('http://localhost:8790/exposure', { method: 'POST', headers: { Authorization: 'Bearer tok', 'Content-Type': 'application/json' }, body: '{}' })).json();
+    check(exServer.logs && exServer.logs.length === 1 && Object.keys(exServer.logs[0].points).length > 0 && /Exposure: 1 device/.test(await syncStatus()), `Sync now uploads this device's exposure log (${exServer.logs && exServer.logs.length} log(s))`);
     let rows = (await server([])).items;
     const ids = rows.map((r) => r.id);
     check(ids.includes('29') && rows.find((r) => r.id === '29').known === 1 && ids.includes('ni-wa'), `stamped marks reach the server: ${JSON.stringify(rows)}`);

@@ -14,6 +14,9 @@ import { HighlightRenderer, WrapRenderer, PALETTE, paletteCss } from './render.j
 import { UI, pageIsDark } from './ui.js';
 import { DEFAULT_SETTINGS, computeActive, importGrammarCsv, effectiveStage, levelProgress } from './stages.js';
 import { stamp, toWire, mergeInto, unclaimed, exportBackup, importBackup } from '../core/sync.js';
+import { sentenceEvents, dayNum, pageKeyOf, statsRows, toCsv, EMPTY_STATS } from '../core/exposure.js';
+import { ExposureStore } from './exposure-store.js';
+import { chosenStage } from './stages.js';
 
 const PREFIX = 'jgh-';
 const LOOKAHEAD = 12; // sibling blocks prepared ahead of the visible ones (next page in paginated mode)
@@ -56,8 +59,15 @@ const patterns = compilePatterns(patternsFile); // always matched in full: they 
 const ALL_IDS = [...Object.keys(rulesFile.rules).filter((id) => rulesFile.rules[id].supported), ...patterns.list.map((p) => p.id)];
 const isKnownId = (id) => (rulesFile.rules[id] && rulesFile.rules[id].supported) || patterns.byId.has(id);
 let active = computeActive(settings, PALETTE.length, ALL_IDS);
-let compiled = [];
-let byId = new Map();
+// Every supported rule is matched, whatever its stage, so exposure can be counted for all
+// points; what gets painted is filtered afterwards (resolveMatches' isShown), which gives the
+// same highlights as matching only the active rules (see tests/exposure-test.js).
+const compiled = compileRules(rulesFile);
+const byId = new Map(compiled.map((r) => [r.id, r]));
+for (const p of patterns.list) byId.set(p.id, p);
+const isShown = (id) => active.colorOf.has(id) || active.faint.has(id);
+const exposure = new ExposureStore();
+const PAGE = pageKeyOf(location);
 let rulesetVersion = 0;
 let tokenizer = null;
 let tokenizerState = 'idle'; // idle | loading | downloading | ready | error
@@ -65,7 +75,7 @@ let downloadPct = 0;
 let tokenizerError = '';
 
 const tokenCache = new LRU(6000); // sentence → normalized tokens (survives ruleset changes)
-const matchCache = new LRU(6000); // sentence → raw matches for the current ruleset
+const matchCache = new LRU(6000); // sentence → { raw matches, resolved with every point shown }
 const states = new Map(); // block element → { text, map, matches, version, painted }
 const observed = new Set();
 const visible = new Set();
@@ -118,6 +128,11 @@ const ui = new UI({
     return { count: Object.keys(rows).length, strong: active.strong.length, caught: Object.values(rows).filter((r) => r.stage === 'caught').length, warnings };
   },
   status: () => statusInfo(),
+  // ---- exposure ----
+  exposureRows: () => exposureRows(),
+  exposureCsv: () => toCsv(exposureRows()),
+  exposureJson: () => JSON.stringify({ exportedAt: new Date().toISOString(), points: exposureRows(), devices: exposure.exportAll() }, null, 1),
+  exposureInfo: () => ({ device: exposure.device, devices: 1 + Object.keys(exposure.remotes()).length }),
   // ---- cloud sync + backup ----
   syncInfo: () => ({ ...(settings.sync || {}), unclaimed: unclaimedIds().length }),
   saveSync: (url, token) => {
@@ -165,6 +180,18 @@ function unclaimedIds() {
 function syncEndpoint(url) {
   return /\/sync$/.test(url) ? url : url + '/sync';
 }
+function exposureEndpoint(url) {
+  return url.replace(/\/sync$/, '') + '/exposure';
+}
+
+// Exposure: upload this device's log, keep every other device's latest log. A Worker from
+// before v1.7.0 answers 404; marks still sync and the reply says the Worker needs updating.
+async function syncExposure(cfg) {
+  const r = await httpJson('POST', exposureEndpoint(cfg.url), { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' }, JSON.stringify({ log: exposure.ownLog() }));
+  if (r.status === 404) return { error: 'exposure not synced: redeploy the sync Worker (v1.7.0) and run schema.sql' };
+  if (r.status !== 200 || !r.data || !Array.isArray(r.data.logs)) return { error: `exposure not synced: server answered ${r.status}${r.data && r.data.error ? ' (' + r.data.error + ')' : ''}` };
+  return { devices: r.data.logs.length, changed: exposure.acceptRemote(r.data.logs) };
+}
 
 // GM_xmlhttpRequest is not subject to page CSP / CORS; fetch is the fallback (the Worker sends CORS headers).
 function httpJson(method, url, headers, body) {
@@ -201,10 +228,12 @@ function syncNow() {
       if (r.status !== 200 || !r.data || !Array.isArray(r.data.items)) throw new Error(`server answered ${r.status}${r.data && r.data.error ? ': ' + r.data.error : ''}`);
       // re-read settings: the user may have toggled something while the request was in flight
       const { progress, changed } = mergeInto(settings.progress, r.data.items);
-      settings = { ...settings, progress, sync: { ...settings.sync, lastSyncAt: Date.now(), lastError: null } };
+      let ex;
+      try { ex = await syncExposure(cfg); } catch (e) { ex = { error: 'exposure not synced: ' + ((e && e.message) || e) }; }
+      settings = { ...settings, progress, sync: { ...settings.sync, lastSyncAt: Date.now(), lastError: ex.error || null } };
       storeSettings(settings);
       applySettings();
-      return { sent: sent.length, received: r.data.items.length, changed };
+      return { sent: sent.length, received: r.data.items.length, changed, exposure: ex };
     } catch (e) {
       settings = { ...settings, sync: { ...settings.sync, lastError: (e && e.message) || String(e) } };
       storeSettings(settings);
@@ -247,6 +276,13 @@ function ruleInfo(id) {
   };
 }
 
+// Exposure stats for every point in the grammar list (zero rows included).
+function exposureRows() {
+  const status = (id) => ({ learn: 'learn', faint: 'faint', known: 'known' }[chosenStage(settings, id)] || 'not set');
+  const pts = allPoints().map((p) => ({ id: p.id, level: p.level || '', pattern: p.pattern, status: status(p.id), detectable: p.supported }));
+  return statsRows(pts, exposure.combined());
+}
+
 // Every grammar point the list shows: numbered rules (not the ones moved to particle patterns)
 // and particle patterns.
 function allPoints() {
@@ -275,17 +311,9 @@ function wanted() {
 
 function applySettings() {
   active = computeActive(settings, PALETTE.length, ALL_IDS);
-  const ids = new Set([...active.strong, ...active.faint]);
-  const subset = {};
-  for (const id of ids) if (rulesFile.rules[id]) subset[id] = rulesFile.rules[id];
-  compiled = compileRules({ macros: rulesFile.macros, rules: subset });
-  byId = new Map(compiled.map((r) => [r.id, r]));
-  for (const p of patterns.list) byId.set(p.id, p);
-  rulesetVersion++;
-  matchCache.clear();
+  rulesetVersion++; // re-resolve for display; sentence matches stay cached (they don't depend on stages)
   for (const st of states.values()) renderer.clear(st);
   ui.updateFab();
-  if (!wanted()) return;
   for (const b of visible) enqueue(b, true);
   schedule();
 }
@@ -335,7 +363,7 @@ const io = new IntersectionObserver((entries) => {
   for (const e of entries) {
     if (e.isIntersecting) {
       visible.add(e.target);
-      if (wanted()) { enqueue(e.target, true); lookahead(e.target); }
+      enqueue(e.target, true); lookahead(e.target); // analysed even when nothing is shown: exposure counts
     } else visible.delete(e.target);
   }
   schedule();
@@ -363,13 +391,13 @@ function invalidate(block) {
   const st = states.get(block);
   if (st) { renderer.clear(st); states.delete(block); }
   if (job && job.block === block) job = null;
-  if (visible.has(block) && wanted()) enqueue(block, true);
+  if (visible.has(block)) enqueue(block, true);
 }
 
 // ---------------------------------------------------------------- scheduler
 function schedule() {
   if (idleHandle) return;
-  if (!scanJobs.length && !(wanted() && (queue.length || job))) return;
+  if (!scanJobs.length && !queue.length && !job) return;
   idleHandle = ric(work) || 1;
 }
 
@@ -380,7 +408,6 @@ function work(deadline) {
     while (deadline.timeRemaining() > 3 || steps === 0) {
       steps++;
       if (scanJobs.length) { scanStep(400); continue; }
-      if (!wanted()) break;
       if (!tokenizer) { ensureTokenizer(); break; }
       if (!job && !queue.length) break;
       analysisStep();
@@ -416,18 +443,25 @@ function analysisStep() {
     const [s, e] = sentences[job.i++];
     const sent = st.text.slice(s, e);
     if (looksJapanese(sent)) {
-      let ms = matchCache.get(sent);
-      if (!ms) {
+      let cached = matchCache.get(sent);
+      if (!cached) {
         let toks = tokenCache.get(sent);
         if (!toks) { toks = normalizeTokens(tokenizer.tokenize(sent)); tokenCache.set(sent, toks); }
-        ms = matchSentence(compiled, toks, sent, patterns);
-        matchCache.set(sent, ms);
+        const raw = matchSentence(compiled, toks, sent, patterns);
+        cached = { raw, all: resolveMatches(raw, byId) };
+        matchCache.set(sent, cached);
+      }
+      const ms = cached.raw;
+      // Exposure: every point the resolver keeps, whatever its stage (deduped per day in the store).
+      if (cached.all.length) {
+        const day = dayNum();
+        exposure.add(sentenceEvents(cached.all, sent, PAGE, day), day, PAGE, sent);
       }
       for (const m of ms) job.acc.push({ ...m, segs: m.segs.map(([a, b]) => [a + s, b + s]), start: m.start + s, end: m.end + s });
     }
     if (job.i < sentences.length) return;
   }
-  st.matches = resolveMatches(job.acc, byId);
+  st.matches = resolveMatches(job.acc, byId, isShown);
   st.version = rulesetVersion;
   const block = job.block;
   job = null;
@@ -437,7 +471,7 @@ function analysisStep() {
 function paint(block, st) {
   if (!block.isConnected) return;
   const items = [];
-  for (const m of st.matches) {
+  for (const m of wanted() ? st.matches : []) {
     if (active.colorOf.has(m.id)) items.push({ match: m, id: m.id, style: 's' + active.colorOf.get(m.id) });
     else if (active.faint.has(m.id)) items.push({ match: m, id: m.id, style: 'faint' });
   }
@@ -529,7 +563,8 @@ function onClick(e) {
   const len = (m) => m.segs.reduce((a, s) => a + s[1] - s[0], 0);
   hits.sort((a, b) => len(a.p.match) - len(b.p.match));
   const items = hits.map(({ p, st }) => {
-    const item = { id: p.id, style: p.style, ...ruleInfo(p.id), text: p.match.segs.map(([a, b]) => st.text.slice(a, b)).join('…') };
+    const seen = exposure.combined().get(p.id) || EMPTY_STATS;
+    const item = { id: p.id, style: p.style, ...ruleInfo(p.id), text: p.match.segs.map(([a, b]) => st.text.slice(a, b)).join('…'), seen: { total: seen.total, last30: seen.last30 } };
     const pat = patterns.byId.get(p.id);
     if (pat) {
       // meanings chosen for this occurrence first, the pattern's other uses after
@@ -577,6 +612,7 @@ function boot() {
 
   if (typeof GM_registerMenuCommand === 'function') {
     GM_registerMenuCommand('Grammar highlighter settings', () => ui.openPanel());
+    GM_registerMenuCommand('Grammar exposure stats', () => ui.openStats());
     GM_registerMenuCommand('Toggle highlighting on/off', () => ui.h.saveSettings({ enabled: !settings.enabled }));
     GM_registerMenuCommand('Sync progress now', () => {
       if (!settings.sync) { ui.openPanel(); return; }
@@ -588,6 +624,7 @@ function boot() {
     GM_addValueChangeListener('settings', (k, oldV, newV, remote) => {
       if (remote) { settings = { ...DEFAULT_SETTINGS, ...(newV || {}) }; applySettings(); }
     });
+    for (const k of ['exposure', 'exposureRemote']) GM_addValueChangeListener(k, () => exposure.invalidate());
   }
 
   applySettings();

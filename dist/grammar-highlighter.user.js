@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Japanese Grammar Highlighter
 // @namespace    jgh-local
-// @version      1.6.1
+// @version      1.7.0
 // @description  Highlights the Japanese grammar points you are studying while you read (ttsu reader and Japanese web pages).
 // @match        https://reader.ttsu.app/*
 // @match        https://*.jgrpg-sakura.com/*
@@ -2125,8 +2125,8 @@
           this.bc = newBC(initial_size);
           this.keys = [];
         }
-        DoubleArrayBuilder.prototype.append = function(key, record) {
-          this.keys.push({ k: key, v: record });
+        DoubleArrayBuilder.prototype.append = function(key, record2) {
+          this.keys.push({ k: key, v: record2 });
           return this;
         };
         DoubleArrayBuilder.prototype.build = function(keys, sorted) {
@@ -12780,8 +12780,8 @@
     }
     return kept;
   }
-  function resolveMatches(matches, rulesById, isShown = () => true) {
-    const shown = matches.filter((m) => isShown(m.id));
+  function resolveMatches(matches, rulesById, isShown2 = () => true) {
+    const shown = matches.filter((m) => isShown2(m.id));
     return shown.filter((m) => {
       const r = rulesById.get(m.id);
       return !shown.some((o) => {
@@ -13255,6 +13255,17 @@
 .overlay { position: fixed; inset: 0; z-index: 2147483647; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .panel { background: var(--bg); color: var(--fg); border-radius: 12px; width: min(460px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
 .panel h2 { margin: 0 0 12px; font-size: 17px; }
+.panel.wide { width: min(940px, 100%); }
+.seen { margin-top: 4px; color: var(--muted); font-size: 12.5px; }
+.xscroll { overflow: auto; max-height: 62vh; border: 1px solid var(--line); border-radius: 8px; }
+.stats { border-collapse: collapse; font-size: 12.5px; width: 100%; font-variant-numeric: tabular-nums; }
+.stats th, .stats td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.stats th { position: sticky; top: 0; background: var(--bg); color: var(--muted); font-weight: 500; cursor: pointer; user-select: none; }
+.stats th.on { color: var(--fg); }
+.stats .l { text-align: left; }
+.stats td.pat { white-space: normal; min-width: 9em; }
+.stats tr.zero td { color: var(--muted); }
+.fchips .lbl { align-self: center; color: var(--muted); font-size: 12.5px; margin-right: 2px; }
 .panel h3 { margin: 16px 0 6px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
 .row label { flex: 1; }
@@ -13382,6 +13393,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
           it.otherMeanings && it.otherMeanings.length ? el("div", { class: "other" }, "Other uses: ", ...it.otherMeanings.map((t, k) => (k ? " · " : "") + t)) : null,
           it.components ? el("div", { class: "comp", text: "Parts: " + it.components.join(" + ") }) : null,
           el("div", { class: "span" }, "「", el("b", { text: it.text }), "」"),
+          it.seen ? el("div", { class: "seen", text: `Seen ${it.seen.total}× in total · ${it.seen.last30} in the last 30 days` }) : null,
           this.stageButtons(it.id, it.stage, () => this.closePopup())
         ));
       }
@@ -13645,6 +13657,12 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
           "div",
           { class: "panel", role: "dialog", "aria-label": "Grammar highlighter settings" },
           el("h2", { text: "Grammar highlighter" }),
+          el(
+            "div",
+            { class: "row" },
+            el("span", { class: "note", text: "How often each point turns up in what you read." }),
+            el("button", { class: "btn", text: "Exposure stats", onclick: () => this.openStats() })
+          ),
           top,
           el("h3", { text: "Grammar list" }),
           el("div", { class: "filters" }, search),
@@ -13709,7 +13727,8 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
           try {
             const r = await this.h.syncNow();
             refresh();
-            render(`Synced just now: sent ${r.sent}, ${r.changed} change(s) received.`);
+            const ex = r.exposure || {};
+            render(`Synced just now: sent ${r.sent}, ${r.changed} change(s) received.` + (ex.error ? ` (${ex.error})` : ` Exposure: ${ex.devices} device(s).`));
           } catch (e) {
             render();
           }
@@ -13777,6 +13796,131 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       };
       render();
       return box;
+    }
+    // ---------- exposure stats ----------
+    openStats() {
+      this.mount();
+      this.closePopup();
+      if (this.panelEl) this.panelEl.remove();
+      this.setTheme(pageIsDark(document.body));
+      const all = this.h.exposureRows();
+      const COLS = [
+        ["level", "Level", "l"],
+        ["id", "#", "l"],
+        ["pattern", "Pattern", "l pat"],
+        ["status", "Status", "l"],
+        ["total", "Total", ""],
+        ["last30", "30 days", ""],
+        ["first", "First seen", ""],
+        ["last", "Last seen", ""],
+        ["pages", "Pages", ""]
+      ];
+      const LEVELS = { N5: 0, N4: 1, N3: 2, N2: 3, N1: 4 };
+      const day = (d) => d == null ? "–" : new Date(d * 864e5).toISOString().slice(0, 10);
+      const view = this.statsView || (this.statsView = { sort: "total", dir: -1, status: "all", level: "all" });
+      const cmp = {
+        level: (a, b) => (LEVELS[a.level] ?? 9) - (LEVELS[b.level] ?? 9),
+        id: (a, b) => (/^\d+$/.test(a.id) ? +a.id : 1e6) - (/^\d+$/.test(b.id) ? +b.id : 1e6) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+        pattern: (a, b) => a.pattern.localeCompare(b.pattern, "ja"),
+        status: (a, b) => a.status.localeCompare(b.status),
+        first: (a, b) => (a.first ?? 1e9) - (b.first ?? 1e9),
+        last: (a, b) => (a.last ?? -1) - (b.last ?? -1)
+      };
+      const summary = el("div", { class: "note" });
+      const tbody = el("tbody");
+      const head = el("tr");
+      const chipRow = (label, key, opts) => {
+        const row = el("div", { class: "fchips", role: "group", "aria-label": label }, el("span", { class: "lbl", text: label }));
+        for (const [v, t] of opts) row.append(el("button", { type: "button", "data-v": v, text: t, onclick: () => {
+          view[key] = v;
+          render();
+        } }));
+        return row;
+      };
+      const statusChips = chipRow("Status", "status", [["all", "All"], ["learn", "Learn"], ["faint", "Faint"], ["known", "Known"], ["not set", "Not set"]]);
+      const levelChips = chipRow("Level", "level", [["all", "All"], ["N5", "N5"], ["N4", "N4"], ["N3", "N3"], ["N2", "N2"], ["N1", "N1"], ["particle", "Particles"]]);
+      const render = () => {
+        for (const [row, key] of [[statusChips, "status"], [levelChips, "level"]]) {
+          for (const b of row.querySelectorAll("button")) {
+            const on = b.dataset.v === view[key];
+            b.classList.toggle("on", on);
+            b.setAttribute("aria-pressed", String(on));
+          }
+        }
+        const rows = all.filter((r) => (view.status === "all" || r.status === view.status) && (view.level === "all" || (view.level === "particle" ? !/^\d+$/.test(r.id) : r.level === view.level)));
+        const c = cmp[view.sort] || ((a, b) => (a[view.sort] || 0) - (b[view.sort] || 0));
+        rows.sort((a, b) => view.dir * c(a, b) || cmp.level(a, b) || cmp.id(a, b));
+        head.replaceChildren(...COLS.map(([k, t, cls]) => el("th", {
+          class: (cls.split(" ")[0] || "") + (view.sort === k ? " on" : ""),
+          scope: "col",
+          "aria-sort": view.sort === k ? view.dir > 0 ? "ascending" : "descending" : "none",
+          text: t + (view.sort === k ? view.dir > 0 ? " ▲" : " ▼" : ""),
+          onclick: () => {
+            if (view.sort === k) view.dir = -view.dir;
+            else {
+              view.sort = k;
+              view.dir = ["total", "last30", "pages", "last"].includes(k) ? -1 : 1;
+            }
+            render();
+          }
+        })));
+        tbody.replaceChildren(...rows.map((r) => el(
+          "tr",
+          { class: r.total ? "" : "zero", title: r.examples.length ? r.examples.join("\n") : r.detectable === false ? "not detectable yet" : "" },
+          el("td", { class: "l", text: r.level }),
+          el("td", { class: "l", text: /^\d+$/.test(r.id) ? "#" + r.id : "particle" }),
+          el("td", { class: "l pat", text: r.pattern }),
+          el("td", { class: "l", text: r.status }),
+          el("td", { text: String(r.total) }),
+          el("td", { text: String(r.last30) }),
+          el("td", { text: day(r.first) }),
+          el("td", { text: day(r.last) }),
+          el("td", { text: String(r.pages) })
+        )));
+        const seen = rows.filter((r) => r.total > 0).length;
+        summary.textContent = `${rows.length} point(s) shown · ${seen} seen at least once · ${rows.length - seen} never seen. Tap a column to sort.`;
+      };
+      const download2 = (text, type, ext) => {
+        const blob = new Blob([text], { type });
+        const a = el("a", { href: URL.createObjectURL(blob), download: `grammar-exposure-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.${ext}` });
+        this.root.append(a);
+        a.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(a.href);
+          a.remove();
+        }, 1e3);
+      };
+      const info = this.h.exposureInfo();
+      render();
+      this.panelEl = el(
+        "div",
+        { class: "overlay", onclick: (e) => {
+          if (e.target === this.panelEl) this.closePanel();
+        } },
+        el(
+          "div",
+          { class: "panel wide", role: "dialog", "aria-label": "Grammar exposure stats" },
+          el(
+            "div",
+            { class: "row" },
+            el("h2", { text: "Exposure stats", style: "margin:0" }),
+            el(
+              "div",
+              { class: "actions" },
+              el("button", { class: "btn", text: "CSV", title: "Export CSV", onclick: () => download2(this.h.exposureCsv(), "text/csv", "csv") }),
+              el("button", { class: "btn", text: "JSON", title: "Export JSON", onclick: () => download2(this.h.exposureJson(), "application/json", "json") }),
+              el("button", { class: "btn", text: "Settings", onclick: () => this.openPanel() }),
+              el("button", { class: "btn", text: "Close", onclick: () => this.closePanel() })
+            )
+          ),
+          el("div", { class: "note", text: `Counted on this device since v1.7.0${info.devices > 1 ? ` plus ${info.devices - 1} synced device(s)` : ""}. One encounter = one match in text near the screen, once per page and sentence per day, whatever the point's status. Hover a row (desktop) for recent example sentences; the CSV / JSON exports include them.` }),
+          statusChips,
+          levelChips,
+          summary,
+          el("div", { class: "xscroll" }, el("table", { class: "stats" }, el("thead", {}, head), tbody))
+        )
+      );
+      this.root.append(this.panelEl);
     }
     closePanel() {
       if (this.panelEl) {
@@ -14010,13 +14154,284 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     // { name, importedAt, count }
   };
 
+  // src/core/exposure.js
+  var KEEP_DAYS = 90;
+  var MAX_EXAMPLES = 3;
+  var EXAMPLE_LEN = 80;
+  var MAX_PAGES = 5e3;
+  function dayNum(date = /* @__PURE__ */ new Date()) {
+    return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5);
+  }
+  function dayString(day) {
+    return new Date(day * 864e5).toISOString().slice(0, 10);
+  }
+  function hash32(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+  function pageKeyOf(loc) {
+    return hash32(`${loc.origin}${loc.pathname}${loc.search}`);
+  }
+  function newDeviceId() {
+    const a = new Uint8Array(8);
+    (globalThis.crypto || { getRandomValues: (x) => {
+      for (let i = 0; i < x.length; i++) x[i] = Math.random() * 256;
+      return x;
+    } }).getRandomValues(a);
+    return "d" + [...a].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  function newLog(device) {
+    return { v: 1, device, rev: 0, updated: 0, points: {} };
+  }
+  function sentenceEvents(resolved, sentence, page, day) {
+    const sorted = [...resolved].sort((a, b) => a.start - b.start || a.end - b.end);
+    const nth = /* @__PURE__ */ new Map();
+    const out = [];
+    for (const m of sorted) {
+      const n = nth.get(m.id) || 0;
+      nth.set(m.id, n + 1);
+      out.push({ id: m.id, key: hash32(`${day}|${page}|${sentence}|${m.id}|${n}`) + "." + hash32(`${m.id}|${n}|${sentence}`) });
+    }
+    return out;
+  }
+  function freshSeen(seen, day) {
+    return seen && seen.day === day ? seen : { day, keys: [] };
+  }
+  function record(log, seen, events, { day, page, sentence }) {
+    const keys = seen.keySet || (seen.keySet = new Set(seen.keys));
+    let n = 0;
+    for (const ev of events) {
+      if (keys.has(ev.key)) continue;
+      keys.add(ev.key);
+      seen.keys.push(ev.key);
+      const p = log.points[ev.id] || (log.points[ev.id] = { t: 0, d: {}, f: day, l: day, p: [], x: [] });
+      p.t++;
+      p.d[day] = (p.d[day] || 0) + 1;
+      if (day < p.f) p.f = day;
+      if (day > p.l) p.l = day;
+      if (page && !p.p.includes(page) && p.p.length < MAX_PAGES) p.p.push(page);
+      if (sentence) {
+        const s = sentence.length > EXAMPLE_LEN ? sentence.slice(0, EXAMPLE_LEN - 1) + "…" : sentence;
+        if (!p.x.some((e) => e[1] === s)) {
+          p.x.push([day, s]);
+          if (p.x.length > MAX_EXAMPLES) p.x.shift();
+        }
+      }
+      n++;
+    }
+    return n;
+  }
+  function prune(log, today) {
+    const cut = today - KEEP_DAYS;
+    for (const p of Object.values(log.points)) {
+      for (const d of Object.keys(p.d)) if (+d < cut) delete p.d[d];
+    }
+    return log;
+  }
+  function mergeRemote(remotes, incoming, ownDevice) {
+    const out = { ...remotes || {} };
+    let changed = 0;
+    for (const log of incoming || []) {
+      if (!log || typeof log.device !== "string" || log.device === ownDevice || !log.points) continue;
+      const cur = out[log.device];
+      if (!cur || (log.rev || 0) > (cur.rev || 0)) {
+        out[log.device] = log;
+        changed++;
+      }
+    }
+    return { remotes: out, changed };
+  }
+  function combine(logs, today) {
+    const from30 = today - 29;
+    const out = /* @__PURE__ */ new Map();
+    for (const log of logs) {
+      if (!log || !log.points) continue;
+      for (const [id, p] of Object.entries(log.points)) {
+        let c = out.get(id);
+        if (!c) {
+          c = { total: 0, last30: 0, first: null, last: null, pages: /* @__PURE__ */ new Set(), examples: [] };
+          out.set(id, c);
+        }
+        c.total += p.t || 0;
+        for (const [d, n] of Object.entries(p.d || {})) if (+d >= from30 && +d <= today) c.last30 += n;
+        if (p.f != null && (c.first == null || p.f < c.first)) c.first = p.f;
+        if (p.l != null && (c.last == null || p.l > c.last)) c.last = p.l;
+        for (const h of p.p || []) c.pages.add(h);
+        for (const e of p.x || []) c.examples.push(e);
+      }
+    }
+    for (const c of out.values()) {
+      const seen = /* @__PURE__ */ new Set();
+      c.examples = c.examples.sort((a, b) => b[0] - a[0]).filter((e) => !seen.has(e[1]) && seen.add(e[1])).slice(0, MAX_EXAMPLES).map((e) => e[1]);
+      c.pages = c.pages.size;
+    }
+    return out;
+  }
+  var EMPTY_STATS = Object.freeze({ total: 0, last30: 0, first: null, last: null, pages: 0, examples: [] });
+  function statsRows(points, combined) {
+    return points.map((pt) => {
+      const c = combined.get(pt.id) || EMPTY_STATS;
+      return { ...pt, total: c.total, last30: c.last30, first: c.first, last: c.last, pages: c.pages, examples: c.examples };
+    });
+  }
+  function csvCell(v) {
+    const s = v == null ? "" : String(v);
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+  function toCsv(rows) {
+    const head = ["id", "level", "pattern", "status", "total", "last_30_days", "first_seen", "last_seen", "distinct_pages", "examples"];
+    const lines = [head.join(",")];
+    for (const r of rows) {
+      lines.push([r.id, r.level, r.pattern, r.status, r.total, r.last30, r.first == null ? "" : dayString(r.first), r.last == null ? "" : dayString(r.last), r.pages, (r.examples || []).join(" | ")].map(csvCell).join(","));
+    }
+    return lines.join("\n") + "\n";
+  }
+  function validLog(log) {
+    return !!log && typeof log === "object" && typeof log.device === "string" && log.device.length <= 64 && Number.isSafeInteger(log.rev || 0) && log.points && typeof log.points === "object";
+  }
+
+  // src/runtime/exposure-store.js
+  var hasGM = typeof GM_getValue === "function";
+  function get(key, dflt) {
+    if (hasGM) return GM_getValue(key, dflt);
+    try {
+      const v = localStorage.getItem("jgh-" + key);
+      return v == null ? dflt : JSON.parse(v);
+    } catch (e) {
+      return dflt;
+    }
+  }
+  function put(key, v) {
+    if (hasGM) GM_setValue(key, v);
+    else {
+      try {
+        localStorage.setItem("jgh-" + key, JSON.stringify(v));
+      } catch (e) {
+      }
+    }
+  }
+  var QUIET_MS = 4e3;
+  var MAX_WAIT_MS = 15e3;
+  var ExposureStore = class {
+    constructor() {
+      let device = get("deviceId", null);
+      if (!device) {
+        device = newDeviceId();
+        put("deviceId", device);
+      }
+      this.device = device;
+      this.pending = [];
+      this.sessionKeys = /* @__PURE__ */ new Set();
+      this.sessionDay = dayNum();
+      this.timer = 0;
+      this.firstPendingAt = 0;
+      this.cacheTotals = null;
+      this.onChange = null;
+      const flushNow = () => this.flush();
+      addEventListener("pagehide", flushNow);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") flushNow();
+      });
+    }
+    log() {
+      const l = get("exposure", null);
+      return validLog(l) && l.device === this.device ? l : newLog(this.device);
+    }
+    remotes() {
+      const r = get("exposureRemote", null);
+      return r && typeof r === "object" ? r : {};
+    }
+    // Queue the encounters of one analysed sentence.
+    add(events, day, page, sentence) {
+      if (day !== this.sessionDay) {
+        this.sessionDay = day;
+        this.sessionKeys.clear();
+      }
+      let added = 0;
+      for (const ev of events) {
+        if (this.sessionKeys.has(ev.key)) continue;
+        this.sessionKeys.add(ev.key);
+        this.pending.push({ id: ev.id, key: ev.key, day, page, sentence });
+        added++;
+      }
+      if (!added) return;
+      const now = Date.now();
+      if (!this.firstPendingAt) this.firstPendingAt = now;
+      clearTimeout(this.timer);
+      const wait = Math.min(QUIET_MS, Math.max(0, this.firstPendingAt + MAX_WAIT_MS - now));
+      this.timer = setTimeout(() => this.flush(), wait);
+    }
+    flush() {
+      clearTimeout(this.timer);
+      this.timer = 0;
+      this.firstPendingAt = 0;
+      if (!this.pending.length) return 0;
+      const batch = this.pending;
+      this.pending = [];
+      const log = this.log();
+      const today = dayNum();
+      let seen = freshSeen(get("exposureSeen", null), today);
+      let counted = 0;
+      for (const ev of batch) {
+        if (ev.day !== seen.day) continue;
+        counted += record(log, seen, [ev], ev);
+      }
+      const stale = batch.filter((ev) => ev.day !== seen.day);
+      if (stale.length) {
+        const old = { day: stale[0].day, keys: [] };
+        for (const ev of stale) counted += record(log, old, [ev], ev);
+      }
+      if (counted) {
+        prune(log, today);
+        log.rev = (log.rev || 0) + 1;
+        log.updated = Date.now();
+        put("exposure", log);
+      }
+      put("exposureSeen", { day: seen.day, keys: seen.keys });
+      this.cacheTotals = null;
+      if (counted && this.onChange) this.onChange();
+      return counted;
+    }
+    // Combined stats across this device (including not-yet-written encounters) and synced devices.
+    combined() {
+      if (this.pending.length) this.flush();
+      if (!this.cacheTotals) this.cacheTotals = combine([this.log(), ...Object.values(this.remotes())], dayNum());
+      return this.cacheTotals;
+    }
+    // Sync: what to upload, and how to take the reply.
+    ownLog() {
+      this.flush();
+      return this.log();
+    }
+    acceptRemote(logs) {
+      const { remotes, changed } = mergeRemote(this.remotes(), (logs || []).filter(validLog), this.device);
+      if (changed) {
+        put("exposureRemote", remotes);
+        this.cacheTotals = null;
+      }
+      return changed;
+    }
+    // Another tab wrote: drop the cached totals.
+    invalidate() {
+      this.cacheTotals = null;
+    }
+    exportAll() {
+      this.flush();
+      return { device: this.device, log: this.log(), remotes: this.remotes() };
+    }
+  };
+
   // src/runtime/main.js
   var PREFIX = "jgh-";
   var LOOKAHEAD = 12;
-  var hasGM = typeof GM_getValue === "function";
+  var hasGM2 = typeof GM_getValue === "function";
   function loadSettings() {
-    let raw = hasGM ? GM_getValue("settings", null) : null;
-    if (!hasGM) {
+    let raw = hasGM2 ? GM_getValue("settings", null) : null;
+    if (!hasGM2) {
       try {
         raw = JSON.parse(localStorage.getItem("jgh-settings"));
       } catch (e) {
@@ -14041,7 +14456,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     return changed ? { ...s, progress } : s;
   }
   function storeSettings(s) {
-    if (hasGM) GM_setValue("settings", s);
+    if (hasGM2) GM_setValue("settings", s);
     else {
       try {
         localStorage.setItem("jgh-settings", JSON.stringify(s));
@@ -14075,8 +14490,12 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
   var ALL_IDS = [...Object.keys(grammar_rules_default.rules).filter((id) => grammar_rules_default.rules[id].supported), ...patterns.list.map((p) => p.id)];
   var isKnownId = (id) => grammar_rules_default.rules[id] && grammar_rules_default.rules[id].supported || patterns.byId.has(id);
   var active = computeActive(settings, PALETTE.length, ALL_IDS);
-  var compiled = [];
-  var byId = /* @__PURE__ */ new Map();
+  var compiled = compileRules(grammar_rules_default);
+  var byId = new Map(compiled.map((r) => [r.id, r]));
+  for (const p of patterns.list) byId.set(p.id, p);
+  var isShown = (id) => active.colorOf.has(id) || active.faint.has(id);
+  var exposure = new ExposureStore();
+  var PAGE = pageKeyOf(location);
   var rulesetVersion = 0;
   var tokenizer = null;
   var tokenizerState = "idle";
@@ -14134,6 +14553,11 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       return { count: Object.keys(rows).length, strong: active.strong.length, caught: Object.values(rows).filter((r) => r.stage === "caught").length, warnings };
     },
     status: () => statusInfo(),
+    // ---- exposure ----
+    exposureRows: () => exposureRows(),
+    exposureCsv: () => toCsv(exposureRows()),
+    exposureJson: () => JSON.stringify({ exportedAt: (/* @__PURE__ */ new Date()).toISOString(), points: exposureRows(), devices: exposure.exportAll() }, null, 1),
+    exposureInfo: () => ({ device: exposure.device, devices: 1 + Object.keys(exposure.remotes()).length }),
     // ---- cloud sync + backup ----
     syncInfo: () => ({ ...settings.sync || {}, unclaimed: unclaimedIds().length }),
     saveSync: (url, token) => {
@@ -14175,6 +14599,15 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
   }
   function syncEndpoint(url) {
     return /\/sync$/.test(url) ? url : url + "/sync";
+  }
+  function exposureEndpoint(url) {
+    return url.replace(/\/sync$/, "") + "/exposure";
+  }
+  async function syncExposure(cfg) {
+    const r = await httpJson("POST", exposureEndpoint(cfg.url), { Authorization: `Bearer ${cfg.token}`, "Content-Type": "application/json" }, JSON.stringify({ log: exposure.ownLog() }));
+    if (r.status === 404) return { error: "exposure not synced: redeploy the sync Worker (v1.7.0) and run schema.sql" };
+    if (r.status !== 200 || !r.data || !Array.isArray(r.data.logs)) return { error: `exposure not synced: server answered ${r.status}${r.data && r.data.error ? " (" + r.data.error + ")" : ""}` };
+    return { devices: r.data.logs.length, changed: exposure.acceptRemote(r.data.logs) };
   }
   function httpJson(method, url, headers, body) {
     return new Promise((resolve, reject) => {
@@ -14225,10 +14658,16 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
         if (r.status === 401) throw new Error("wrong sync token (401)");
         if (r.status !== 200 || !r.data || !Array.isArray(r.data.items)) throw new Error(`server answered ${r.status}${r.data && r.data.error ? ": " + r.data.error : ""}`);
         const { progress, changed } = mergeInto(settings.progress, r.data.items);
-        settings = { ...settings, progress, sync: { ...settings.sync, lastSyncAt: Date.now(), lastError: null } };
+        let ex;
+        try {
+          ex = await syncExposure(cfg);
+        } catch (e) {
+          ex = { error: "exposure not synced: " + (e && e.message || e) };
+        }
+        settings = { ...settings, progress, sync: { ...settings.sync, lastSyncAt: Date.now(), lastError: ex.error || null } };
         storeSettings(settings);
         applySettings();
-        return { sent: sent.length, received: r.data.items.length, changed };
+        return { sent: sent.length, received: r.data.items.length, changed, exposure: ex };
       } catch (e) {
         settings = { ...settings, sync: { ...settings.sync, lastError: e && e.message || String(e) } };
         storeSettings(settings);
@@ -14266,6 +14705,11 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       stage: effectiveStage(settings, id)
     };
   }
+  function exposureRows() {
+    const status = (id) => ({ learn: "learn", faint: "faint", known: "known" })[chosenStage(settings, id)] || "not set";
+    const pts = allPoints().map((p) => ({ id: p.id, level: p.level || "", pattern: p.pattern, status: status(p.id), detectable: p.supported }));
+    return statsRows(pts, exposure.combined());
+  }
   function allPoints() {
     return [
       ...Object.entries(grammar_rules_default.rules).filter(([, r]) => !r.movedTo).map(([id, r]) => ({ id, level: r.level, pattern: r.pattern, meaning: r.meaning, supported: !!r.supported })),
@@ -14288,17 +14732,9 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
   }
   function applySettings() {
     active = computeActive(settings, PALETTE.length, ALL_IDS);
-    const ids = /* @__PURE__ */ new Set([...active.strong, ...active.faint]);
-    const subset = {};
-    for (const id of ids) if (grammar_rules_default.rules[id]) subset[id] = grammar_rules_default.rules[id];
-    compiled = compileRules({ macros: grammar_rules_default.macros, rules: subset });
-    byId = new Map(compiled.map((r) => [r.id, r]));
-    for (const p of patterns.list) byId.set(p.id, p);
     rulesetVersion++;
-    matchCache.clear();
     for (const st of states.values()) renderer.clear(st);
     ui.updateFab();
-    if (!wanted()) return;
     for (const b of visible) enqueue(b, true);
     schedule();
   }
@@ -14354,10 +14790,8 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     for (const e of entries) {
       if (e.isIntersecting) {
         visible.add(e.target);
-        if (wanted()) {
-          enqueue(e.target, true);
-          lookahead(e.target);
-        }
+        enqueue(e.target, true);
+        lookahead(e.target);
       } else visible.delete(e.target);
     }
     schedule();
@@ -14389,11 +14823,11 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       states.delete(block);
     }
     if (job && job.block === block) job = null;
-    if (visible.has(block) && wanted()) enqueue(block, true);
+    if (visible.has(block)) enqueue(block, true);
   }
   function schedule() {
     if (idleHandle) return;
-    if (!scanJobs.length && !(wanted() && (queue.length || job))) return;
+    if (!scanJobs.length && !queue.length && !job) return;
     idleHandle = ric(work) || 1;
   }
   function work(deadline) {
@@ -14406,7 +14840,6 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
           scanStep(400);
           continue;
         }
-        if (!wanted()) break;
         if (!tokenizer) {
           ensureTokenizer();
           break;
@@ -14447,21 +14880,27 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
       const [s, e] = sentences[job.i++];
       const sent = st.text.slice(s, e);
       if (looksJapanese(sent)) {
-        let ms = matchCache.get(sent);
-        if (!ms) {
+        let cached = matchCache.get(sent);
+        if (!cached) {
           let toks = tokenCache.get(sent);
           if (!toks) {
             toks = normalizeTokens(tokenizer.tokenize(sent));
             tokenCache.set(sent, toks);
           }
-          ms = matchSentence(compiled, toks, sent, patterns);
-          matchCache.set(sent, ms);
+          const raw = matchSentence(compiled, toks, sent, patterns);
+          cached = { raw, all: resolveMatches(raw, byId) };
+          matchCache.set(sent, cached);
+        }
+        const ms = cached.raw;
+        if (cached.all.length) {
+          const day = dayNum();
+          exposure.add(sentenceEvents(cached.all, sent, PAGE, day), day, PAGE, sent);
         }
         for (const m of ms) job.acc.push({ ...m, segs: m.segs.map(([a, b]) => [a + s, b + s]), start: m.start + s, end: m.end + s });
       }
       if (job.i < sentences.length) return;
     }
-    st.matches = resolveMatches(job.acc, byId);
+    st.matches = resolveMatches(job.acc, byId, isShown);
     st.version = rulesetVersion;
     const block = job.block;
     job = null;
@@ -14470,7 +14909,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
   function paint(block, st) {
     if (!block.isConnected) return;
     const items = [];
-    for (const m of st.matches) {
+    for (const m of wanted() ? st.matches : []) {
       if (active.colorOf.has(m.id)) items.push({ match: m, id: m.id, style: "s" + active.colorOf.get(m.id) });
       else if (active.faint.has(m.id)) items.push({ match: m, id: m.id, style: "faint" });
     }
@@ -14567,7 +15006,8 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     const len = (m) => m.segs.reduce((a, s) => a + s[1] - s[0], 0);
     hits.sort((a, b) => len(a.p.match) - len(b.p.match));
     const items = hits.map(({ p, st }) => {
-      const item = { id: p.id, style: p.style, ...ruleInfo(p.id), text: p.match.segs.map(([a, b]) => st.text.slice(a, b)).join("…") };
+      const seen = exposure.combined().get(p.id) || EMPTY_STATS;
+      const item = { id: p.id, style: p.style, ...ruleInfo(p.id), text: p.match.segs.map(([a, b]) => st.text.slice(a, b)).join("…"), seen: { total: seen.total, last30: seen.last30 } };
       const pat = patterns.byId.get(p.id);
       if (pat) {
         item.meanings = p.match.meanings.map((k) => pat.meanings[k].text);
@@ -14620,6 +15060,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
     mo.observe(document.body || document.documentElement, { childList: true, subtree: true, characterData: true });
     if (typeof GM_registerMenuCommand === "function") {
       GM_registerMenuCommand("Grammar highlighter settings", () => ui.openPanel());
+      GM_registerMenuCommand("Grammar exposure stats", () => ui.openStats());
       GM_registerMenuCommand("Toggle highlighting on/off", () => ui.h.saveSettings({ enabled: !settings.enabled }));
       GM_registerMenuCommand("Sync progress now", () => {
         if (!settings.sync) {
@@ -14637,6 +15078,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-
           applySettings();
         }
       });
+      for (const k of ["exposure", "exposureRemote"]) GM_addValueChangeListener(k, () => exposure.invalidate());
     }
     applySettings();
     scanLater(document.body || document.documentElement);
