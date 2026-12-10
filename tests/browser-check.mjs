@@ -172,6 +172,44 @@ try {
   check(prog && prog.rows.join() === 'N5,N4,N3,N2,N1,Particles,Total' && prog.fits && /Not detectable: \d+/.test(prog.text), 'per-level progress table renders and fits: ' + (prog && prog.rows.join()));
   if (shots) await page.screenshot({ path: path.join(shots, 'panel-tablet.png') });
   await page.setViewportSize({ width: 1100, height: 760 });
+  // Hostile page, like ttsu: a window keydown handler that blurs the focused element and
+  // cancels keys bound to reader shortcuts, plus a capture-phase pointer/mouse-down that is
+  // cancelled (as swipe handlers do). Typing in the search box and the filter chips must still work.
+  await page.evaluate(() => {
+    window.__hostileKey = (e) => { if (/^(Key[A-Z]|Digit\d|Space)$/.test(e.code)) { if (document.activeElement) document.activeElement.blur(); e.preventDefault(); } };
+    window.__hostileDown = (e) => e.preventDefault();
+    window.addEventListener('keydown', window.__hostileKey);
+    document.addEventListener('mousedown', window.__hostileDown, true);
+    document.addEventListener('pointerdown', window.__hostileDown, true);
+  });
+  const listInfo = () => page.evaluate(() => {
+    const r = document.querySelector('div[data-jgh-ui]').shadowRoot;
+    const rows = [...r.querySelectorAll('.list .gp')];
+    return { n: rows.length, levels: [...new Set(rows.map((g) => (g.querySelector('.meta')?.textContent.match(/N\d/) || [''])[0]))].join(','), first: rows[0]?.textContent || '' };
+  });
+  const searchBox = page.getByRole('searchbox', { name: 'Search grammar' });
+  await searchBox.click();
+  await page.keyboard.type('even if');
+  await page.waitForTimeout(150);
+  const typed = await listInfo();
+  const typedVal = await searchBox.inputValue();
+  check(typedVal === 'even if' && typed.n > 0 && typed.n < 40, `search box takes typing on a page with reader shortcuts (value "${typedVal}", ${typed.n} rows)`);
+  const chip = (t) => page.locator('div[data-jgh-ui] .fchips button', { hasText: new RegExp('^' + t + '$') });
+  await chip('N2').click();
+  const n2 = await listInfo();
+  check(n2.levels === 'N2' && n2.n > 50 && (await searchBox.inputValue()) === '', `N2 chip shows only N2 points (${n2.n}, levels ${n2.levels})`);
+  await chip('Known').click();
+  const kn = await listInfo();
+  check(/〜は/.test(kn.first) && kn.n < 10, `Known chip shows known points (${kn.n})`);
+  await chip('Learn \\+ Faint').click();
+  const mine = await listInfo();
+  check(mine.n > 0 && mine.n !== kn.n, `Learn + Faint chip lists studied points (${mine.n})`);
+  await chip('N5').click();
+  await page.evaluate(() => {
+    window.removeEventListener('keydown', window.__hostileKey);
+    document.removeEventListener('mousedown', window.__hostileDown, true);
+    document.removeEventListener('pointerdown', window.__hostileDown, true);
+  });
 
   // Grammar list: set #57 (〜ないで) to Learn from the list, via search.
   await page.evaluate(`(() => { const r = ${root()}; const i = r.querySelector('.filters input'); i.value = '57'; i.dispatchEvent(new Event('input')); })()`);

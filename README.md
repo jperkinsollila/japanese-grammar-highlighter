@@ -69,7 +69,7 @@ read, so you learn to spot them in real text. It works in [ttsu reader](https://
 
 Every grammar point starts on **Learn**, so at first a lot of text is coloured. Strip it down as you go:
 
-1. **Clear what you already know in bulk.** Tap **文**, pick a level (e.g. N5) in the grammar
+1. **Clear what you already know in bulk.** Tap **文**, tap a level chip (e.g. N5) above the grammar
    list, and press **Set all shown: Known ✓**. Or search for single points (`〜は`, `57`, `even if`).
 2. **While reading,** tap any highlight and press **Known ✓** once you have it.
 3. Each point keeps the same colour (colours repeat every 12 numbers), so marking one never

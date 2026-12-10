@@ -62,7 +62,11 @@ textarea { width: 100%; min-height: 56px; font: inherit; color: var(--fg); backg
 .seg button:disabled { opacity: .45; cursor: default; }
 .popup .seg { margin-top: 8px; }
 .filters { display: flex; gap: 8px; margin-bottom: 8px; }
-.filters input, .filters select { font: inherit; color: var(--fg); background: var(--btn); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.filters input { flex: 1; }
+.fchips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.fchips button { font: inherit; font-size: 13px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--btn); color: var(--fg); cursor: pointer; }
+.fchips button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.filters input { font: inherit; color: var(--fg); background: var(--btn); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0; }
 .filters input { flex: 1; }
 .list { border: 1px solid var(--line); border-radius: 8px; max-height: 46vh; overflow: auto; }
 .gp { display: flex; align-items: center; gap: 10px; padding: 7px 10px; }
@@ -112,6 +116,12 @@ export class UI {
     this.host = document.createElement('div');
     this.host.setAttribute(UI_ATTR, '');
     this.shadow = this.host.attachShadow({ mode: 'open' });
+    // Keep the page from seeing keys and touches inside our UI. Readers such as ttsu listen for
+    // keydown on window and, for any key bound to a reader shortcut, blur the focused element
+    // and cancel the key, which made typing in the search box impossible.
+    for (const type of ['keydown', 'keyup', 'keypress', 'beforeinput', 'input', 'change', 'wheel', 'touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'focusin', 'focusout']) {
+      this.host.addEventListener(type, (e) => { if (!(type === 'keydown' && e.key === 'Escape')) e.stopPropagation(); });
+    }
     this.shadow.append(el('style', { text: CSS }));
     this.root = el('div', { class: 'root light' });
     this.shadow.append(this.root);
@@ -265,9 +275,15 @@ export class UI {
     // Grammar list with search + level filter
     const rules = this.h.listRules();
     const search = el('input', { type: 'search', placeholder: 'Search 〜ている, 57, "even if"…', 'aria-label': 'Search grammar' });
-    const level = el('select', { 'aria-label': 'Filter' });
-    for (const [v, t] of [['mine', 'Learn + Faint'], ['known', 'Known'], ['N5', 'N5'], ['N4', 'N4'], ['N3', 'N3'], ['N2', 'N2'], ['N1', 'N1'], ['all', 'All']]) level.append(el('option', { value: v, text: t }));
-    level.value = this.lastFilter || 'N5';
+    // Filter chips instead of a <select>: plain buttons only need a click, so they work even
+    // where the page cancels the touch/mouse-down that opens a native picker.
+    const level = { value: this.lastFilter || 'N5' };
+    let lastQ = null;
+    const chips = el('div', { class: 'fchips', role: 'group', 'aria-label': 'Filter' });
+    for (const [v, t] of [['mine', 'Learn + Faint'], ['known', 'Known'], ['N5', 'N5'], ['N4', 'N4'], ['N3', 'N3'], ['N2', 'N2'], ['N1', 'N1'], ['all', 'All']]) {
+      chips.append(el('button', { type: 'button', 'data-filter': v, text: t, onclick: () => { level.value = v; search.value = ''; lastQ = ''; renderList(); } }));
+    }
+    const markChips = () => { for (const b of chips.children) { const on = b.dataset.filter === level.value; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } };
     const list = el('div', { class: 'list' });
     let shownIds = [];
     const bulk = el('div', { class: 'row' }, el('span', { class: 'note', text: 'Set all shown:' }),
@@ -278,6 +294,7 @@ export class UI {
       } })));
     const renderList = () => {
       this.lastFilter = level.value;
+      markChips();
       const q = search.value.trim().toLowerCase().replace(/^#/, '');
       const rows = [];
       for (const r of rules) {
@@ -301,8 +318,12 @@ export class UI {
       if (!rows.length) rows.push(el('div', { class: 'gp' }, el('div', { class: 'note', text: level.value === 'mine' && !q ? 'Nothing on Learn or Faint yet. Pick a level above.' : 'No matches.' })));
       list.replaceChildren(...rows);
     };
-    search.addEventListener('input', renderList);
-    level.addEventListener('change', renderList);
+    // 'input' normally; keyup / compositionend / change as fallbacks for keyboards and IMEs
+    // that don't send input events reliably. Same value twice is a no-op.
+    const onSearch = () => { if (search.value === lastQ) return; lastQ = search.value; renderList(); };
+    for (const t of ['input', 'keyup', 'compositionend', 'change', 'search']) search.addEventListener(t, onSearch);
+    // Tapping the box focuses it even if the page cancelled the pointer-down.
+    search.addEventListener('click', () => { if (this.shadow.activeElement !== search) search.focus(); });
     renderList();
 
     const toggle = (key, label, note) => {
@@ -334,7 +355,8 @@ export class UI {
         el('h2', { text: 'Grammar highlighter' }),
         top,
         el('h3', { text: 'Grammar list' }),
-        el('div', { class: 'filters' }, search, level),
+        el('div', { class: 'filters' }, search),
+        chips,
         list,
         bulk,
         el('div', { class: 'note', text: 'Learn = colour highlight · Faint = light underline · Known ✓ = you know it (no highlight). Saved automatically.' }),
