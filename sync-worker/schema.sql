@@ -6,3 +6,13 @@ CREATE TABLE IF NOT EXISTS grammar_state (
   updated_at INTEGER NOT NULL,      -- ms timestamp of the user's change
   stage      TEXT                   -- 'learn' | 'faint' | 'known' | 'none' (keeps Faint vs Learn)
 );
+
+-- Exposure counts: one row per device, holding that device's whole log (JSON). Only the
+-- device itself writes its row, so the newer rev simply replaces the older one; the
+-- highlighter sums the rows for display. Nothing is ever summed here.
+CREATE TABLE IF NOT EXISTS exposure_log (
+  device     TEXT PRIMARY KEY,      -- random id of one install
+  rev        INTEGER NOT NULL,      -- +1 per local write; higher wins
+  data       TEXT NOT NULL,         -- the device's log as JSON
+  updated_at INTEGER NOT NULL       -- server time of the last accepted upload (ms)
+);

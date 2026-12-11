@@ -72,6 +72,27 @@ To change the token later, run step 5 again and update it in the overlay on each
 **Table:** `grammar_state(id TEXT PRIMARY KEY, known INTEGER NOT NULL, updated_at INTEGER NOT NULL, stage TEXT)`.
 `stage` is an addition to the plain known flag, so that Faint versus Learn also syncs.
 
+## Exposure counts (v1.7.0)
+
+- `POST /exposure` with the same header. **Body:** `{ "log": { "device": "d…", "rev": 12, "points": { … } } }`,
+  this device's whole exposure log. **Response:** `{ "logs": [ … every device's log … ] }`.
+- One row per device in `exposure_log(device TEXT PRIMARY KEY, rev INTEGER, data TEXT, updated_at INTEGER)`.
+  A device's row is replaced only by a higher `rev`. Only that device ever writes its log, and
+  the highlighter sums the logs for display, so syncing twice or from both devices can't
+  double count. Nothing is summed on the server.
+- **Updating a Worker set up before v1.7.0:** from this folder, create the new table and
+  redeploy. Until then **Sync now** still syncs marks and says the exposure part was skipped.
+
+  ```bash
+  npx wrangler d1 execute grammar-sync --remote --file=schema.sql
+  ```
+
+  ```bash
+  npx wrangler deploy
+  ```
+
+  `schema.sql` only uses `CREATE TABLE IF NOT EXISTS`, so running it again is safe.
+
 ## Testing without Cloudflare
 
 From the project root:

@@ -88,6 +88,36 @@ Your marks are stored by Violentmonkey (`GM_setValue`). They survive reloads and
 restarts and apply on every site the script runs on. They're lost only if you uninstall the
 script or Violentmonkey.
 
+### Exposure stats: what you actually read
+
+The highlighter counts how often each grammar point turns up in what you read, for **every**
+point, whatever its status (Known, Faint, Learn or not set). It also counts when highlighting
+is off.
+
+- **One encounter** = one match in a sentence the highlighter analysed: text on or near the
+  screen, plus a short look-ahead. Where points overlap, only the one the highlighter would
+  show counts (〜てもいい, not also 〜ても inside it), as if every point were on Learn.
+- **No double counting.** Each match counts once per day for each page, sentence and point.
+  Re-renders, scrolling back or reloading the same page that day add nothing. Reading the same
+  text on a later day counts again. Counting starts when you install v1.7.0.
+- **Where you see it:**
+  - Tap a highlight: the popup shows *Seen N× in total · M in the last 30 days*.
+  - **文 → Exposure stats**, or *Violentmonkey menu → Grammar exposure stats*: a table of all
+    points, zero-count ones included. It shows level, `#`, pattern, status, total, last 30
+    days, first and last seen, and distinct pages. Tap a column header to sort; filter by
+    status and level.
+  - **CSV** and **JSON** export in the same view. The exports include up to 3 recent example
+    sentences per point.
+- **Storage:** in Violentmonkey, under `exposure` (this device), `exposureSeen` (today's
+  dedupe keys), `exposureRemote` (other devices, from sync) and `deviceId`. Each point keeps its
+  total, daily counts for the last 90 days (older days are folded into the total), first and
+  last seen, distinct pages (hashed) and 3 example sentences of up to 80 characters. Writes are
+  batched (a few seconds after reading, and when the tab is hidden).
+- **Several devices:** each device keeps its own counts. **Sync now** uploads this device's log
+  and downloads the others, and the stats show the sum. Syncing twice or from both devices
+  never double counts. A Worker set up before v1.7.0 needs one update for this; see
+  [`sync-worker/README.md`](sync-worker/README.md#exposure-counts-v170).
+
 ### Optional: cloud sync between devices
 
 Marks are stored on each device. To share them between devices (tablet, phone, desktop),
@@ -328,7 +358,7 @@ matching examples (including a conjugated or casual form) and ≥ 1 near-miss.
 - **Never blocking page turns.**
   - Analysis runs in `requestIdleCallback`, one sentence per slice.
   - Tokens are cached per sentence and matches per sentence, so re-rendered chapters are instant.
-  - Only your active rules are run.
+  - Every rule is matched (about 0.3 ms per sentence) so exposure can be counted for all points; only your Learn / Faint points are painted. Sentence matches are cached, so changing a stage only re-resolves.
 - **Ruby / furigana.**
   - `<rt>` and `<rp>` are skipped when text is collected.
   - Every analysed character keeps a pointer back to its text node and offset. A highlight is painted as one range per text node, so furigana is never painted and ruby layout is untouched.
